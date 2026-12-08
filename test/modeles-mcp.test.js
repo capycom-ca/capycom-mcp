@@ -1,4 +1,4 @@
-// Outils et prompts des modèles : lister_modeles, decrire_modele, remplir_modele, creer_courrier avec `modele`, prompts.
+// Outils et prompts des modèles : capycom_list_templates, capycom_describe_template, capycom_check_template, capycom_create_draft avec `modele`, prompts.
 // Le vrai service moteur tourne dans le test (port local) ; Bubble est simulé. Aucune donnée réelle : personnes et adresses inventées.
 
 import { test } from 'node:test';
@@ -35,14 +35,14 @@ const naissance = () => ({ piece: 'naissance', base64: JPEG_B64, nom: 'naissance
 
 /* ---------- catalogue et description ---------- */
 
-test('lister_modeles : les trois modèles du pilote, FR et EN, rien n\'est créé', async () => {
+test('capycom_list_templates : les trois modèles du pilote, FR et EN, rien n\'est créé', async () => {
   const { s, jeton, fermer } = await session();
-  const fr = await appelOutil(s, jeton, 'lister_modeles', {});
+  const fr = await appelOutil(s, jeton, 'capycom_list_templates', {});
   assert.deepEqual(sj(fr).modeles.map((m) => m.id), ['rc66', 'credit', 'resiliation']);
   assert.equal(sj(fr).modeles[0].type, 'official_form');
   assert.equal(sj(fr).modeles[0].signature, 'required');
   assert.match(sj(fr).modeles[0].titre, /Allocation canadienne/);
-  const en = await appelOutil(s, jeton, 'lister_modeles', { langue: 'en' });
+  const en = await appelOutil(s, jeton, 'capycom_list_templates', { langue: 'en' });
   assert.match(sj(en).modeles[0].titre, /Canada child benefit/);
   assert.equal(s.mock.appels.filter((a) => a.nom === 'api_creer_courrier').length, 0);
   await fermer();
@@ -50,17 +50,17 @@ test('lister_modeles : les trois modèles du pilote, FR et EN, rien n\'est cré�
 
 test('MODELES_ACTIFS : la liste se règle par variable, un modèle non actif est refusé', async () => {
   const { s, jeton, fermer } = await session({ env: { MODELES_ACTIFS: 'rc66,demeure' } });
-  const l = await appelOutil(s, jeton, 'lister_modeles', {});
+  const l = await appelOutil(s, jeton, 'capycom_list_templates', {});
   assert.deepEqual(sj(l).modeles.map((m) => m.id), ['rc66', 'demeure']);
-  const e = await appelOutil(s, jeton, 'decrire_modele', { modele: 'credit' });
+  const e = await appelOutil(s, jeton, 'capycom_describe_template', { modele: 'credit' });
   assert.equal(e.isError, true);
   assert.equal(sj(e).erreur, 'modele_inconnu');
   await fermer();
 });
 
-test('decrire_modele rc66 : pages officielles, mises en garde, questions, pièces, signature, centres fiscaux', async () => {
+test('capycom_describe_template rc66 : pages officielles, mises en garde, questions, pièces, signature, centres fiscaux', async () => {
   const { s, jeton, fermer } = await session();
-  const r = sj(await appelOutil(s, jeton, 'decrire_modele', { modele: 'rc66' }));
+  const r = sj(await appelOutil(s, jeton, 'capycom_describe_template', { modele: 'rc66' }));
   assert.equal(r.statut, 'ok');
   assert.ok(r.avant_de_commencer.pages_officielles_a_lire.length >= 2);
   for (const l of r.avant_de_commencer.pages_officielles_a_lire) assert.match(l.url, /^https:\/\/www\.canada\.ca\/fr\//);
@@ -80,13 +80,13 @@ test('decrire_modele rc66 : pages officielles, mises en garde, questions, pièce
   await fermer();
 });
 
-test('decrire_modele credit et résiliation : bureau, destinataires, champs d\'une lettre', async () => {
+test('capycom_describe_template credit et résiliation : bureau, destinataires, champs d\'une lettre', async () => {
   const { s, jeton, fermer } = await session();
-  const c = sj(await appelOutil(s, jeton, 'decrire_modele', { modele: 'credit', langue: 'en' }));
+  const c = sj(await appelOutil(s, jeton, 'capycom_describe_template', { modele: 'credit', langue: 'en' }));
   assert.deepEqual(c.bureau.valeurs, ['eq', 'tu']);
   assert.equal(c.destinataires.length, 2);
   assert.match(c.destinataires[0].nom, /Equifax/);
-  const r = sj(await appelOutil(s, jeton, 'decrire_modele', { modele: 'resiliation' }));
+  const r = sj(await appelOutil(s, jeton, 'capycom_describe_template', { modele: 'resiliation' }));
   const ids = r.questions.flatMap((q) => q.champs).map((x) => x.id);
   for (const id of ['exp_nom', 'dest_nom', 'dest_cp', 'service', 'num_client']) assert.ok(ids.includes(id), id);
   assert.equal(r.signature, undefined);
@@ -105,12 +105,12 @@ test('définitions : tous les identifiants de réponses des cas de test sont con
   }
 });
 
-/* ---------- remplir_modele ---------- */
+/* ---------- capycom_check_template ---------- */
 
-test('remplir_modele : réponses vides → incomplet, le moteur n\'est pas appelé', async () => {
+test('capycom_check_template : réponses vides → incomplet, le moteur n\'est pas appelé', async () => {
   let appels = 0;
   const { s, jeton, fermer } = await session({ moteur: { rendu: async () => { appels++; return {}; } } });
-  const r = sj(await appelOutil(s, jeton, 'remplir_modele', { modele: 'rc66', reponses: {} }));
+  const r = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 'rc66', reponses: {} }));
   assert.equal(r.statut, 'incomplet');
   const etapes = r.manquants.map((m) => m.etape);
   assert.ok(etapes.includes('vous') && etapes.includes('signature'));
@@ -119,9 +119,9 @@ test('remplir_modele : réponses vides → incomplet, le moteur n\'est pas appel
   await fermer();
 });
 
-test('remplir_modele rc66 : formulaire + pièce (JPEG) fusionnés, pages, destinataire, prix, rien créé chez Capycom', async () => {
+test('capycom_check_template rc66 : formulaire + pièce (JPEG) fusionnés, pages, destinataire, prix, rien créé chez Capycom', async () => {
   const { s, jeton, fermer } = await session();
-  const r = await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [naissance()] });
+  const r = await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [naissance()] });
   const o = sj(r);
   assert.equal(r.isError, undefined, JSON.stringify(o));
   assert.equal(o.statut, 'ok');
@@ -137,23 +137,23 @@ test('remplir_modele rc66 : formulaire + pièce (JPEG) fusionnés, pages, destin
   await fermer();
 });
 
-test('remplir_modele : pièce obligatoire absente, signature absente, pièce inconnue', async () => {
+test('capycom_check_template : pièce obligatoire absente, signature absente, pièce inconnue', async () => {
   const { s, jeton, fermer } = await session();
-  const sans = await appelOutil(s, jeton, 'remplir_modele', { modele: 'rc66', reponses: cas1('rc-couple-2enfants-sig').v });
+  const sans = await appelOutil(s, jeton, 'capycom_check_template', { modele: 'rc66', reponses: cas1('rc-couple-2enfants-sig').v });
   const m = sj(sans).manquants;
   assert.ok(m.find((x) => x.etape === 'signature'));
   assert.ok(m.find((x) => x.etape === 'pieces_jointes').champs.some((c) => /naissance/.test(c.id)));
-  const inconnue = await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [{ piece: 'nimporte', base64: JPEG_B64 }] });
+  const inconnue = await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [{ piece: 'nimporte', base64: JPEG_B64 }] });
   assert.equal(sj(inconnue).erreur, 'champs_invalides');
-  const deux = await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: JPEG_B64, url: 'https://exemple.test/a.pdf' }] });
+  const deux = await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: JPEG_B64, url: 'https://exemple.test/a.pdf' }] });
   assert.equal(sj(deux).erreur, 'champs_invalides');
   await fermer();
 });
 
-test('remplir_modele : pièces PDF de plusieurs pages, ordre des pièces suivant la liste attendue, pages comptées', async () => {
+test('capycom_check_template : pièces PDF de plusieurs pages, ordre des pièces suivant la liste attendue, pages comptées', async () => {
   const { s, jeton, fermer } = await session();
   const pdf3 = enBase64(await pdfDePages(3));
-  const r = sj(await appelOutil(s, jeton, 'remplir_modele', {
+  const r = sj(await appelOutil(s, jeton, 'capycom_check_template', {
     ...rcCouple(), pieces_jointes: [{ piece: 'autres', base64: pdf3, nom: 'autre.pdf' }, naissance()]
   }));
   assert.equal(r.statut, 'ok', JSON.stringify(r));
@@ -163,61 +163,61 @@ test('remplir_modele : pièces PDF de plusieurs pages, ordre des pièces suivant
   await fermer();
 });
 
-test('remplir_modele : PDF chiffré → piece_invalide ; fichier de type inconnu → piece_invalide ; trop de pages → trop_de_pages', async () => {
+test('capycom_check_template : PDF chiffré → piece_invalide ; fichier de type inconnu → piece_invalide ; trop de pages → trop_de_pages', async () => {
   const { s, jeton, fermer } = await session();
-  const chiffre = sj(await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: PDF_VRAI_CHIFFRE_B64, nom: 'n.pdf' }] }));
+  const chiffre = sj(await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: PDF_VRAI_CHIFFRE_B64, nom: 'n.pdf' }] }));
   assert.equal(chiffre.erreur, 'piece_invalide');
   assert.equal(chiffre.piece, 'naissance');
   assert.match(chiffre.message, /password or encrypted/);
-  const casse = sj(await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: Buffer.from(PDF_CHIFFRE).toString('base64'), nom: 'n.pdf' }] }));
+  const casse = sj(await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: Buffer.from(PDF_CHIFFRE).toString('base64'), nom: 'n.pdf' }] }));
   assert.equal(casse.erreur, 'piece_invalide', 'un PDF sans aucune page est refusé');
   assert.doesNotMatch(JSON.stringify(chiffre), /at .*\.js:\d+/, 'aucune trace technique');
-  const texte = sj(await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: Buffer.from('ceci n\'est pas un PDF').toString('base64') }] }));
+  const texte = sj(await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: Buffer.from('ceci n\'est pas un PDF').toString('base64') }] }));
   assert.equal(texte.erreur, 'piece_invalide');
-  const gros = sj(await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: enBase64(await pdfDePages(28)) }] }));
+  const gros = sj(await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', base64: enBase64(await pdfDePages(28)) }] }));
   assert.equal(gros.erreur, 'trop_de_pages');
   assert.equal(gros.maximum, 30);
   await fermer();
 });
 
-test('remplir_modele credit : bureau obligatoire ; Equifax avec pièces obligatoires ; TransUnion sans pièce obligatoire', async () => {
+test('capycom_check_template credit : bureau obligatoire ; Equifax avec pièces obligatoires ; TransUnion sans pièce obligatoire', async () => {
   const { s, jeton, fermer } = await session();
   const v = cas1('cr-eq-3comptes-perso').v;
-  const sansBureau = sj(await appelOutil(s, jeton, 'remplir_modele', { modele: 'credit', reponses: v, ...SIG }));
+  const sansBureau = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 'credit', reponses: v, ...SIG }));
   assert.equal(sansBureau.statut, 'incomplet');
   assert.ok(sansBureau.manquants.some((m) => m.etape === 'bureau'));
-  const eqSans = sj(await appelOutil(s, jeton, 'remplir_modele', { modele: 'credit', reponses: v, bureau: 'eq', langue: 'en', ...SIG }));
+  const eqSans = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 'credit', reponses: v, bureau: 'eq', langue: 'en', ...SIG }));
   assert.equal(eqSans.statut, 'incomplet');
   assert.deepEqual(eqSans.manquants.find((m) => m.etape === 'pieces_jointes').champs.length, 3);
-  const eq = sj(await appelOutil(s, jeton, 'remplir_modele', {
+  const eq = sj(await appelOutil(s, jeton, 'capycom_check_template', {
     modele: 'credit', reponses: v, bureau: 'eq', langue: 'en', ...SIG,
     pieces_jointes: [{ piece: 'pieces', base64: JPEG_B64 }, { piece: 'adresse', base64: JPEG_B64 }, { piece: 'creancier', base64: JPEG_B64 }]
   }));
   assert.equal(eq.statut, 'ok', JSON.stringify(eq));
   assert.match(eq.destinataire[0], /Equifax/);
   assert.equal(eq.pages_total, eq.documents[0].pages + 3);
-  const tu = sj(await appelOutil(s, jeton, 'remplir_modele', { modele: 'credit', reponses: cas1('cr-tu-6comptes-sig').v, bureau: 'tu', ...SIG }));
+  const tu = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 'credit', reponses: cas1('cr-tu-6comptes-sig').v, bureau: 'tu', ...SIG }));
   assert.equal(tu.statut, 'ok', JSON.stringify(tu));
   assert.match(tu.destinataire[0], /TransUnion/);
   await fermer();
 });
 
-test('remplir_modele résiliation : une lettre d\'une page sans signature ni pièce, date par défaut', async () => {
+test('capycom_check_template résiliation : une lettre d\'une page sans signature ni pièce, date par défaut', async () => {
   const { s, jeton, fermer } = await session();
   const v = { ...cas1('res-fr').v }; delete v.date_lettre;
-  const r = sj(await appelOutil(s, jeton, 'remplir_modele', { modele: 'resiliation', reponses: v }));
+  const r = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 'resiliation', reponses: v }));
   assert.equal(r.statut, 'ok', JSON.stringify(r));
   assert.equal(r.pages_total, 1);
   assert.match(r.destinataire[0], /Telecom Plus/);
-  const avecPiece = await appelOutil(s, jeton, 'remplir_modele', { modele: 'resiliation', reponses: v, pieces_jointes: [{ piece: 'x', base64: JPEG_B64 }] });
+  const avecPiece = await appelOutil(s, jeton, 'capycom_check_template', { modele: 'resiliation', reponses: v, pieces_jointes: [{ piece: 'x', base64: JPEG_B64 }] });
   assert.equal(sj(avecPiece).erreur, 'champs_invalides');
   await fermer();
 });
 
-test('remplir_modele : cases booléennes et nombres acceptés, identifiants inconnus signalés sans bloquer', async () => {
+test('capycom_check_template : cases booléennes et nombres acceptés, identifiants inconnus signalés sans bloquer', async () => {
   const { s, jeton, fermer } = await session();
   const v = { ...cas1('res-fr').v, inconnu_xyz: 'a', service: 'abonnement' };
-  const r = sj(await appelOutil(s, jeton, 'remplir_modele', { modele: 'resiliation', reponses: v }));
+  const r = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 'resiliation', reponses: v }));
   assert.equal(r.statut, 'ok');
   assert.ok(r.avertissements.some((a) => /inconnu_xyz/.test(a)));
   await fermer();
@@ -227,43 +227,43 @@ test('remplir_modele : cases booléennes et nombres acceptés, identifiants inco
 
 test('moteur non configuré ou injoignable : erreur claire, les lettres libres marchent toujours', async () => {
   const sans = await session({ sansMoteur: true });
-  const r = await appelOutil(sans.s, sans.jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [naissance()] });
+  const r = await appelOutil(sans.s, sans.jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [naissance()] });
   assert.equal(r.isError, true);
   assert.equal(sj(r).erreur, 'moteur_non_configure');
-  const lettre = await appelOutil(sans.s, sans.jeton, 'preparer_lettre', { expediteur: EXP, destinataire: DEST, texte: 'Bonjour' });
+  const lettre = await appelOutil(sans.s, sans.jeton, 'capycom_prepare_letter', { expediteur: EXP, destinataire: DEST, texte: 'Bonjour' });
   assert.equal(sj(lettre).statut, 'ok');
 
   const { s, jeton, fermer } = await session();
   await fermer();   // le moteur s'arrête : plus personne n'écoute
-  const panne = await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [naissance()] });
+  const panne = await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [naissance()] });
   assert.equal(sj(panne).erreur, 'moteur_indisponible');
   assert.match(sj(panne).message, /free-text letters/);
-  const lettre2 = await appelOutil(s, jeton, 'creer_courrier', { expediteur: EXP, destinataire: DEST, texte: 'Bonjour', adresses_confirmees: true });
+  const lettre2 = await appelOutil(s, jeton, 'capycom_create_draft', { expediteur: EXP, destinataire: DEST, texte: 'Bonjour', adresses_confirmees: true });
   assert.equal(sj(lettre2).statut, 'ok');
 });
 
 test('moteur : mauvais secret → 401 sans détail ; occupé → moteur_occupe', async () => {
   const mauvais = await session({ moteur: { secretWorker: 'un-autre-secret-assez-long-pour-passer' } });
-  const r = await appelOutil(mauvais.s, mauvais.jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [naissance()] });
+  const r = await appelOutil(mauvais.s, mauvais.jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [naissance()] });
   assert.equal(sj(r).erreur, 'moteur_non_autorise');
   await mauvais.fermer();
 
   let liberer;
   const lent = await session({ moteur: { simultanes: 1, rendu: () => new Promise((ok) => { liberer = ok; }) } });
-  const premiere = appelOutil(lent.s, lent.jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [naissance()] });
+  const premiere = appelOutil(lent.s, lent.jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [naissance()] });
   await new Promise((ok) => setTimeout(ok, 100));
-  const seconde = await appelOutil(lent.s, lent.jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [naissance()] });
+  const seconde = await appelOutil(lent.s, lent.jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [naissance()] });
   assert.equal(sj(seconde).erreur, 'moteur_occupe');
   liberer({ pages_formulaire: 4, pieces: [], pages_total: 4 });
   assert.equal(sj(await premiere).statut, 'ok');
   await lent.fermer();
 });
 
-/* ---------- creer_courrier avec un modèle ---------- */
+/* ---------- capycom_create_draft avec un modèle ---------- */
 
-test('creer_courrier avec modele rc66 : un seul PDF fusionné envoyé à Capycom, adresses du modèle, canal mcp, lien de paiement', async () => {
+test('capycom_create_draft avec modele rc66 : un seul PDF fusionné envoyé à Capycom, adresses du modèle, canal mcp, lien de paiement', async () => {
   const { s, jeton, fermer } = await session();
-  const r = await appelOutil(s, jeton, 'creer_courrier', { ...rcCouple(), pieces_jointes: [naissance()], adresses_confirmees: true });
+  const r = await appelOutil(s, jeton, 'capycom_create_draft', { ...rcCouple(), pieces_jointes: [naissance()], adresses_confirmees: true });
   const o = sj(r);
   assert.equal(r.isError, undefined, JSON.stringify(o));
   assert.equal(o.statut, 'ok');
@@ -284,36 +284,36 @@ test('creer_courrier avec modele rc66 : un seul PDF fusionné envoyé à Capycom
   await fermer();
 });
 
-test('creer_courrier avec modele : exige la confirmation, refuse deux sources, refuse un dossier incomplet', async () => {
+test('capycom_create_draft avec modele : exige la confirmation, refuse deux sources, refuse un dossier incomplet', async () => {
   const { s, jeton, fermer } = await session();
-  const sansConf = await appelOutil(s, jeton, 'creer_courrier', { ...rcCouple(), pieces_jointes: [naissance()] });
+  const sansConf = await appelOutil(s, jeton, 'capycom_create_draft', { ...rcCouple(), pieces_jointes: [naissance()] });
   assert.equal(sj(sansConf).erreur, 'champs_invalides');
-  const deux = await appelOutil(s, jeton, 'creer_courrier', { ...rcCouple(), texte: 'Bonjour', adresses_confirmees: true });
+  const deux = await appelOutil(s, jeton, 'capycom_create_draft', { ...rcCouple(), texte: 'Bonjour', adresses_confirmees: true });
   assert.equal(sj(deux).erreur, 'champs_invalides');
-  const incomplet = await appelOutil(s, jeton, 'creer_courrier', { modele: 'rc66', reponses: {}, adresses_confirmees: true });
+  const incomplet = await appelOutil(s, jeton, 'capycom_create_draft', { modele: 'rc66', reponses: {}, adresses_confirmees: true });
   assert.equal(sj(incomplet).statut, 'incomplet');
   assert.equal(s.mock.appels.filter((a) => a.nom === 'api_creer_courrier').length, 0, 'aucun brouillon créé');
   await fermer();
 });
 
-test('creer_courrier avec modele credit (TransUnion) et résiliation : un courrier chacun', async () => {
+test('capycom_create_draft avec modele credit (TransUnion) et résiliation : un courrier chacun', async () => {
   const { s, jeton, fermer } = await session();
-  const tu = sj(await appelOutil(s, jeton, 'creer_courrier', { modele: 'credit', reponses: cas1('cr-tu-6comptes-sig').v, bureau: 'tu', ...SIG, adresses_confirmees: true }));
+  const tu = sj(await appelOutil(s, jeton, 'capycom_create_draft', { modele: 'credit', reponses: cas1('cr-tu-6comptes-sig').v, bureau: 'tu', ...SIG, adresses_confirmees: true }));
   assert.equal(tu.statut, 'ok', JSON.stringify(tu));
   assert.equal(s.mock.etat.derniers.api_creer_courrier.pdf.filename, 'credit-tu.pdf');
   assert.match(s.mock.etat.derniers.api_creer_courrier.dest_nom, /TransUnion/);
-  const res = sj(await appelOutil(s, jeton, 'creer_courrier', { modele: 'resiliation', reponses: cas1('res-fr').v, langue: 'fr', adresses_confirmees: true, cle_idempotence: 'abc' }));
+  const res = sj(await appelOutil(s, jeton, 'capycom_create_draft', { modele: 'resiliation', reponses: cas1('res-fr').v, langue: 'fr', adresses_confirmees: true, cle_idempotence: 'abc' }));
   assert.equal(res.statut, 'ok');
   assert.equal(res.pages_envoyees, 1);
   assert.equal(s.mock.etat.derniers.api_creer_courrier.dest_nom, 'Telecom Plus inc., Service des résiliations');
-  const rejeu = sj(await appelOutil(s, jeton, 'creer_courrier', { modele: 'resiliation', reponses: cas1('res-fr').v, langue: 'fr', adresses_confirmees: true, cle_idempotence: 'abc' }));
+  const rejeu = sj(await appelOutil(s, jeton, 'capycom_create_draft', { modele: 'resiliation', reponses: cas1('res-fr').v, langue: 'fr', adresses_confirmees: true, cle_idempotence: 'abc' }));
   assert.equal(rejeu.id_courrier, res.id_courrier, 'même brouillon avec la même clé');
   await fermer();
 });
 
-test('creer_courrier libre : expéditeur et destinataire toujours obligatoires sans modèle', async () => {
+test('capycom_create_draft libre : expéditeur et destinataire toujours obligatoires sans modèle', async () => {
   const { s, jeton, fermer } = await session();
-  const r = await appelOutil(s, jeton, 'creer_courrier', { texte: 'Bonjour', adresses_confirmees: true });
+  const r = await appelOutil(s, jeton, 'capycom_create_draft', { texte: 'Bonjour', adresses_confirmees: true });
   assert.equal(sj(r).erreur, 'champs_invalides');
   assert.ok(sj(r).champs.some((c) => /^expediteur/.test(c)) && sj(r).champs.some((c) => /^destinataire/.test(c)));
   await fermer();
@@ -325,11 +325,11 @@ test('pièces par adresse https : téléchargées par le moteur (téléchargeur 
   remplacerTelechargeur(async (adresse) => { vus.push(adresse); return new Uint8Array(pdf2); });
   try {
     const { s, jeton, fermer } = await session();
-    const r = sj(await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', url: 'https://exemple.test/naissance.pdf' }] }));
+    const r = sj(await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', url: 'https://exemple.test/naissance.pdf' }] }));
     assert.equal(r.statut, 'ok', JSON.stringify(r));
     assert.deepEqual(vus, ['https://exemple.test/naissance.pdf']);
     assert.equal(r.pages_total, 6);
-    const http = await appelOutil(s, jeton, 'remplir_modele', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', url: 'http://exemple.test/n.pdf' }] });
+    const http = await appelOutil(s, jeton, 'capycom_check_template', { ...rcCouple(), pieces_jointes: [{ piece: 'naissance', url: 'http://exemple.test/n.pdf' }] });
     assert.equal(sj(http).erreur, 'champs_invalides');
     await fermer();
   } finally { remplacerTelechargeur(null); }
@@ -347,9 +347,9 @@ test('prompts/list et prompts/get : un scénario par modèle, avec les consignes
   assert.equal(l[0].arguments[0].name, 'langue');
   const g = (await rpc(s, jeton, 'prompts/get', { name: 'rc66', arguments: { langue: 'fr' } })).corps.result;
   const t = g.messages[0].content.text;
-  assert.match(t, /decrire_modele/);
-  assert.match(t, /remplir_modele/);
-  assert.match(t, /creer_courrier/);
+  assert.match(t, /capycom_describe_template/);
+  assert.match(t, /capycom_check_template/);
+  assert.match(t, /capycom_create_draft/);
   assert.match(t, /do not give legal or tax advice/);
   assert.match(t, /Never draw, type or invent a signature/);
   assert.match(t, /you never pay/);

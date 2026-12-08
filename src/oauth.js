@@ -44,15 +44,20 @@ export function metadonneesServeur(cfg) {
     grant_types_supported: ['authorization_code', 'refresh_token'],
     code_challenge_methods_supported: ['S256'],
     token_endpoint_auth_methods_supported: ['none'],
-    scopes_supported: ['courrier'],
-    client_id_metadata_document_supported: true
+    // offline_access : demandé par ChatGPT pour obtenir un jeton de rafraîchissement (toujours émis ici).
+    scopes_supported: ['courrier', 'offline_access'],
+    client_id_metadata_document_supported: true,
+    // RFC 9207 : chaque retour vers le client porte iss (permet à ChatGPT d'utiliser son adresse de retour stable).
+    authorization_response_iss_parameter_supported: true
   };
 }
 
 /* ---------- redirections et clients ---------- */
 
+const ECHAPPER = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function motif(entree) {
-  const p = entree.split('{port}').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\d{2,5}');
+  // {port} = numéro de port (boucle locale), {id} = un segment d'identifiant (adresse de retour ChatGPT par connecteur).
+  const p = entree.split(/(\{port\}|\{id\})/).map((x) => x === '{port}' ? '\\d{2,5}' : x === '{id}' ? '[A-Za-z0-9_-]{1,128}' : ECHAPPER(x)).join('');
   return new RegExp('^' + p + '$');
 }
 
@@ -180,7 +185,7 @@ async function autoriserPost(request, cfg, langDefaut) {
   if (!r) return html(pageErreur(lang, T.titre, T.erreurs.expire), 400);
 
   if (form.get('decision') === 'non') {
-    return Response.redirect(urlRetour(r.ru, { error: 'access_denied', state: r.st }), 302);
+    return Response.redirect(urlRetour(r.ru, { error: 'access_denied', state: r.st, iss: cfg.base }), 302);
   }
   const rendre = (erreur, statut = 200) => html(pageConsentement({ lang, nomClient: r.nom, hoteRetour: new URL(r.ru).host, req, lienAide: lienAide(cfg), action: `${cfg.base}/authorize`, erreur }), statut);
 
@@ -194,7 +199,7 @@ async function autoriserPost(request, cfg, langDefaut) {
   if (test.statut !== 'ok') return rendre('indisponible', 502);
 
   const code = await sceller(cfg.secret, 'code', { k: cle, cid: r.cid, ru: r.ru, cc: r.cc, exp: cfg.maintenant() + DUREE.code });
-  return Response.redirect(urlRetour(r.ru, { code, state: r.st }), 302);
+  return Response.redirect(urlRetour(r.ru, { code, state: r.st, iss: cfg.base }), 302);
 }
 
 /* ---------- jeton ---------- */
@@ -239,11 +244,20 @@ export async function jeton(request, cfg) {
   return erreurJeton('unsupported_grant_type', 'authorization_code or refresh_token');
 }
 
-/** Lit Authorization: Bearer ... et renvoie la clé d'API, ou null. */
+/** Format des clés d'API Capycom : « capy_ » suivi de 40 lettres minuscules et chiffres. */
+export const FORMAT_CLE_API = /^capy_[a-z0-9]{40}$/;
+
+/**
+ * Lit Authorization: Bearer ... et renvoie la clé d'API, ou null.
+ * Deux formes : un jeton d'accès OAuth émis par ce serveur, ou directement la clé d'API Capycom (clients sans OAuth :
+ * plateformes de développement, Cursor, n8n...). La clé directe n'est reconnue qu'à son format exact, pour qu'un jeton
+ * OAuth expiré donne toujours 401 et déclenche le rafraîchissement. Elle est vérifiée par Capycom à chaque appel.
+ */
 export async function cleDepuisJeton(request, cfg) {
   const h = request.headers.get('authorization') || '';
   const m = /^Bearer\s+(\S+)$/i.exec(h);
   if (!m) return null;
+  if (FORMAT_CLE_API.test(m[1])) return m[1];
   const at = await ouvrir(cfg.secret, 'at', m[1], cfg.maintenant());
   return at ? at.k : null;
 }

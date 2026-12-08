@@ -42,7 +42,7 @@ Idées d'articles : un article par modèle (à quoi sert la lettre, quand l'envo
 - Capycom a un serveur MCP : `https://mcp.capycom.ca/mcp`. Dans Claude (et d'autres assistants compatibles MCP), on ajoute Capycom comme connecteur, on se connecte avec une clé d'API créée dans son espace client (Informations personnelles, carte « Accès par API »).
 - L'assistant rédige la lettre, vérifie les adresses, annonce le prix avant taxes, crée le brouillon et donne un lien de paiement. **L'IA ne paie jamais** : la personne vérifie et paie elle-même sur capycom.ca.
 - Outils en ligne : estimer le prix, préparer la lettre (mise en page, aperçu), créer le courrier, voir son statut, lister ses derniers courriers, annuler un brouillon.
-- Limite : 20 courriers par jour et par clé. Le contenu des lettres n'est ni stocké ni journalisé par le serveur. Code public : `https://github.com/Adel-11/Capycom`.
+- Limite : 20 courriers par jour et par clé. Le contenu des lettres n'est ni stocké ni journalisé par le serveur. Code public : `https://github.com/capycom-ca/capycom-mcp`.
 - Page dédiée : `https://capycom.ca/ia`.
 - Exemples de demandes : « Rédige ma résiliation pour mon forfait internet et envoie-la », « Envoie ce PDF signé à mon propriétaire ».
 
@@ -53,4 +53,4 @@ Idées d'articles : un article par modèle (à quoi sert la lettre, quand l'envo
 
 ## Modèles remplis par l'IA (À venir)
 
-- Outils MCP `lister_modeles`, `decrire_modele`, `remplir_modele` : l'assistant remplit un RC66 ou une contestation de crédit en posant les questions, puis crée le courrier. Code prêt, pas encore en service. Ne pas le présenter comme disponible.
+- Outils MCP `capycom_list_templates`, `capycom_describe_template`, `capycom_check_template` : l'assistant remplit un RC66 ou une contestation de crédit en posant les questions, puis crée le courrier. Code prêt, pas encore en service. Ne pas le présenter comme disponible.

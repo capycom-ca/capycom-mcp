@@ -16,42 +16,54 @@ async function session(envExtra) {
 }
 const sj = (r) => r.structuredContent;
 
-test('tools/list : 9 outils, title et readOnlyHint ou destructiveHint partout', async () => {
+test('tools/list : 9 outils, title et les trois indices explicites partout, aucune consigne au modèle', async () => {
   const { s, jeton } = await session();
   const { corps } = await rpc(s, jeton, 'tools/list');
   const outils = corps.result.tools;
-  assert.deepEqual(outils.map((o) => o.name).sort(), ['annuler_brouillon', 'creer_courrier', 'decrire_modele', 'estimer_prix', 'lister_courriers', 'lister_modeles', 'preparer_lettre', 'remplir_modele', 'statut_courrier']);
+  assert.deepEqual(outils.map((o) => o.name).sort(), ['capycom_cancel_draft', 'capycom_check_template', 'capycom_create_draft', 'capycom_describe_template', 'capycom_estimate_price', 'capycom_get_mail_status', 'capycom_list_mail', 'capycom_list_templates', 'capycom_prepare_letter']);
   for (const o of outils) {
     assert.ok(o.title && o.title.length > 3, o.name + ' title');
     assert.ok(o.name.length <= 64);
-    assert.equal(typeof o.annotations.readOnlyHint, 'boolean', o.name);
-    if (o.annotations.readOnlyHint === false) assert.equal(typeof o.annotations.destructiveHint, 'boolean', o.name);
+    // OpenAI exige les trois indices explicites sur chaque outil.
+    for (const h of ['readOnlyHint', 'destructiveHint', 'openWorldHint']) assert.equal(typeof o.annotations[h], 'boolean', `${o.name} ${h}`);
     assert.equal(o.inputSchema.type, 'object');
+    // Pas de consigne de comportement adressée au modèle dans les descriptions (critères du répertoire Claude).
+    assert.doesNotMatch(JSON.stringify(o), /never guess|ask the user/i, o.name);
   }
   const par = Object.fromEntries(outils.map((o) => [o.name, o.annotations]));
-  assert.equal(par.annuler_brouillon.destructiveHint, true);
-  assert.equal(par.creer_courrier.destructiveHint, false);
-  assert.equal(par.estimer_prix.readOnlyHint, true);
+  assert.equal(par.capycom_cancel_draft.destructiveHint, true);
+  assert.equal(par.capycom_create_draft.destructiveHint, false);
+  assert.equal(par.capycom_estimate_price.readOnlyHint, true);
   assert.equal(OUTILS.length, 9);
 });
 
-test('estimer_prix : prix arrondi à 2 décimales, erreur de l\'API relayée', async () => {
+test('anciens noms français : toujours acceptés par tools/call, absents de tools/list', async () => {
   const { s, jeton } = await session();
   const r = await appelOutil(s, jeton, 'estimer_prix', { nombre_feuilles: 1 });
+  assert.equal(sj(r).statut, 'ok');
+  const li = sj(await appelOutil(s, jeton, 'lister_courriers', {}));
+  assert.equal(li.statut, 'ok');
+  const { corps } = await rpc(s, jeton, 'tools/list');
+  assert.ok(!corps.result.tools.some((o) => o.name === 'estimer_prix'));
+});
+
+test('capycom_estimate_price : prix arrondi à 2 décimales, erreur de l\'API relayée', async () => {
+  const { s, jeton } = await session();
+  const r = await appelOutil(s, jeton, 'capycom_estimate_price', { nombre_feuilles: 1 });
   assert.equal(r.isError, undefined);
   assert.equal(sj(r).total_avant_taxes, 3.36);
   assert.equal(sj(r).devise, 'CAD');
-  const e = await appelOutil(s, jeton, 'estimer_prix', { nombre_feuilles: 99 });
+  const e = await appelOutil(s, jeton, 'capycom_estimate_price', { nombre_feuilles: 99 });
   assert.equal(e.isError, true);
   assert.equal(sj(e).erreur, 'nombre_feuilles_invalide');
-  const v = await appelOutil(s, jeton, 'estimer_prix', { nombre_feuilles: 0 });
+  const v = await appelOutil(s, jeton, 'capycom_estimate_price', { nombre_feuilles: 0 });
   assert.equal(sj(v).erreur, 'champs_invalides');
 });
 
-test('preparer_lettre FR : une page, aperçu, prix, pas de PDF par défaut, rien envoyé à Capycom', async () => {
+test('capycom_prepare_letter FR : une page, aperçu, prix, pas de PDF par défaut, rien envoyé à Capycom', async () => {
   const { s, jeton } = await session();
   const avant = s.mock.appels.filter((a) => a.nom === 'api_creer_courrier').length;
-  const r = await appelOutil(s, jeton, 'preparer_lettre', {
+  const r = await appelOutil(s, jeton, 'capycom_prepare_letter', {
     expediteur: EXP, destinataire: DEST, langue: 'fr', objet: 'Résiliation de mon abonnement',
     texte: 'Madame, Monsieur,\n\nJe souhaite résilier mon abonnement n° 123456 à compter du 1er novembre 2026.\n\nMerci de me confirmer la résiliation par écrit.'
   });
@@ -65,9 +77,9 @@ test('preparer_lettre FR : une page, aperçu, prix, pas de PDF par défaut, rien
   assert.equal(s.mock.appels.filter((a) => a.nom === 'api_creer_courrier').length, avant);
 });
 
-test('preparer_lettre EN avec inclure_pdf : PDF valide, date et formules en anglais', async () => {
+test('capycom_prepare_letter EN avec inclure_pdf : PDF valide, date et formules en anglais', async () => {
   const { s, jeton } = await session();
-  const r = await appelOutil(s, jeton, 'preparer_lettre', { expediteur: EXP, destinataire: DEST, langue: 'en', texte: 'I would like to cancel my contract.', date: '2026-10-09', inclure_pdf: true });
+  const r = await appelOutil(s, jeton, 'capycom_prepare_letter', { expediteur: EXP, destinataire: DEST, langue: 'en', texte: 'I would like to cancel my contract.', date: '2026-10-09', inclure_pdf: true });
   const o = sj(r);
   assert.equal(o.apercu.date, 'Ottawa, October 9, 2026');
   const pdf = depuisBase64(o.pdf_base64);
@@ -78,7 +90,7 @@ test('preparer_lettre EN avec inclure_pdf : PDF valide, date et formules en angl
 test('lettre longue : plusieurs pages, nombre de pages envoyé au prix', async () => {
   const { s, jeton } = await session();
   const long = Array.from({ length: 40 }, (_, i) => `Paragraphe ${i + 1}. ` + 'Ceci est une phrase de remplissage assez longue pour occuper la ligne. '.repeat(3)).join('\n\n');
-  const r = await appelOutil(s, jeton, 'preparer_lettre', { expediteur: EXP, destinataire: DEST, texte: long, inclure_pdf: true });
+  const r = await appelOutil(s, jeton, 'capycom_prepare_letter', { expediteur: EXP, destinataire: DEST, texte: long, inclure_pdf: true });
   const o = sj(r);
   assert.ok(o.pages >= 3, 'pages: ' + o.pages);
   assert.equal(s.mock.etat.derniers.api_estimer_prix.nombre_feuilles, o.pages);
@@ -87,7 +99,7 @@ test('lettre longue : plusieurs pages, nombre de pages envoyé au prix', async (
 
 test('adresses : province en abréviation ou en anglais, code postal normalisé, hors Canada refusé', async () => {
   const { s, jeton } = await session();
-  const mauvais = await appelOutil(s, jeton, 'preparer_lettre', {
+  const mauvais = await appelOutil(s, jeton, 'capycom_prepare_letter', {
     expediteur: { ...EXP, code_postal: '12345' }, destinataire: { ...DEST, province: 'Texas', pays: 'États-Unis' }, texte: 'Bonjour'
   });
   assert.equal(mauvais.isError, true);
@@ -97,14 +109,14 @@ test('adresses : province en abréviation ou en anglais, code postal normalisé,
   assert.match(champs, /destinataire\.pays/);
 });
 
-test('creer_courrier : exige la confirmation, envoie le PDF et les champs normalisés, un seul lien (test)', async () => {
+test('capycom_create_draft : exige la confirmation, envoie le PDF et les champs normalisés, un seul lien (test)', async () => {
   const { s, jeton } = await session();
   const args = { expediteur: EXP, destinataire: { ...DEST, province: 'QC' }, langue: 'en', couleur: true, texte: 'Please cancel my account.', cle_idempotence: 'rogers-2026-10' };
-  const sans = await appelOutil(s, jeton, 'creer_courrier', { ...args, adresses_confirmees: false });
+  const sans = await appelOutil(s, jeton, 'capycom_create_draft', { ...args, adresses_confirmees: false });
   assert.equal(sans.isError, true);
   assert.equal(s.mock.appels.filter((a) => a.nom === 'api_creer_courrier').length, 0);
 
-  const r = await appelOutil(s, jeton, 'creer_courrier', { ...args, adresses_confirmees: true });
+  const r = await appelOutil(s, jeton, 'capycom_create_draft', { ...args, adresses_confirmees: true });
   assert.equal(r.isError, undefined, JSON.stringify(sj(r)));
   const o = sj(r);
   assert.match(o.id_courrier, /^1791565001023x/);
@@ -112,6 +124,11 @@ test('creer_courrier : exige la confirmation, envoie le PDF et les champs normal
   assert.match(o.lien_paiement, /version-test\/login\?courrier=/);
   assert.equal(o.lien_paiement_test, undefined);
   assert.match(o.etape_suivante, /only after the account holder/);
+  // Informations de vente montrables avant le paiement (exigence Meta Muse).
+  assert.equal(o.vendeur, 'Capycom');
+  assert.equal(o.devise, 'CAD');
+  assert.equal(o.etat_commande, 'brouillon_non_paye');
+  assert.equal(o.annulation_remboursement, 'https://capycom.test/annulation-et-remboursement');
 
   const corps = s.mock.etat.derniers.api_creer_courrier;
   assert.equal(corps.cle, CLE_VALIDE);
@@ -127,7 +144,7 @@ test('creer_courrier : exige la confirmation, envoie le PDF et les champs normal
   assert.equal(String.fromCharCode(...depuisBase64(corps.pdf.contents).slice(0, 5)), '%PDF-');
 
   // idempotence : même clé, même courrier
-  const bis = await appelOutil(s, jeton, 'creer_courrier', { ...args, adresses_confirmees: true });
+  const bis = await appelOutil(s, jeton, 'capycom_create_draft', { ...args, adresses_confirmees: true });
   assert.equal(sj(bis).id_courrier, o.id_courrier);
 });
 
@@ -135,50 +152,50 @@ test('en production (sans version-test) le lien de paiement est celui de product
   // L'URL de base reste celle du faux serveur : on vérifie seulement le choix du lien.
   const { s, jeton } = await session();
   s.mock.etat.prod = true;
-  const r = await appelOutil(s, jeton, 'creer_courrier', { expediteur: EXP, destinataire: DEST, texte: 'Bonjour', adresses_confirmees: true });
+  const r = await appelOutil(s, jeton, 'capycom_create_draft', { expediteur: EXP, destinataire: DEST, texte: 'Bonjour', adresses_confirmees: true });
   assert.match(sj(r).lien_paiement, /version-test/); // base de test => lien de test
 });
 
 test('statut, liste, annulation, annulation refusée', async () => {
   const { s, jeton } = await session();
-  const c = sj(await appelOutil(s, jeton, 'creer_courrier', { expediteur: EXP, destinataire: DEST, texte: 'Bonjour', adresses_confirmees: true }));
-  const st = sj(await appelOutil(s, jeton, 'statut_courrier', { id_courrier: c.id_courrier }));
+  const c = sj(await appelOutil(s, jeton, 'capycom_create_draft', { expediteur: EXP, destinataire: DEST, texte: 'Bonjour', adresses_confirmees: true }));
+  const st = sj(await appelOutil(s, jeton, 'capycom_get_mail_status', { id_courrier: c.id_courrier }));
   assert.equal(st.statut_courrier, 'brouillon');
-  const li = sj(await appelOutil(s, jeton, 'lister_courriers', {}));
+  const li = sj(await appelOutil(s, jeton, 'capycom_list_mail', {}));
   assert.equal(li.courriers.length, 1);
   assert.equal(li.courriers[0].id, c.id_courrier);
   assert.equal(li.courriers[0].total_avant_taxes, 3.36);
-  const an = await appelOutil(s, jeton, 'annuler_brouillon', { id_courrier: c.id_courrier });
+  const an = await appelOutil(s, jeton, 'capycom_cancel_draft', { id_courrier: c.id_courrier });
   assert.equal(an.isError, undefined);
-  const deux = await appelOutil(s, jeton, 'annuler_brouillon', { id_courrier: c.id_courrier });
+  const deux = await appelOutil(s, jeton, 'capycom_cancel_draft', { id_courrier: c.id_courrier });
   assert.equal(deux.isError, true);
   assert.equal(sj(deux).erreur, 'non_annulable');
-  const inc = await appelOutil(s, jeton, 'statut_courrier', { id_courrier: 'inconnu' });
+  const inc = await appelOutil(s, jeton, 'capycom_get_mail_status', { id_courrier: 'inconnu' });
   assert.equal(sj(inc).erreur, 'introuvable');
 });
 
 test('PDF fourni par URL : téléchargé par le Worker, validé, envoyé tel quel', async () => {
   const { s, jeton } = await session();
   // PDF de test fabriqué par le Worker lui-même
-  const prep = sj(await appelOutil(s, jeton, 'preparer_lettre', { expediteur: EXP, destinataire: DEST, texte: 'Document existant', inclure_pdf: true }));
+  const prep = sj(await appelOutil(s, jeton, 'capycom_prepare_letter', { expediteur: EXP, destinataire: DEST, texte: 'Document existant', inclure_pdf: true }));
   const octets = depuisBase64(prep.pdf_base64);
   s.mock.pdfs.set('https://exemple.test/docs/formulaire.pdf', octets);
-  const p = sj(await appelOutil(s, jeton, 'preparer_lettre', { expediteur: EXP, destinataire: DEST, pdf_url: 'https://exemple.test/docs/formulaire.pdf' }));
+  const p = sj(await appelOutil(s, jeton, 'capycom_prepare_letter', { expediteur: EXP, destinataire: DEST, pdf_url: 'https://exemple.test/docs/formulaire.pdf' }));
   assert.equal(p.mode, 'pdf');
   assert.equal(p.pages, 1);
-  const c = sj(await appelOutil(s, jeton, 'creer_courrier', { expediteur: EXP, destinataire: DEST, pdf_url: 'https://exemple.test/docs/formulaire.pdf', adresses_confirmees: true }));
+  const c = sj(await appelOutil(s, jeton, 'capycom_create_draft', { expediteur: EXP, destinataire: DEST, pdf_url: 'https://exemple.test/docs/formulaire.pdf', adresses_confirmees: true }));
   assert.ok(c.id_courrier);
   const envoye = s.mock.etat.derniers.api_creer_courrier.pdf;
   assert.equal(envoye.filename, 'formulaire.pdf');
   assert.deepEqual([...depuisBase64(envoye.contents)], [...octets]);
 
   // refus : http, pas un PDF, deux sources à la fois
-  const http = await appelOutil(s, jeton, 'preparer_lettre', { expediteur: EXP, destinataire: DEST, pdf_url: 'http://exemple.test/a.pdf' });
+  const http = await appelOutil(s, jeton, 'capycom_prepare_letter', { expediteur: EXP, destinataire: DEST, pdf_url: 'http://exemple.test/a.pdf' });
   assert.equal(http.isError, true);
   s.mock.pdfs.set('https://exemple.test/faux.pdf', new TextEncoder().encode('pas un pdf'));
-  const faux = await appelOutil(s, jeton, 'preparer_lettre', { expediteur: EXP, destinataire: DEST, pdf_url: 'https://exemple.test/faux.pdf' });
+  const faux = await appelOutil(s, jeton, 'capycom_prepare_letter', { expediteur: EXP, destinataire: DEST, pdf_url: 'https://exemple.test/faux.pdf' });
   assert.match(sj(faux).champs.join(' '), /not a PDF/);
-  const deux = await appelOutil(s, jeton, 'preparer_lettre', { expediteur: EXP, destinataire: DEST, pdf_url: 'https://exemple.test/docs/formulaire.pdf', texte: 'x' });
+  const deux = await appelOutil(s, jeton, 'capycom_prepare_letter', { expediteur: EXP, destinataire: DEST, pdf_url: 'https://exemple.test/docs/formulaire.pdf', texte: 'x' });
   assert.equal(deux.isError, true);
 });
 
@@ -189,7 +206,7 @@ test('clé remplacée côté Capycom : message clair pour reconnecter', async ()
   const orig = s.mock.fetch;
   s.mock.fetch = async (u, i) => { if (String(u).includes('/api_lister_courriers')) return new Response(JSON.stringify({ status: 'success', response: { statut: 'erreur', erreur: 'cle_invalide' } })); return orig(u, i); };
   const s2 = { ...s, appeler: (url, init) => import('../src/index.js').then((m) => m.traiterRequete(new Request('https://mcp.test' + url, init), s.env, { fetch: s.mock.fetch, maintenant: s.horloge.now })) };
-  const r = await appelOutil(s2, t.access_token, 'lister_courriers', {});
+  const r = await appelOutil(s2, t.access_token, 'capycom_list_mail', {});
   assert.equal(r.isError, true);
   assert.equal(sj(r).erreur, 'cle_invalide');
   assert.match(sj(r).message_fr, /reconnecter/);
@@ -198,7 +215,7 @@ test('clé remplacée côté Capycom : message clair pour reconnecter', async ()
 test('API Capycom hors service : erreur propre, sans détail interne', async () => {
   const { s, jeton } = await session();
   s.mock.etat.indisponible = true;
-  const r = await appelOutil(s, jeton, 'estimer_prix', { nombre_feuilles: 1 });
+  const r = await appelOutil(s, jeton, 'capycom_estimate_price', { nombre_feuilles: 1 });
   assert.equal(r.isError, true);
   assert.equal(sj(r).erreur, 'api_indisponible');
 });
@@ -220,18 +237,18 @@ test('outil inconnu, méthode inconnue, notification, lot', async () => {
 test('le contenu de la lettre n\'est pas renvoyé dans les erreurs ni conservé : aucun état entre deux requêtes', async () => {
   const { s, jeton } = await session();
   const secret = 'MOT-SECRET-UNIQUE-98765';
-  await appelOutil(s, jeton, 'creer_courrier', { expediteur: EXP, destinataire: DEST, texte: secret, adresses_confirmees: true });
-  const l = await appelOutil(s, jeton, 'lister_courriers', {});
+  await appelOutil(s, jeton, 'capycom_create_draft', { expediteur: EXP, destinataire: DEST, texte: secret, adresses_confirmees: true });
+  const l = await appelOutil(s, jeton, 'capycom_list_mail', {});
   assert.doesNotMatch(JSON.stringify(l), new RegExp(secret));
   assert.equal(sorties.length, 0);
 });
 
-test('PDF chiffré : pdf_invalide (FR et EN) pour preparer_lettre et creer_courrier, sans trace', async () => {
+test('PDF chiffré : pdf_invalide (FR et EN) pour capycom_prepare_letter et capycom_create_draft, sans trace', async () => {
   const { s, jeton } = await session();
   const brut = '%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R /Encrypt 5 0 R >>\n%%EOF\n';
   const b64 = Buffer.from(brut, 'latin1').toString('base64');
-  for (const outil of ['preparer_lettre', 'creer_courrier']) {
-    const r = await appelOutil(s, jeton, outil, { expediteur: EXP, destinataire: DEST, pdf_base64: b64, ...(outil === 'creer_courrier' ? { adresses_confirmees: true } : {}) });
+  for (const outil of ['capycom_prepare_letter', 'capycom_create_draft']) {
+    const r = await appelOutil(s, jeton, outil, { expediteur: EXP, destinataire: DEST, pdf_base64: b64, ...(outil === 'capycom_create_draft' ? { adresses_confirmees: true } : {}) });
     assert.equal(r.isError, true, outil);
     assert.equal(sj(r).erreur, 'pdf_invalide', outil);
     assert.ok(sj(r).message && sj(r).message_fr, outil);

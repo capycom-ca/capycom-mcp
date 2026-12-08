@@ -4,8 +4,14 @@ import { OUTILS, appelerOutil } from './tools.js';
 import { listerPrompts, lirePrompt } from './outils-modeles.js';
 
 export const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-export const INFO = { name: 'capycom', title: 'Capycom', version: '0.2.0' };
-const INSTRUCTIONS = 'Capycom prints and mails letters within Canada. These tools prepare a letter, create a draft with its price before tax and return a payment link. They can also fill in templates (official forms such as the CRA form RC66, credit report disputes, cancellation letters): lister_modeles, decrire_modele, remplir_modele, then creer_courrier. Capycom is not a government office and gives no legal advice: the user reads the official pages and decides. The account holder pays on capycom.ca; the tools never pay. Letters, answers and attachments pass through this server only to produce the PDF and to be forwarded to Capycom; they are not stored or logged.';
+export const INFO = {
+  name: 'capycom',
+  title: 'Capycom',
+  version: '0.3.0',
+  description: 'Print and mail paper letters and official forms within Canada. The user pays on capycom.ca.',
+  websiteUrl: 'https://capycom.ca/ia'
+};
+const INSTRUCTIONS = 'Capycom prints and mails paper letters and official forms within Canada (cancellation letters, CRA forms such as RC66, credit report disputes). These tools prepare a letter, create a draft with its price before tax and return a payment link. They can also fill in templates (official forms such as the CRA form RC66, credit report disputes, cancellation letters): capycom_list_templates, capycom_describe_template, capycom_check_template, then capycom_create_draft. Capycom is not a government office and gives no legal advice: the user reads the official pages and decides. The account holder pays on capycom.ca; the tools never pay. Letters, answers and attachments pass through this server only to produce the PDF and to be forwarded to Capycom; they are not stored or logged.';
 
 const rpcErreur = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 const rpcOk = (id, result) => ({ jsonrpc: '2.0', id, result });

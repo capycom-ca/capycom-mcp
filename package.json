@@ -1,6 +1,6 @@
 {
   "name": "capycom-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Serveur MCP distant de Capycom (lettres postales au Canada) sur Cloudflare Workers, avec OAuth 2.0.",
   "private": true,
   "type": "module",

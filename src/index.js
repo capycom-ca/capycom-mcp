@@ -3,7 +3,28 @@
 
 import { lireConfig } from './config.js';
 import { json, metadonneesRessource, metadonneesServeur, enregistrer, autoriser, jeton, cleDepuisJeton } from './oauth.js';
-import { repondreMcp } from './mcp.js';
+import { repondreMcp, INFO } from './mcp.js';
+
+/**
+ * Carte du serveur (proposition SEP-2127 « MCP Server Cards », statut Final ; schéma détaillé encore expérimental).
+ * Sert à la découverte par les annuaires (Smithery la lit en secours). Volontairement sans liste d'outils, comme la SEP.
+ */
+export function carteServeur(cfg) {
+  return {
+    serverInfo: { name: INFO.name, title: INFO.title, version: INFO.version },
+    description: INFO.description,
+    websiteUrl: INFO.websiteUrl,
+    repository: 'https://github.com/capycom-ca/capycom-mcp',
+    remotes: [{ type: 'streamable-http', url: `${cfg.base}/mcp` }],
+    authentication: {
+      required: true,
+      schemes: ['oauth2', 'bearer'],
+      oauth2: { resource_metadata: `${cfg.base}/.well-known/oauth-protected-resource` },
+      bearer: { description: 'Capycom API key (capy_...) from the Capycom account, Personal information, API access card' }
+    },
+    capabilities: { tools: {}, prompts: {} }
+  };
+}
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -29,7 +50,15 @@ export async function traiterRequete(request, env, extra = {}) {
     return json({ ok: true, api_base: cfg.apiBase, version_test: cfg.versionTest, secret_configured: !!cfg.secret && cfg.secret.length >= 32 });
   }
   if (chemin === '/' ) {
-    return json({ name: 'Capycom MCP', mcp: `${cfg.base}/mcp`, documentation: 'https://github.com/capycom/capycom-mcp' });
+    return json({ name: 'Capycom MCP', mcp: `${cfg.base}/mcp`, documentation: 'https://github.com/capycom-ca/capycom-mcp', website: INFO.websiteUrl, server_card: `${cfg.base}/mcp/server-card` });
+  }
+  if (chemin === '/mcp/server-card' || chemin === '/.well-known/mcp/server-card.json') {
+    return json(carteServeur(cfg), 200, { 'cache-control': 'public, max-age=300' });
+  }
+  // Vérification de domaine d'OpenAI : le jeton exact, en texte brut. Absent tant que OPENAI_APPS_CHALLENGE est vide.
+  if (chemin === '/.well-known/openai-apps-challenge') {
+    if (!cfg.defiOpenai) return json({ error: 'not_found' }, 404);
+    return new Response(cfg.defiOpenai, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
   }
   if (chemin === '/.well-known/oauth-protected-resource' || chemin === '/.well-known/oauth-protected-resource/mcp') {
     return json(metadonneesRessource(cfg), 200, { 'cache-control': 'public, max-age=300' });

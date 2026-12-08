@@ -12,8 +12,11 @@ CAPYCOM_API_BASE = "https://capycom.ca/api/1.1/wf"
 # Adresse publique du serveur (sans barre finale).
 PUBLIC_BASE_URL = "https://mcp.capycom.ca"
 # Redirections OAuth acceptées, séparées par des virgules. {port} = un numéro de port (boucle locale).
-# Vide = la liste par défaut du code (Claude).
+# Vide = la liste par défaut du code (Claude, ChatGPT, boucle locale).
 ALLOWED_REDIRECT_URIS = ""
+# Jeton de vérification de domaine affiché par le tableau de bord OpenAI au moment de la soumission (public, pas un secret).
+# Servi tel quel à /.well-known/openai-apps-challenge. Vide = 404.
+OPENAI_APPS_CHALLENGE = ""
 
 # Moteur des modèles (formulaires officiels remplis) : service Node hébergé sur le Coolify d'Adel, publié par Cloudflare Tunnel.
 # Adresse publique du moteur, sans barre finale. Vide = les outils de modèles répondent « moteur_non_configure ».

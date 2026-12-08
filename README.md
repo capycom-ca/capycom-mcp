@@ -8,23 +8,25 @@ Hébergé sur Cloudflare Workers (`mcp.capycom.ca`), sans dépendance à l'exéc
 
 ## Outils
 
-| Outil | Rôle | Annotation |
-|---|---|---|
-| `estimer_prix` | Prix avant taxes pour un nombre de feuilles (N&B ou couleur) | lecture seule |
-| `preparer_lettre` | Vérifie les adresses, met le texte en page en PDF (ou vérifie un PDF fourni), renvoie nombre de pages, aperçu et prix. Rien n'est créé | lecture seule |
-| `lister_modeles` | Les modèles disponibles : lettre de résiliation, formulaire RC66 (avec RC66SCH), demande de crédit TPS/TVH ou d'impôt | lecture seule |
-| `decrire_modele` | Pages officielles à lire d'abord, liste de vérification, questions, pièces à joindre, destinataire | lecture seule |
-| `remplir_modele` | Vérifie les réponses et les pièces, fait le rendu complet (rien n'est créé ni conservé), renvoie ce qui manque ou le nombre de pages et le prix | lecture seule |
-| `creer_courrier` | Crée le brouillon (texte, PDF fourni ou `modele`) et renvoie prix, identifiant et lien de paiement | écriture, non destructif |
-| `statut_courrier` | Statut, référence et prix d'un courrier | lecture seule |
-| `lister_courriers` | Les 5 derniers courriers du compte | lecture seule |
-| `annuler_brouillon` | Annule un brouillon (supprime pages et PDF chez Capycom) | destructif |
+Depuis la version 0.3.0, les outils ont des noms anglais préfixés `capycom_` (meilleure correspondance avec les demandes en anglais et moins de confusion avec les outils d'autres connecteurs). Les anciens noms français restent acceptés par `tools/call`, mais ne sont plus listés. Chaque outil déclare explicitement `readOnlyHint`, `destructiveHint` et `openWorldHint` (exigence d'OpenAI) ; aucune description ne donne de consigne au modèle (critères du répertoire Claude).
+
+| Outil | Ancien nom | Rôle | Annotation |
+|---|---|---|---|
+| `capycom_estimate_price` | `estimer_prix` | Prix avant taxes pour un nombre de feuilles (N&B ou couleur) | lecture seule |
+| `capycom_prepare_letter` | `preparer_lettre` | Vérifie les adresses, met le texte en page en PDF (ou vérifie un PDF fourni), renvoie nombre de pages, aperçu et prix. Rien n'est créé | lecture seule |
+| `capycom_list_templates` | `lister_modeles` | Les modèles disponibles : lettre de résiliation, formulaire RC66 (avec RC66SCH), contestation de dossier de crédit | lecture seule |
+| `capycom_describe_template` | `decrire_modele` | Pages officielles à lire d'abord, liste de vérification, questions, pièces à joindre, destinataire | lecture seule |
+| `capycom_check_template` | `remplir_modele` | Vérifie les réponses et les pièces, fait le rendu complet (rien n'est créé ni conservé), renvoie ce qui manque ou le nombre de pages et le prix | lecture seule |
+| `capycom_create_draft` | `creer_courrier` | Crée le brouillon (texte, PDF fourni ou `modele`) et renvoie prix, identifiant et lien de paiement | écriture, non destructif |
+| `capycom_get_mail_status` | `statut_courrier` | Statut, référence et prix d'un courrier | lecture seule |
+| `capycom_list_mail` | `lister_courriers` | Les 5 derniers courriers du compte | lecture seule |
+| `capycom_cancel_draft` | `annuler_brouillon` | Annule un brouillon non payé (supprime pages et PDF chez Capycom) | destructif |
 
 Mise en page des lettres : format Lettre (8,5 x 11 po), expéditeur à gauche, destinataire à droite, date et ligne de signature en bas, pied de page, comme les modèles de lettres du site. Le texte tient sur une page quand c'est possible (police de 12,5 à 10 pt), sinon il passe sur plusieurs pages à 11 pt. Un PDF fourni (`pdf_url` en HTTPS ou `pdf_base64`, 6 Mo au plus) est envoyé tel quel.
 
 ### Modèles et formulaires officiels
 
-Chaque modèle a aussi un **prompt MCP** (`prompts/list`, `prompts/get`) qui guide l'assistant pas à pas. Les formulaires (RC66, crédit) sont remplis sur les PDF officiels et fusionnés avec les pièces jointes (par adresse https ou en base64) en un seul PDF. `remplir_modele` ne renvoie jamais le PDF (1 à 2 Mo ne passent pas par le modèle) : `creer_courrier` avec `modele` refait le rendu et crée le brouillon, sans que le PDF transite par le Worker. Le serveur ne donne jamais d'avis juridique ou fiscal : il indique les pages officielles à lire et une liste de vérification. Les réponses (NAS, enfants, statut) ne sont ni journalisées ni stockées.
+Chaque modèle a aussi un **prompt MCP** (`prompts/list`, `prompts/get`) qui guide l'assistant pas à pas. Les formulaires (RC66, crédit) sont remplis sur les PDF officiels et fusionnés avec les pièces jointes (par adresse https ou en base64) en un seul PDF. `capycom_check_template` ne renvoie jamais le PDF (1 à 2 Mo ne passent pas par le modèle) : `capycom_create_draft` avec `modele` refait le rendu et crée le brouillon, sans que le PDF transite par le Worker. Le serveur ne donne jamais d'avis juridique ou fiscal : il indique les pages officielles à lire et une liste de vérification. Les réponses (NAS, enfants, statut) ne sont ni journalisées ni stockées.
 
 Le rendu des formulaires est trop long pour la limite de 10 ms de calcul du plan gratuit de Workers (environ 1,6 s mesuré pour RC66 + RC66SCH). Il est donc fait par un petit service Node.js séparé, `serveur-modeles/` (Docker, Coolify, Cloudflare Tunnel), protégé par un secret partagé. Voir `serveur-modeles/README.md`. Sans ce service, les lettres libres et les PDF fournis fonctionnent comme avant.
 
@@ -38,6 +40,8 @@ Le prix est toujours celui que calcule l'API Capycom, avant taxes. Ce serveur ne
 - **PKCE S256 obligatoire** (`plain` refusé).
 - **Page de consentement Capycom** (`/authorize`, FR et EN, sans script ni ressource externe) : l'utilisateur colle la clé d'API qu'il a générée dans son espace client (Informations personnelles, carte « Accès par API »). Le Worker vérifie la clé auprès de Capycom, puis la place **chiffrée** (AES-GCM-256) dans le code d'autorisation, puis dans le jeton d'accès (1 h) et le jeton de rafraîchissement (60 jours, renouvelés à chaque usage).
 - **Aucun jeton dans l'URL** : seul l'en-tête `Authorization: Bearer` est lu.
+- **ChatGPT** (0.3.0) : adresses de retour `https://chatgpt.com/connector_platform_oauth_redirect` et `https://chatgpt.com/connector/oauth/{id}` acceptées par défaut ; chaque retour porte `iss` (RFC 9207, `authorization_response_iss_parameter_supported`) ; `offline_access` annoncé. Source : developers.openai.com/apps-sdk/build/auth, lue le 2026-12-02.
+- **Clé d'API directe** (0.3.0), pour les outils sans OAuth (plateformes d'agents, Cursor, n8n...) : `Authorization: Bearer capy_...`. Reconnue seulement à son format exact (`capy_` + 40 caractères), pour qu'un jeton OAuth expiré donne toujours 401 et déclenche le rafraîchissement. Capycom vérifie la clé à chaque appel.
 - Révocation : générer une nouvelle clé (ou la révoquer) dans l'espace client coupe aussitôt l'accès de tous les jetons liés à l'ancienne clé. Changer `TOKEN_SECRET` coupe toutes les connexions.
 
 ### Ce qui est stocké et ce qui ne l'est pas
@@ -58,7 +62,15 @@ Variables (`wrangler.toml`, aucune n'est secrète) :
 | `PUBLIC_BASE_URL` | Adresse publique du serveur, sans barre finale (`https://mcp.capycom.ca`) |
 | `MOTEUR_URL` | Adresse du moteur des modèles, sans barre finale (vide = modèles remplis indisponibles) |
 | `MODELES_ACTIFS` | Modèles proposés, séparés par des virgules (vide = `rc66`, `credit`, `resiliation`) |
-| `ALLOWED_REDIRECT_URIS` | Adresses de retour OAuth, séparées par des virgules (`{port}` pour un port local). Vide = liste par défaut |
+| `ALLOWED_REDIRECT_URIS` | Adresses de retour OAuth, séparées par des virgules (`{port}` pour un port local, `{id}` pour un segment d'identifiant). Vide = liste par défaut (Claude, ChatGPT, boucle locale) |
+| `OPENAI_APPS_CHALLENGE` | Jeton de vérification de domaine affiché par le portail OpenAI, servi tel quel à `/.well-known/openai-apps-challenge`. Vide = 404 |
+
+### Découverte par les annuaires
+
+- `server.json` (racine) : fiche du [registre MCP officiel](https://modelcontextprotocol.io/registry/quickstart). Un test vérifie que sa version suit celle du serveur et que la description tient en 100 caractères. Publication : `mcp-publisher login github` puis `mcp-publisher publish`.
+- Carte du serveur (SEP-2127, schéma encore expérimental) : `/mcp/server-card` et `/.well-known/mcp/server-card.json`, sans liste d'outils.
+- `serverInfo` donne `description` et `websiteUrl`.
+- `capycom_create_draft` renvoie aussi vendeur, devise, état de la commande et liens vers les conditions et la politique d'annulation (exigence Meta Muse avant un achat).
 
 Secrets (jamais dans le code ni dans git) : `TOKEN_SECRET`, 32 caractères aléatoires ou plus ; `MOTEUR_SECRET` (24 caractères ou plus, même valeur que dans le service moteur).
 
@@ -91,6 +103,10 @@ curl.exe https://mcp.capycom.ca/.well-known/oauth-protected-resource
 ### Ajouter le connecteur dans Claude
 
 Claude, Customize, Connectors, Add custom connector : nom `Capycom`, URL `https://mcp.capycom.ca/mcp`. Cliquer Connect : la page Capycom s'ouvre, coller sa clé d'API, Autoriser.
+
+ChatGPT (web, forfaits Business, Enterprise ou Edu selon OpenAI) : Plugins, bouton +, Add custom MCP server, même URL, authentification OAuth. Non testé.
+
+Autres clients : même URL ; OAuth si proposé, sinon en-tête `Authorization: Bearer capy_...`.
 
 ### Passer à la production
 

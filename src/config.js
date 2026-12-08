@@ -5,6 +5,10 @@ export const API_PAR_DEFAUT = 'https://capycom.ca/version-test/api/1.1/wf';
 export const REDIRECTIONS_PAR_DEFAUT = [
   'https://claude.ai/api/mcp/auth_callback',
   'https://claude.com/api/mcp/auth_callback',
+  // ChatGPT : adresse stable (si le serveur renvoie iss, RFC 9207) et adresse par connecteur ({id} = identifiant de rappel).
+  // Source : developers.openai.com/apps-sdk/build/auth, lue le 2026-12-02.
+  'https://chatgpt.com/connector_platform_oauth_redirect',
+  'https://chatgpt.com/connector/oauth/{id}',
   // Claude Code et outils locaux : boucle locale, n'importe quel port.
   'http://localhost:{port}/callback',
   'http://127.0.0.1:{port}/callback'
@@ -27,6 +31,8 @@ export function lireConfig(env, request, extra = {}) {
     moteurUrl: String(env.MOTEUR_URL || '').replace(/\/+$/, ''),
     moteurSecret: env.MOTEUR_SECRET,
     modelesActifs: env.MODELES_ACTIFS,
+    // Jeton de vérification de domaine donné par le tableau de bord OpenAI (pas un secret : il est servi publiquement).
+    defiOpenai: String(env.OPENAI_APPS_CHALLENGE || '').trim(),
     redirections: listeRedirections.length ? listeRedirections : REDIRECTIONS_PAR_DEFAUT,
     fetch: extra.fetch || ((...a) => fetch(...a)),
     maintenant: extra.maintenant || (() => Math.floor(Date.now() / 1000))

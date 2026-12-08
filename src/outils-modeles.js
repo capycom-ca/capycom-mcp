@@ -1,5 +1,5 @@
-// Outils et prompts des modèles de lettres et de formulaires officiels : lister_modeles, decrire_modele, remplir_modele,
-// et la source `modele` de creer_courrier. Le calcul lourd (remplir le formulaire, fusionner les pièces) est fait par le
+// Outils et prompts des modèles de lettres et de formulaires officiels : capycom_list_templates, capycom_describe_template, capycom_check_template,
+// et la source `modele` de capycom_create_draft. Le calcul lourd (remplir le formulaire, fusionner les pièces) est fait par le
 // service « moteur de modèles » (Coolify chez Adel) : le plan gratuit des Workers limite le calcul à 10 ms par requête.
 // Rien n'est stocké ni journalisé ici : les réponses passent en argument, ressortent en résultat, c'est tout.
 
@@ -20,7 +20,7 @@ const LANGUE = { type: 'string', enum: ['fr', 'en'], description: 'Language of t
 export const CHAMPS_MODELE = {
   reponses: {
     type: 'object',
-    description: 'Answers keyed by the field ids returned by decrire_modele. All values are strings (a ticked box is "1", dates are YYYY-MM-DD). Never guess a value: ask the user.'
+    description: 'Answers keyed by the field ids returned by capycom_describe_template. All values are strings (a ticked box is "1", dates are YYYY-MM-DD). Each value is the user\'s own answer; the server does not infer missing values.'
   },
   bureau: { type: 'string', enum: ['eq', 'tu'], description: 'Credit report dispute only: eq = Equifax, tu = TransUnion. One mail item per bureau.' },
   signature_url: { type: 'string', description: 'HTTPS address of a PNG or JPEG image of the user\'s own handwritten signature (maximum 1 MB). Required for official forms. Use this OR signature_base64.' },
@@ -28,7 +28,7 @@ export const CHAMPS_MODELE = {
   pieces_jointes: {
     type: 'array',
     maxItems: 20,
-    description: 'Supporting documents to attach after the form, each a PDF, JPEG or PNG file (maximum 6 MB each). The piece id comes from decrire_modele (pieces_a_joindre). Only the user\'s own documents.',
+    description: 'Supporting documents to attach after the form, each a PDF, JPEG or PNG file (maximum 6 MB each). The piece id comes from capycom_describe_template (pieces_a_joindre). Only the user\'s own documents.',
     items: {
       type: 'object',
       properties: {
@@ -45,35 +45,35 @@ export const CHAMPS_MODELE = {
 
 export const OUTILS_MODELES = [
   {
-    name: 'lister_modeles',
-    title: 'List the available templates',
-    description: 'Lists the letter and official-form templates Capycom can fill in and mail: id, title, what it is for, whether attachments and a signature are needed. Nothing is created.',
+    name: 'capycom_list_templates',
+    title: 'List letter and official form templates',
+    description: 'Lists the letters and official forms Capycom can fill in and mail, such as a contract or subscription cancellation letter, the CRA Canada child benefits application (RC66) or a credit report dispute to Equifax or TransUnion. Returns each template\'s id, title, purpose, and whether attachments and a signature are needed. Creates nothing.',
     inputSchema: { type: 'object', properties: { langue: LANGUE }, additionalProperties: false },
-    annotations: { title: 'List the available templates', readOnlyHint: true, openWorldHint: false }
+    annotations: { title: 'List letter and official form templates', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
   {
-    name: 'decrire_modele',
+    name: 'capycom_describe_template',
     title: 'Describe a template',
-    description: 'Describes one template: the official pages the user should read to check that the template fits their case, warnings, the questions to ask (field ids, types, allowed values, conditions), the documents to attach, the signature and the recipient. Capycom does not give legal advice and does not decide whether the user qualifies. Nothing is created.',
+    description: 'Returns the details of one template: the official pages to read to check that the template fits the user\'s case, warnings, the questions to answer (field ids, types, allowed values, conditions), the documents to attach, the signature and the recipient address. Capycom gives no legal or tax advice and does not decide eligibility. Creates nothing.',
     inputSchema: {
       type: 'object',
-      properties: { modele: { type: 'string', description: 'Template id from lister_modeles' }, langue: LANGUE },
+      properties: { modele: { type: 'string', description: 'Template id from capycom_list_templates' }, langue: LANGUE },
       required: ['modele'],
       additionalProperties: false
     },
-    annotations: { title: 'Describe a template', readOnlyHint: true, openWorldHint: false }
+    annotations: { title: 'Describe a template', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
   {
-    name: 'remplir_modele',
+    name: 'capycom_check_template',
     title: 'Fill in a template and check it',
-    description: `Checks the answers against the template, fills in the official form (or the letter) and merges the attachments in a single PDF, then returns what is missing, the page count, the recipient and the price before tax. Nothing is created at Capycom and the PDF is not kept: call creer_courrier with the same arguments to create the draft. ${CONFIDENTIEL}`,
+    description: `Checks the answers against a template, fills in the official form or the letter, merges the attachments into one PDF, and returns what is missing, the page count, the recipient and the price before tax. Creates nothing at Capycom and keeps no PDF. To create the draft afterwards, capycom_create_draft takes the same arguments. ${CONFIDENTIEL}`,
     inputSchema: {
       type: 'object',
-      properties: { modele: { type: 'string', description: 'Template id from lister_modeles' }, langue: LANGUE, ...CHAMPS_MODELE },
+      properties: { modele: { type: 'string', description: 'Template id from capycom_list_templates' }, langue: LANGUE, ...CHAMPS_MODELE },
       required: ['modele', 'reponses'],
       additionalProperties: false
     },
-    annotations: { title: 'Fill in a template and check it', readOnlyHint: true, openWorldHint: true }
+    annotations: { title: 'Fill in a template and check it', readOnlyHint: true, destructiveHint: false, openWorldHint: true }
   }
 ];
 
@@ -81,7 +81,7 @@ export const OUTILS_MODELES = [
 
 const PANNE = {
   statut: 'erreur', erreur: 'moteur_indisponible',
-  message: 'The form engine is not reachable right now. Filling in templates is unavailable; free-text letters (preparer_lettre, creer_courrier with texte) and ready-made PDFs still work. Try again later.',
+  message: 'The form engine is not reachable right now. Filling in templates is unavailable; free-text letters (capycom_prepare_letter, capycom_create_draft with texte) and ready-made PDFs still work. Try again later.',
   message_fr: "Le moteur des formulaires ne répond pas pour l'instant. Les modèles remplis sont indisponibles ; les lettres libres et les PDF fournis fonctionnent toujours. Réessayez plus tard."
 };
 
@@ -107,7 +107,7 @@ export async function appelerMoteur(cfg, demande) {
   return { rep: json };
 }
 
-/* ---------- traitement commun à remplir_modele et à la source `modele` de creer_courrier ---------- */
+/* ---------- traitement commun à capycom_check_template et à la source `modele` de capycom_create_draft ---------- */
 
 function lignes(ad) {
   const rue = ad.appartement ? (/^[A-Za-z0-9]{1,6}$/.test(ad.appartement) ? `${ad.appartement}-${ad.ligne}` : `${ad.ligne}, ${ad.appartement}`) : ad.ligne;
@@ -127,14 +127,14 @@ function erreurPieces(fournies, attendues) {
 }
 
 /**
- * Valide, appelle le moteur, estime le prix. sortie : 'resume' (remplir_modele) ou 'creer' (le moteur crée lui-même le brouillon chez Capycom avec la clé `cle`).
+ * Valide, appelle le moteur, estime le prix. sortie : 'resume' (capycom_check_template) ou 'creer' (le moteur crée lui-même le brouillon chez Capycom avec la clé `cle`).
  * Renvoie { sortie } (résultat d'outil à renvoyer tel quel) ou { donnees }.
  */
 export async function traiterModele(args, cfg, sortie, cle) {
   const actifs = modelesActifs({ MODELES_ACTIFS: cfg.modelesActifs });
   const id = String(args.modele || '');
   if (!actifs.includes(id)) {
-    return { sortie: echec({ statut: 'erreur', erreur: 'modele_inconnu', message: `Unknown template "${id.slice(0, 40)}". Available: ${actifs.join(', ')}. Call lister_modeles.`, modeles: actifs }) };
+    return { sortie: echec({ statut: 'erreur', erreur: 'modele_inconnu', message: `Unknown template "${id.slice(0, 40)}". Available: ${actifs.join(', ')}. Call capycom_list_templates.`, modeles: actifs }) };
   }
   const langue = langueDe(args.langue);
   const formulaire = estFormulaire(id);
@@ -142,7 +142,7 @@ export async function traiterModele(args, cfg, sortie, cle) {
   const today = aujourdhuiOttawa(cfg.maintenant() * 1000);
   const opts = { langue, bureau: args.bureau, today };
   const avertissements = [];
-  if (inconnus.length) avertissements.push(tr(langue, `Identifiants de réponse inconnus, ignorés : ${inconnus.slice(0, 20).join(', ')}. Utilisez les identifiants renvoyés par decrire_modele.`, `Ignored unknown answer ids: ${inconnus.slice(0, 20).join(', ')}. Use the ids returned by decrire_modele.`));
+  if (inconnus.length) avertissements.push(tr(langue, `Identifiants de réponse inconnus, ignorés : ${inconnus.slice(0, 20).join(', ')}. Utilisez les identifiants renvoyés par capycom_describe_template.`, `Ignored unknown answer ids: ${inconnus.slice(0, 20).join(', ')}. Use the ids returned by capycom_describe_template.`));
 
   if (id === 'rc66') {
     const sup = Object.keys(reponses).filter((k) => /^rc_e[3-9]_/.test(k) && reponses[k]);
@@ -214,21 +214,21 @@ export async function traiterModele(args, cfg, sortie, cle) {
 
 export async function appelerOutilModele(nom, args, cfg) {
   switch (nom) {
-    case 'lister_modeles': {
+    case 'capycom_list_templates': {
       const langue = langueDe(args.langue);
       const actifs = modelesActifs({ MODELES_ACTIFS: cfg.modelesActifs });
       return ok({
         statut: 'ok', modeles: catalogue(actifs, langue),
-        remarque: tr(langue, 'Appelez decrire_modele pour les questions, les pages officielles à lire et les documents à joindre. Capycom ne donne pas de conseil juridique et ne décide jamais si l’utilisateur est admissible.', 'Call decrire_modele for the questions, the official pages to read and the documents to attach. Capycom does not give legal advice and never decides whether the user qualifies.')
+        remarque: tr(langue, 'Appelez capycom_describe_template pour les questions, les pages officielles à lire et les documents à joindre. Capycom ne donne pas de conseil juridique et ne décide jamais si l’utilisateur est admissible.', 'Call capycom_describe_template for the questions, the official pages to read and the documents to attach. Capycom does not give legal advice and never decides whether the user qualifies.')
       });
     }
-    case 'decrire_modele': {
+    case 'capycom_describe_template': {
       const langue = langueDe(args.langue);
       const actifs = modelesActifs({ MODELES_ACTIFS: cfg.modelesActifs });
       if (!actifs.includes(args.modele)) return echec({ statut: 'erreur', erreur: 'modele_inconnu', message: `Modèle inconnu / Unknown template. Available: ${actifs.join(', ')}.`, modeles: actifs });
       return ok({ statut: 'ok', ...decrire(args.modele, langue) });
     }
-    case 'remplir_modele': {
+    case 'capycom_check_template': {
       const t = await traiterModele(args, cfg, 'resume');
       if (t.sortie) return t.sortie;
       const { id, langue, exp, dest, moteur, avertissements } = t.donnees;
@@ -243,8 +243,8 @@ export async function appelerOutilModele(nom, args, cfg) {
         pages_total: moteur.pages_total,
         avertissements,
         etape_suivante: estFormulaire(id)
-          ? tr(langue, 'Montrez à l’utilisateur le destinataire, le nombre de pages, le prix et la liste des pièces jointes. Après sa confirmation, appelez creer_courrier avec les mêmes arguments et adresses_confirmees à true. L’utilisateur paie ensuite sur capycom.ca; le formulaire est imprimé et posté tel quel.', 'Show the user the recipient, the number of pages and the price, and the list of attachments. After the user confirms, call creer_courrier with the same arguments and adresses_confirmees true. The user then pays on capycom.ca; the form is printed and mailed as is.')
-          : tr(langue, 'Montrez à l’utilisateur le texte de la lettre (apercu_texte), le destinataire, le nombre de pages et le prix. Après sa confirmation, appelez creer_courrier avec les mêmes arguments et adresses_confirmees à true. L’utilisateur paie ensuite sur capycom.ca; la lettre est imprimée et postée telle quelle.', 'Show the user the text of the letter (apercu_texte), the recipient, the number of pages and the price. After the user confirms, call creer_courrier with the same arguments and adresses_confirmees true. The user then pays on capycom.ca; the letter is printed and mailed as is.')
+          ? tr(langue, 'Montrez à l’utilisateur le destinataire, le nombre de pages, le prix et la liste des pièces jointes. Après sa confirmation, appelez capycom_create_draft avec les mêmes arguments et adresses_confirmees à true. L’utilisateur paie ensuite sur capycom.ca; le formulaire est imprimé et posté tel quel.', 'Show the user the recipient, the number of pages and the price, and the list of attachments. After the user confirms, call capycom_create_draft with the same arguments and adresses_confirmees true. The user then pays on capycom.ca; the form is printed and mailed as is.')
+          : tr(langue, 'Montrez à l’utilisateur le texte de la lettre (apercu_texte), le destinataire, le nombre de pages et le prix. Après sa confirmation, appelez capycom_create_draft avec les mêmes arguments et adresses_confirmees à true. L’utilisateur paie ensuite sur capycom.ca; la lettre est imprimée et postée telle quelle.', 'Show the user the text of the letter (apercu_texte), the recipient, the number of pages and the price. After the user confirms, call capycom_create_draft with the same arguments and adresses_confirmees true. The user then pays on capycom.ca; the letter is printed and mailed as is.')
       };
       if (Array.isArray(moteur.apercu) && moteur.apercu.length) sortie.apercu_texte = moteur.apercu;
       if (prix.statut === 'ok') { sortie.prix = prix; sortie.remarque_prix = tr(langue, 'Impression noir et blanc, enveloppe et timbres inclus. Le prix exact est donné à la création du brouillon.', 'Black and white printing, envelope and stamps included. The exact price is returned when the draft is created.'); }
@@ -275,7 +275,7 @@ export function lirePrompt(nom, args, cfg) {
   const formulaire = estFormulaire(nom);
   const pays = langue === 'en' ? 'English' : 'French';
   const etapes = [
-    `1. Call decrire_modele with modele="${nom}" and langue="${langue}". Read the whole result.`,
+    `1. Call capycom_describe_template with modele="${nom}" and langue="${langue}". Read the whole result.`,
     '2. Before any question, give me the official pages listed in avant_de_commencer and the warnings, and ask me to read them and to confirm that my case fits. Do not tell me whether I qualify and do not give legal or tax advice: Capycom does not, and you only fill in the form from what I answer.',
     '3. Ask me the questions step by step, in plain language, only those that apply to my answers (afficher_si). Never guess or invent a value; if I do not know something, say so and let me look it up.'
   ];
@@ -283,17 +283,17 @@ export function lirePrompt(nom, args, cfg) {
     etapes.push(
       nom === 'credit' ? '4. Ask which bureau to write to (eq = Equifax, tu = TransUnion). Each bureau is a separate mail item: do them one after the other.' : '4. Tell me which documents to attach (pieces_a_joindre) and ask me for them. They must be my own documents, as PDF, JPEG or PNG files given by https address or base64.',
       '5. Ask me for an image of my own handwritten signature (signature_url or signature_base64). Never draw, type or invent a signature.',
-      '6. Call remplir_modele with all the answers. If the result is incomplet, ask me for what is missing and call it again.'
+      '6. Call capycom_check_template with all the answers. If the result is incomplet, ask me for what is missing and call it again.'
     );
   } else {
     etapes.push(
       '4. Ask for my address and the recipient\'s address (Canada only) and the details of the letter.',
-      '5. Call remplir_modele with all the answers. If the result is incomplet, ask me for what is missing and call it again.'
+      '5. Call capycom_check_template with all the answers. If the result is incomplet, ask me for what is missing and call it again.'
     );
   }
   etapes.push(
     '7. Show me the recipient\'s address, the documents with their page counts and the price before tax. Wait for my explicit confirmation.',
-    '8. Call creer_courrier with the same arguments and adresses_confirmees true, then give me the payment link. I pay on capycom.ca; you never pay.',
+    '8. Call capycom_create_draft with the same arguments and adresses_confirmees true, then give me the payment link. I pay on capycom.ca; you never pay.',
     formulaire ? '9. Remind me that the form is mailed exactly as shown, that Capycom is not a government office, and that I should keep a copy.' : '9. Remind me that the letter is mailed exactly as shown.'
   );
   const texte = `I want to use the Capycom template "${titre}". Please write to me in ${pays}.\n\n${CONFIDENTIEL}\n\nFollow these steps:\n${etapes.join('\n')}`;

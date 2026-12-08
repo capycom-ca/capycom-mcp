@@ -1,5 +1,7 @@
-// Les six outils MCP. Chacun a un title et readOnlyHint ou destructiveHint. Lecture et écriture sont séparées.
-// Les descriptions décrivent ce que fait l'outil, sans consigne de comportement.
+// Les neuf outils MCP. Chacun a un title et les trois indices readOnlyHint, destructiveHint, openWorldHint explicites
+// (exigence d'OpenAI). Lecture et écriture sont séparées. Les descriptions disent ce que fait l'outil et dans quelles
+// situations il sert, sans consigne de comportement au modèle (critères du répertoire Claude).
+// Noms anglais préfixés capycom_ depuis 0.3.0 ; les anciens noms français restent acceptés par tools/call (ALIAS).
 
 import * as api from './capycom.js';
 import { composer, mettreEnPage, apercuTexte, aujourdhuiOttawa, champsApi, validerAdresse, LIMITES } from './lettre.js';
@@ -41,9 +43,9 @@ const CHAMPS_CONTENU = {
 
 export const OUTILS = [
   {
-    name: 'estimer_prix',
-    title: 'Estimate the price of a letter',
-    description: 'Returns the price of mailing a letter within Canada for a given number of sheets, before tax, as computed by Capycom (envelope, stamps and printing). Nothing is created.',
+    name: 'capycom_estimate_price',
+    title: 'Estimate the cost of mailing a letter',
+    description: 'Returns the price before tax of printing and mailing a letter within Canada (envelope, stamp and printing) for a given number of sheets, in black and white or color. Use when the user asks how much it costs to send a letter or a form by mail in Canada. Creates nothing and needs no account details.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -53,13 +55,13 @@ export const OUTILS = [
       required: ['nombre_feuilles'],
       additionalProperties: false
     },
-    annotations: { title: 'Estimate the price of a letter', readOnlyHint: true, openWorldHint: true }
+    annotations: { title: 'Estimate the cost of mailing a letter', readOnlyHint: true, destructiveHint: false, openWorldHint: true }
   },
   ...OUTILS_MODELES,
   {
-    name: 'preparer_lettre',
-    title: 'Prepare a letter and check its price',
-    description: 'Checks the addresses, lays out the letter text as a one-page-or-more PDF (Letter format: sender left, recipient right, date and signature line at the bottom) or checks a ready-made PDF, and returns the page count, a text preview and the price estimate. Nothing is created at Capycom and nothing is kept by this server.',
+    name: 'capycom_prepare_letter',
+    title: 'Lay out a letter and check it',
+    description: 'Checks the Canadian sender and recipient addresses and lays out a letter text as a Letter-size PDF (sender left, recipient right, date and signature line at the bottom), or checks a ready-made PDF. Returns the page count, a text preview and the price before tax. Use for any letter to be sent by post in Canada: cancellation, complaint, notice, request to a business or a government office. Creates nothing at Capycom and keeps nothing on this server.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -71,19 +73,19 @@ export const OUTILS = [
       required: ['expediteur', 'destinataire'],
       additionalProperties: false
     },
-    annotations: { title: 'Prepare a letter and check its price', readOnlyHint: true, openWorldHint: true }
+    annotations: { title: 'Lay out a letter and check it', readOnlyHint: true, destructiveHint: false, openWorldHint: true }
   },
   {
-    name: 'creer_courrier',
-    title: 'Create a mail draft and get the payment link',
-    description: 'Creates a draft mail item on the connected Capycom account from a letter text, a ready-made PDF or a filled-in template (modele, with reponses, signature and attachments as for remplir_modele; the sender and the recipient then come from the template), and returns the price before tax and a payment link. The letter is printed and mailed only after the account holder pays on capycom.ca; this tool never pays. Drafts that are not paid are deleted automatically.',
+    name: 'capycom_create_draft',
+    title: 'Create a mail draft and payment link',
+    description: 'Creates a draft mail item on the connected Capycom account from a letter text, a ready-made PDF or a filled-in template (modele, with reponses, signature and attachments as for capycom_check_template; the sender and the recipient then come from the template), and returns the price before tax and a payment link. Nothing is printed or mailed until the account holder opens the link, checks the letter and the addresses, and pays on capycom.ca. This tool never pays. Unpaid drafts are deleted automatically. Requires adresses_confirmees set to true, meaning the user confirmed the recipient address and the content.',
     inputSchema: {
       type: 'object',
       properties: {
         expediteur: SCHEMA_ADRESSE,
         destinataire: SCHEMA_ADRESSE,
         ...CHAMPS_CONTENU,
-        modele: { type: 'string', description: 'Template id (from lister_modeles) instead of texte, pdf_url or pdf_base64. Then give reponses, and for official forms signature_url or signature_base64 and the attachments; expediteur and destinataire are not used.' },
+        modele: { type: 'string', description: 'Template id (from capycom_list_templates) instead of texte, pdf_url or pdf_base64. Then give reponses, and for official forms signature_url or signature_base64 and the attachments; expediteur and destinataire are not used.' },
         ...CHAMPS_MODELE,
         adresses_confirmees: { type: 'boolean', description: 'Must be true: states that the user confirmed the recipient address and the content' },
         cle_idempotence: { type: 'string', description: 'Optional. Calling again with the same value returns the same draft instead of creating a second one' }
@@ -91,38 +93,38 @@ export const OUTILS = [
       required: ['adresses_confirmees'],
       additionalProperties: false
     },
-    annotations: { title: 'Create a mail draft and get the payment link', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+    annotations: { title: 'Create a mail draft and payment link', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
   },
   {
-    name: 'statut_courrier',
-    title: 'Check the status of a mail item',
-    description: 'Returns the status, reference and price of one mail item of the connected account (draft, paid, taken into account, printed, mailed or problem).',
+    name: 'capycom_get_mail_status',
+    title: 'Check the status of a mailed letter',
+    description: 'Returns the status (draft, paid, accepted, printed, mailed or problem), reference and price of one mail item of the connected Capycom account. Use when the user asks whether their letter was sent.',
     inputSchema: {
       type: 'object',
       properties: { id_courrier: { type: 'string', description: 'Identifier returned when the item was created' } },
       required: ['id_courrier'],
       additionalProperties: false
     },
-    annotations: { title: 'Check the status of a mail item', readOnlyHint: true, openWorldHint: true }
+    annotations: { title: 'Check the status of a mailed letter', readOnlyHint: true, destructiveHint: false, openWorldHint: true }
   },
   {
-    name: 'lister_courriers',
+    name: 'capycom_list_mail',
     title: 'List recent mail items',
-    description: 'Returns the five most recent mail items of the connected account with their status and price.',
+    description: 'Returns the five most recent mail items of the connected Capycom account with their status and price.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { title: 'List recent mail items', readOnlyHint: true, openWorldHint: true }
+    annotations: { title: 'List recent mail items', readOnlyHint: true, destructiveHint: false, openWorldHint: true }
   },
   {
-    name: 'annuler_brouillon',
-    title: 'Cancel a draft',
-    description: 'Cancels a draft mail item and deletes its pages and PDF files at Capycom. A paid item cannot be cancelled.',
+    name: 'capycom_cancel_draft',
+    title: 'Cancel an unpaid draft',
+    description: 'Cancels an unpaid draft mail item and deletes its pages and PDF files at Capycom. A paid item cannot be cancelled.',
     inputSchema: {
       type: 'object',
       properties: { id_courrier: { type: 'string', description: 'Identifier of the draft' } },
       required: ['id_courrier'],
       additionalProperties: false
     },
-    annotations: { title: 'Cancel a draft', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
+    annotations: { title: 'Cancel an unpaid draft', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
   }
 ];
 
@@ -191,22 +193,36 @@ async function preparerContenu(args, cfg) {
 
 /* ---------- exécution des outils ---------- */
 
+/** Anciens noms (jusqu'à 0.2.0), acceptés par tools/call pour ne pas casser les connexions existantes. */
+export const ALIAS = {
+  estimer_prix: 'capycom_estimate_price',
+  lister_modeles: 'capycom_list_templates',
+  decrire_modele: 'capycom_describe_template',
+  remplir_modele: 'capycom_check_template',
+  preparer_lettre: 'capycom_prepare_letter',
+  creer_courrier: 'capycom_create_draft',
+  statut_courrier: 'capycom_get_mail_status',
+  lister_courriers: 'capycom_list_mail',
+  annuler_brouillon: 'capycom_cancel_draft'
+};
+
 export async function appelerOutil(nom, args, cfg, cle) {
+  if (Object.hasOwn(ALIAS, nom)) nom = ALIAS[nom];
   const outil = OUTILS.find((o) => o.name === nom);
   if (!outil) return null;
   args = args || {};
   const err = valider(outil.inputSchema, args);
   if (err.length) return erreurChamps(err);
 
-  if (nom === 'lister_modeles' || nom === 'decrire_modele' || nom === 'remplir_modele') return appelerOutilModele(nom, args, cfg);
+  if (nom === 'capycom_list_templates' || nom === 'capycom_describe_template' || nom === 'capycom_check_template') return appelerOutilModele(nom, args, cfg);
 
   switch (nom) {
-    case 'estimer_prix': {
+    case 'capycom_estimate_price': {
       const r = await api.estimerPrix(cfg, args);
       return r.statut === 'ok' ? ok(r) : erreurApi(r);
     }
 
-    case 'preparer_lettre': {
+    case 'capycom_prepare_letter': {
       const c = await preparerContenu(args, cfg);
       if (c.erreurs) return erreurChamps(c.erreurs);
       if (c.pdfInvalide) return echec(PDF_INVALIDE);
@@ -225,7 +241,7 @@ export async function appelerOutil(nom, args, cfg, cle) {
       return ok(sortie);
     }
 
-    case 'creer_courrier': {
+    case 'capycom_create_draft': {
       if (args.adresses_confirmees !== true) {
         return erreurChamps(['adresses_confirmees : must be true once the user has confirmed the recipient address and the content / doit être vrai après confirmation par l\'utilisateur']);
       }
@@ -250,6 +266,7 @@ export async function appelerOutil(nom, args, cfg, cle) {
       if (r.statut !== 'ok') return erreurApi(r);
       return ok({
         ...r,
+        ...infoVente(cfg),
         avertissements: c.avertissements,
         etape_suivante: langue === 'en'
           ? 'The item is a draft. It is printed and mailed only after the account holder opens lien_paiement, signs in, checks the summary and pays.'
@@ -257,17 +274,17 @@ export async function appelerOutil(nom, args, cfg, cle) {
       });
     }
 
-    case 'statut_courrier': {
+    case 'capycom_get_mail_status': {
       const r = await api.statutCourrier(cfg, cle, args.id_courrier);
       return r.statut === 'ok' ? ok(r) : erreurApi(r);
     }
 
-    case 'lister_courriers': {
+    case 'capycom_list_mail': {
       const r = await api.listerCourriers(cfg, cle);
       return r.statut === 'ok' ? ok(r) : erreurApi(r);
     }
 
-    case 'annuler_brouillon': {
+    case 'capycom_cancel_draft': {
       const r = await api.annulerBrouillon(cfg, cle, args.id_courrier);
       return r.statut === 'ok' ? ok(r) : erreurApi(r);
     }
@@ -292,6 +309,7 @@ async function creerDepuisModele(args, cfg, cle) {
   }
   return ok({
     ...r,
+    ...infoVente(cfg),
     modele: id,
     pages_envoyees: moteur.pages_total,
     avertissements: avert,
@@ -299,6 +317,23 @@ async function creerDepuisModele(args, cfg, cle) {
       ? 'The item is a draft. It is printed and mailed as shown only after the account holder opens lien_paiement, signs in, checks the summary and pays.'
       : 'Le courrier est un brouillon. Il est imprimé et posté tel quel seulement après que le titulaire du compte a ouvert lien_paiement, s\'est connecté, a vérifié le récapitulatif et a payé.'
   });
+}
+
+/**
+ * Ce qu'un assistant doit pouvoir montrer avant un achat (exigé par Meta Muse, utile partout) : vendeur, devise,
+ * état de la commande, conditions et politique d'annulation. Le prix reste celui calculé par l'API Capycom.
+ */
+function infoVente(cfg) {
+  // Les pages publiques sont à la racine du site, même quand l'API vise /version-test.
+  let site;
+  try { site = new URL(cfg.apiBase).origin; } catch { site = 'https://capycom.ca'; }
+  return {
+    vendeur: 'Capycom',
+    devise: 'CAD',
+    etat_commande: 'brouillon_non_paye',
+    conditions: `${site}/conditions-utilisation`,
+    annulation_remboursement: `${site}/annulation-et-remboursement`
+  };
 }
 
 function adresseTexte(a) {
