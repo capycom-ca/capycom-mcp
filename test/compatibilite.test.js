@@ -114,3 +114,15 @@ test('server.json (registre officiel) : cohérent avec le serveur, description d
   assert.equal(sj.remotes[0].type, 'streamable-http');
   assert.equal(sj.remotes[0].url, 'https://mcp.capycom.ca/mcp');
 });
+
+test('revendication Glama : 404 sans jeton, JSON exact aux deux adresses avec le jeton', async () => {
+  const s = creerServeur();
+  assert.equal((await s.appeler('/mcp/.well-known/glama.json')).status, 404);
+  const s2 = creerServeur({ GLAMA_CLAIM: ' glama_claim_abc ' });
+  for (const chemin of ['/mcp/.well-known/glama.json', '/.well-known/glama.json']) {
+    const r = await s2.appeler(chemin);
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('content-type'), /application\/json/);
+    assert.deepEqual(await r.json(), { $schema: 'https://glama.ai/mcp/schemas/connector.json', claim: 'glama_claim_abc' });
+  }
+});

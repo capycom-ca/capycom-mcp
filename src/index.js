@@ -68,6 +68,12 @@ export async function traiterRequete(request, env, extra = {}) {
     if (!cfg.defiMuse || jeton !== cfg.defiMuse) return json({ error: 'not_found' }, 404);
     return new Response(`muse-challenge=${cfg.defiMuse}`, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
   }
+  // Revendication de la fiche Glama : JSON public à /mcp/.well-known/glama.json (connecteur) et /.well-known/glama.json (domaine).
+  // Seulement si GLAMA_CLAIM est configuré ; sinon 404.
+  if (chemin === '/mcp/.well-known/glama.json' || chemin === '/.well-known/glama.json') {
+    if (!cfg.revendicationGlama) return json({ error: 'not_found' }, 404);
+    return json({ $schema: 'https://glama.ai/mcp/schemas/connector.json', claim: cfg.revendicationGlama }, 200, { 'cache-control': 'no-store' });
+  }
   if (chemin === '/.well-known/oauth-protected-resource' || chemin === '/.well-known/oauth-protected-resource/mcp') {
     return json(metadonneesRessource(cfg), 200, { 'cache-control': 'public, max-age=300' });
   }

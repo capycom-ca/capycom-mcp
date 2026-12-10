@@ -65,6 +65,7 @@ Variables (`wrangler.toml`, aucune n'est secrète) :
 | `ALLOWED_REDIRECT_URIS` | Adresses de retour OAuth, séparées par des virgules (`{port}` pour un port local, `{id}` pour un segment d'identifiant). Vide = liste par défaut (Claude, ChatGPT, boucle locale) |
 | `OPENAI_APPS_CHALLENGE` | Jeton de vérification de domaine affiché par le portail OpenAI, servi tel quel à `/.well-known/openai-apps-challenge`. Vide = 404 |
 | `MUSE_CHALLENGE` | Jeton de vérification du serveur affiché par la plateforme Meta Muse, servi à `/.well-known/muse-challenge/{jeton}` sous la forme `muse-challenge={jeton}`. Vide = 404 |
+| `GLAMA_CLAIM` | Jeton de revendication de la fiche Glama, servi en JSON (`{"$schema", "claim"}`) à `/mcp/.well-known/glama.json` et `/.well-known/glama.json`. Vide = 404 |
 
 ### Découverte par les annuaires
 

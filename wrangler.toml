@@ -20,6 +20,8 @@ OPENAI_APPS_CHALLENGE = "afJ82g6x4Pnc0kX9j4ck4bYuLcqbWRYrB6UySYnkqsg"
 # Jeton de vérification du serveur affiché par la plateforme Meta Muse (public, expire le 2026-12-17).
 # Servi à /.well-known/muse-challenge/{jeton} sous la forme « muse-challenge={jeton} ». Vide = 404.
 MUSE_CHALLENGE = "732ccdbc9fe653f0a985d6d3b6b316369c00760591ab5a248bde7c50f2c1c33d"
+# Jeton de revendication de la fiche Glama (public). Servi en JSON à /mcp/.well-known/glama.json et /.well-known/glama.json. Vide = 404.
+GLAMA_CLAIM = "glama_claim_rrYq9-BYffctN2DDYoAxwZFCI63-fNmv"
 
 # Moteur des modèles (formulaires officiels remplis) : service Node hébergé sur le Coolify d'Adel, publié par Cloudflare Tunnel.
 # Adresse publique du moteur, sans barre finale. Vide = les outils de modèles répondent « moteur_non_configure ».
