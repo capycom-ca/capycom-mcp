@@ -2,7 +2,8 @@
 // Aucun journal, aucun stockage : voir README.md.
 
 import { lireConfig } from './config.js';
-import { json, metadonneesRessource, metadonneesServeur, enregistrer, autoriser, jeton, cleDepuisJeton } from './oauth.js';
+import { json, metadonneesRessource, metadonneesServeur, enregistrer, autoriser, jeton, identiteDepuisJeton } from './oauth.js';
+import { appliquerProfil } from './profil.js';
 import { repondreMcp, INFO } from './mcp.js';
 
 /**
@@ -82,14 +83,15 @@ export async function traiterRequete(request, env, extra = {}) {
   if (chemin === '/mcp') {
     // GET (flux serveur) et DELETE (session) ne sont pas utilisés : mode sans session.
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
-    const cle = await cleDepuisJeton(request, cfg);
+    const identite = await identiteDepuisJeton(request, cfg);
+    const cle = identite ? identite.cle : null;
     if (!cle) {
       const present = /^Bearer\s/i.test(request.headers.get('authorization') || '');
       const rm = `${cfg.base}/.well-known/oauth-protected-resource`;
       const h = `Bearer${present ? ' error="invalid_token",' : ''} resource_metadata="${rm}", scope="courrier"`;
       return json({ error: present ? 'invalid_token' : 'unauthorized', error_description: 'Authentication required' }, 401, { 'www-authenticate': h });
     }
-    return repondreMcp(request, cfg, cle);
+    return repondreMcp(request, appliquerProfil(cfg, identite.cid), cle);
   }
   return json({ error: 'not_found' }, 404);
 }

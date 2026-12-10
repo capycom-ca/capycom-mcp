@@ -10,6 +10,7 @@ import {
   modelesActifs, catalogue, decrire, normaliserReponses, manques, piecesAttendues, adressesDe, estFormulaire, langueDe,
   titrePrompt, descriptionPrompt, CONF
 } from './modeles-commun.js';
+import { descriptionRestreinte, estChampNas, texteRestreint } from './profil.js';
 
 const tr = (langue, fr, en) => (langue === 'en' ? en : fr);
 
@@ -138,7 +139,12 @@ export async function traiterModele(args, cfg, sortie, cle) {
   }
   const langue = langueDe(args.langue);
   const formulaire = estFormulaire(id);
-  const { reponses, inconnus } = normaliserReponses(id, args.reponses);
+  let brutes = args.reponses;
+  if (cfg.restreint && brutes && typeof brutes === 'object' && !Array.isArray(brutes)) {
+    // Profil restreint : les champs d'identifiant gouvernemental (NAS) ne sont ni acceptés ni transmis.
+    brutes = Object.fromEntries(Object.entries(brutes).filter(([k]) => !estChampNas(id, k)));
+  }
+  const { reponses, inconnus } = normaliserReponses(id, brutes);
   const today = aujourdhuiOttawa(cfg.maintenant() * 1000);
   const opts = { langue, bureau: args.bureau, today };
   const avertissements = [];
@@ -226,7 +232,10 @@ export async function appelerOutilModele(nom, args, cfg) {
       const langue = langueDe(args.langue);
       const actifs = modelesActifs({ MODELES_ACTIFS: cfg.modelesActifs });
       if (!actifs.includes(args.modele)) return echec({ statut: 'erreur', erreur: 'modele_inconnu', message: `Modèle inconnu / Unknown template. Available: ${actifs.join(', ')}.`, modeles: actifs });
-      return ok({ statut: 'ok', ...decrire(args.modele, langue) });
+      const d0 = decrire(args.modele, langue);
+      // Profil restreint : retire les questions et les mentions d'identifiant gouvernemental (NAS).
+      const d = cfg.restreint ? descriptionRestreinte(args.modele, d0) : d0;
+      return ok({ statut: 'ok', ...d });
     }
     case 'capycom_check_template': {
       const t = await traiterModele(args, cfg, 'resume');
@@ -296,7 +305,7 @@ export function lirePrompt(nom, args, cfg) {
     '8. Call capycom_create_draft with the same arguments and adresses_confirmees true, then give me the payment link. I pay on capycom.ca; you never pay.',
     formulaire ? '9. Remind me that the form is mailed exactly as shown, that Capycom is not a government office, and that I should keep a copy.' : '9. Remind me that the letter is mailed exactly as shown.'
   );
-  const texte = `I want to use the Capycom template "${titre}". Please write to me in ${pays}.\n\n${CONFIDENTIEL}\n\nFollow these steps:\n${etapes.join('\n')}`;
+  const texte = `I want to use the Capycom template "${titre}". Please write to me in ${pays}.\n\n${cfg.restreint ? texteRestreint(CONFIDENTIEL) : CONFIDENTIEL}\n\nFollow these steps:\n${etapes.join('\n')}`;
   return {
     description: descriptionPrompt(nom, langue),
     messages: [{ role: 'user', content: { type: 'text', text: texte } }]

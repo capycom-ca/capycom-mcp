@@ -107,7 +107,13 @@ export async function resoudreClient(cfg, clientId) {
     if (doc) return doc;
     // Repli : le document public de Claude (valeurs fixes, publiées par Anthropic) si son téléchargement échoue.
     // La redirection reste soumise à la liste autorisée de ce serveur.
-    return CLIENTS_CONNUS[clientId] || null;
+    if (CLIENTS_CONNUS[clientId]) return CLIENTS_CONNUS[clientId];
+    // Repli ChatGPT : le Worker n'obtient pas son document (constaté le 2026-12-10, « Application inconnue »).
+    // Son document public suit toujours la forme https://chatgpt.com/oauth/{id}/client.json
+    // et déclare la seule redirection https://chatgpt.com/connector/oauth/{id} (même {id}).
+    const m = /^https:\/\/chatgpt\.com\/oauth\/([A-Za-z0-9_-]{1,128})\/client\.json$/.exec(clientId);
+    if (m) return { nom: 'ChatGPT', redirect_uris: [`https://chatgpt.com/connector/oauth/${m[1]}`] };
+    return null;
   }
   return null;
 }
@@ -211,7 +217,8 @@ function erreurJeton(code, description, statut = 400) {
 async function emettre(cfg, cle, clientId) {
   const now = cfg.maintenant();
   return json({
-    access_token: await sceller(cfg.secret, 'at', { k: cle, exp: now + DUREE.acces }),
+    // cid : client OAuth, sert à choisir le profil d'outils (voir profil.js).
+    access_token: await sceller(cfg.secret, 'at', { k: cle, cid: clientId, exp: now + DUREE.acces }),
     token_type: 'Bearer',
     expires_in: DUREE.acces,
     refresh_token: await sceller(cfg.secret, 'rt', { k: cle, cid: clientId, exp: now + DUREE.rafraichissement }),
@@ -254,10 +261,16 @@ export const FORMAT_CLE_API = /^capy_[a-z0-9]{40}$/;
  * OAuth expiré donne toujours 401 et déclenche le rafraîchissement. Elle est vérifiée par Capycom à chaque appel.
  */
 export async function cleDepuisJeton(request, cfg) {
+  const id = await identiteDepuisJeton(request, cfg);
+  return id ? id.cle : null;
+}
+
+/** Comme cleDepuisJeton, mais renvoie aussi le client OAuth : { cle, cid } (cid null pour une clé directe ou un ancien jeton). */
+export async function identiteDepuisJeton(request, cfg) {
   const h = request.headers.get('authorization') || '';
   const m = /^Bearer\s+(\S+)$/i.exec(h);
   if (!m) return null;
-  if (FORMAT_CLE_API.test(m[1])) return m[1];
+  if (FORMAT_CLE_API.test(m[1])) return { cle: m[1], cid: null };
   const at = await ouvrir(cfg.secret, 'at', m[1], cfg.maintenant());
-  return at ? at.k : null;
+  return at ? { cle: at.k, cid: at.cid || null } : null;
 }

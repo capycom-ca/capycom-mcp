@@ -214,3 +214,20 @@ test('CIMD : User-Agent envoyé, et repli sur le client Claude connu si le tél�
   const q2 = new URLSearchParams({ response_type: 'code', client_id: autre, redirect_uri: REDIRECTION, code_challenge: challenge, code_challenge_method: 'S256' });
   assert.equal((await s2.appeler('/authorize?' + q2)).status, 400);
 });
+
+test('CIMD : repli ChatGPT si chatgpt.com refuse le téléchargement, limité à sa propre redirection', async () => {
+  const s = creerServeur();
+  const { challenge } = await pkce();
+  s.mock.fetch = async () => new Response('blocked', { status: 403 });
+  const appeler = (u) => import('../src/index.js').then((m) => m.traiterRequete(new Request('https://mcp.test' + u), s.env, { fetch: s.mock.fetch, maintenant: s.horloge.now }));
+  const q = (cid, ru) => '/authorize?' + new URLSearchParams({ response_type: 'code', client_id: cid, redirect_uri: ru, code_challenge: challenge, code_challenge_method: 'S256' });
+  const cid = 'https://chatgpt.com/oauth/LgqqRCtWn360/client.json';
+  const r = await appeler(q(cid, 'https://chatgpt.com/connector/oauth/LgqqRCtWn360'));
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /ChatGPT/);
+  // une autre redirection ChatGPT (autre {id}) est refusée
+  assert.equal((await appeler(q(cid, 'https://chatgpt.com/connector/oauth/autre123'))).status, 400);
+  // une URL qui ressemble sans être exactement de cette forme : pas de repli
+  assert.equal((await appeler(q('https://chatgpt.com.exemple.test/oauth/LgqqRCtWn360/client.json', 'https://chatgpt.com/connector/oauth/LgqqRCtWn360'))).status, 400);
+  assert.equal((await appeler(q('https://chatgpt.com/oauth/LgqqRCtWn360/client.json?x=1', 'https://chatgpt.com/connector/oauth/LgqqRCtWn360'))).status, 400);
+});

@@ -2,6 +2,7 @@
 
 import { OUTILS, appelerOutil } from './tools.js';
 import { listerPrompts, lirePrompt } from './outils-modeles.js';
+import { versionRestreinte, texteRestreint } from './profil.js';
 
 export const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 export const INFO = {
@@ -23,12 +24,12 @@ async function traiter(msg, cfg, cle) {
     case 'initialize': {
       const demande = msg.params?.protocolVersion;
       const version = VERSIONS.includes(demande) ? demande : VERSIONS[0];
-      return rpcOk(msg.id, { protocolVersion: version, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: INFO, instructions: INSTRUCTIONS });
+      return rpcOk(msg.id, { protocolVersion: version, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: INFO, instructions: cfg.restreint ? texteRestreint(INSTRUCTIONS) : INSTRUCTIONS });
     }
     case 'ping':
       return notification ? null : rpcOk(msg.id, {});
     case 'tools/list':
-      return rpcOk(msg.id, { tools: OUTILS });
+      return rpcOk(msg.id, { tools: cfg.restreint ? versionRestreinte(OUTILS) : OUTILS });
     case 'prompts/list':
       return rpcOk(msg.id, { prompts: listerPrompts(cfg) });
     case 'prompts/get': {

@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { creerServeur, obtenirJetons, pkce, rpc, appelOutil, CLE_VALIDE } from './aide.js';
+import { estChampNas, estClientRestreint } from '../src/profil.js';
+
+const CID_CHATGPT = 'https://chatgpt.com/oauth/AbC123/client.json';
+const RU_CHATGPT = 'https://chatgpt.com/connector/oauth/AbC123';
+
+// Jetons OAuth pour le client ChatGPT (document CIMD inaccessible : repli de oauth.js).
+async function jetonsChatGPT(s) {
+  s.mock.fetch = ((orig) => async (u, i) => (String(u) === CID_CHATGPT ? new Response('blocked', { status: 403 }) : orig(u, i)))(s.mock.fetch);
+  const appeler = (u, i) => import('../src/index.js').then((m) => m.traiterRequete(new Request('https://mcp.test' + u, i), s.env, { fetch: s.mock.fetch, maintenant: s.horloge.now }));
+  const { verifier, challenge } = await pkce();
+  const q = new URLSearchParams({ response_type: 'code', client_id: CID_CHATGPT, redirect_uri: RU_CHATGPT, code_challenge: challenge, code_challenge_method: 'S256', state: 'e' });
+  const page = await (await appeler('/authorize?' + q)).text();
+  const req = /name="req" value="([^"]+)"/.exec(page)[1];
+  const post = await appeler('/authorize', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ req, cle: CLE_VALIDE, decision: 'oui', lang: 'fr' }) });
+  const code = new URL(post.headers.get('location')).searchParams.get('code');
+  const tok = await appeler('/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: RU_CHATGPT, client_id: CID_CHATGPT }) });
+  return (await tok.json()).access_token;
+}
+
+const INTERDIT = /insurance|\bSIN\b|\bNAS\b|RC66|rc66|assurance sociale/i;
+
+test('profil ChatGPT : aucun identifiant gouvernemental dans les outils, instructions et prompts', async () => {
+  const s = creerServeur();
+  const at = await jetonsChatGPT(s);
+  const outils = (await rpc(s, at, 'tools/list')).corps.result.tools;
+  assert.equal(outils.length, 9);
+  assert.doesNotMatch(JSON.stringify(outils), INTERDIT);
+  const init = (await rpc(s, at, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } })).corps.result;
+  assert.doesNotMatch(init.instructions, INTERDIT);
+  const prompts = (await rpc(s, at, 'prompts/list')).corps.result.prompts;
+  assert.ok(!prompts.some((p) => p.name === 'rc66'));
+  for (const p of prompts) {
+    const r = (await rpc(s, at, 'prompts/get', { name: p.name, arguments: { langue: 'en' } })).corps.result;
+    assert.doesNotMatch(JSON.stringify(r), INTERDIT, p.name);
+  }
+});
+
+test('profil ChatGPT : RC66 absent, champs NAS retirés de la contestation de crédit', async () => {
+  const s = creerServeur();
+  const at = await jetonsChatGPT(s);
+  const liste = JSON.parse((await appelOutil(s, at, 'capycom_list_templates', { langue: 'en' })).content[0].text);
+  assert.deepEqual(liste.modeles.map((m) => m.id).sort(), ['credit', 'resiliation']);
+  const rc = await appelOutil(s, at, 'capycom_describe_template', { modele: 'rc66', langue: 'en' });
+  assert.equal(rc.isError, true);
+  for (const langue of ['en', 'fr']) {
+    const d = JSON.parse((await appelOutil(s, at, 'capycom_describe_template', { modele: 'credit', langue })).content[0].text);
+    const champs = d.questions.flatMap((q) => q.champs);
+    assert.ok(champs.length > 5);
+    assert.ok(!champs.some((c) => c.type === 'nas'));
+    assert.doesNotMatch(JSON.stringify(d), /insurance number|\bSIN\b|\bNAS\b|assurance sociale|_nas\b/i, langue);
+  }
+});
+
+test('profil complet inchangé pour un client autre que ChatGPT (Claude, DCR)', async () => {
+  const s = creerServeur();
+  const t = await obtenirJetons(s);
+  for (const jeton of [t.access_token]) {
+    const outils = JSON.stringify((await rpc(s, jeton, 'tools/list')).corps.result.tools);
+    assert.match(outils, /RC66/);
+    const liste = JSON.parse((await appelOutil(s, jeton, 'capycom_list_templates', { langue: 'en' })).content[0].text);
+    assert.ok(liste.modeles.some((m) => m.id === 'rc66'));
+    const d = JSON.parse((await appelOutil(s, jeton, 'capycom_describe_template', { modele: 'credit', langue: 'en' })).content[0].text);
+    assert.ok(d.questions.flatMap((q) => q.champs).some((c) => c.type === 'nas'));
+  }
+});
+
+test('profil : reconnaissance du client et des champs NAS', () => {
+  assert.equal(estClientRestreint(CID_CHATGPT), true);
+  assert.equal(estClientRestreint('https://claude.ai/oauth/mcp-oauth-client-metadata'), false);
+  assert.equal(estClientRestreint(null), false);
+  assert.equal(estChampNas('credit', 'cr_nas'), true);
+  assert.equal(estChampNas('credit', 'cr_anc_nas'), true);
+  assert.equal(estChampNas('credit', 'cr_s_nas'), true);
+  assert.equal(estChampNas('credit', 'cr_nom'), false);
+});
