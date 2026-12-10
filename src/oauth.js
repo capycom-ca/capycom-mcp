@@ -95,7 +95,9 @@ async function lireDocumentClient(cfg, url) {
 const CLIENTS_CONNUS = {
   'https://claude.ai/oauth/mcp-oauth-client-metadata': { nom: 'Claude', redirect_uris: ['https://claude.ai/api/mcp/auth_callback'] },
   // ChatGPT grand public (serveur MCP personnalisé) : document public relu le 2026-12-10.
-  'https://chatgpt.com/oauth/client.json': { nom: 'ChatGPT', redirect_uris: ['https://chatgpt.com/connector_platform_oauth_redirect'] }
+  'https://chatgpt.com/oauth/client.json': { nom: 'ChatGPT', redirect_uris: ['https://chatgpt.com/connector_platform_oauth_redirect'] },
+  // Meta Muse : document public relu le 2026-12-10 ; le Worker n'obtient pas toujours son téléchargement (« Application inconnue »).
+  'https://platform.muse.ai/oauth/client-metadata.json': { nom: 'Muse', redirect_uris: ['https://platform.muse.ai/oauth/credential-test/callback'] }
 };
 
 export async function resoudreClient(cfg, clientId) {

@@ -115,3 +115,15 @@ test('Meta Muse : client CIMD accepté avec sa seule adresse de retour, profil c
   assert.ok(at);
   assert.match(JSON.stringify((await rpc(s, at, 'tools/list')).corps.result.tools), /RC66/);
 });
+
+test('Meta Muse : repli si platform.muse.ai refuse le téléchargement du document', async () => {
+  const s = creerServeur();
+  const cid = 'https://platform.muse.ai/oauth/client-metadata.json';
+  s.mock.fetch = ((orig) => async (u, i) => (String(u) === cid ? new Response('blocked', { status: 403 }) : orig(u, i)))(s.mock.fetch);
+  const { challenge } = await pkce();
+  const q = (r) => '/authorize?' + new URLSearchParams({ response_type: 'code', client_id: cid, redirect_uri: r, code_challenge: challenge, code_challenge_method: 'S256', state: 'e' });
+  const ok = await s.appeler(q('https://platform.muse.ai/oauth/credential-test/callback'));
+  assert.equal(ok.status, 200);
+  assert.match(await ok.text(), /Muse/);
+  assert.equal((await s.appeler(q('https://platform.muse.ai/oauth/autre'))).status, 400);
+});
