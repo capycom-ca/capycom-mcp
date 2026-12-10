@@ -198,7 +198,8 @@ export async function traiterModele(args, cfg, sortie, cle) {
       couleur: false, langue: langue === 'en' ? 'English' : 'Français', canal: 'mcp'
     };
     if (args.cle_idempotence) champs.cle_idempotence = String(args.cle_idempotence).slice(0, 120);
-    creation = { api_base: cfg.apiBase, cle, nom_fichier: `${id === 'credit' ? 'credit-' + args.bureau : id}.pdf`, champs };
+    // outil et client : en-têtes de statistiques de l'appel à l'API fait par le moteur (voir capycom.js).
+    creation = { api_base: cfg.apiBase, cle, outil: cfg.outil || '', client: cfg.client || '', nom_fichier: `${id === 'credit' ? 'credit-' + args.bureau : id}.pdf`, champs };
   }
   const m = await appelerMoteur(cfg, {
     creation,

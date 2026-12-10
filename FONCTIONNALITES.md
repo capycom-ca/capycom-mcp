@@ -39,7 +39,7 @@ Idées d'articles : un article par modèle (à quoi sert la lettre, quand l'envo
 
 ## Envoyer une lettre depuis une IA, par MCP (En ligne)
 
-- Capycom a un serveur MCP : `https://mcp.capycom.ca/mcp`. Dans Claude (et d'autres assistants compatibles MCP), on ajoute Capycom comme connecteur, on se connecte avec une clé d'API créée dans son espace client (Informations personnelles, carte « Accès par API »).
+- Capycom a un serveur MCP : `https://mcp.capycom.ca/mcp`. Dans Claude (et d'autres assistants compatibles MCP), on ajoute Capycom comme connecteur, on se connecte avec une clé d'API créée sur capycom.ca (Mon compte, onglet « Clé API / MCP »).
 - L'assistant rédige la lettre, vérifie les adresses, annonce le prix avant taxes, crée le brouillon et donne un lien de paiement. **L'IA ne paie jamais** : la personne vérifie et paie elle-même sur capycom.ca.
 - Outils en ligne : estimer le prix, préparer la lettre (mise en page, aperçu), créer le courrier, voir son statut, lister ses derniers courriers, annuler un brouillon.
 - Limite : 20 courriers par jour et par clé. Le contenu des lettres n'est ni stocké ni journalisé par le serveur. Code public : `https://github.com/capycom-ca/capycom-mcp`.

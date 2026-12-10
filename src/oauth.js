@@ -5,7 +5,7 @@
 import { sceller, ouvrir, sha256b64u } from './crypto.js';
 import { DUREE } from './config.js';
 import { pageConsentement, pageErreur, choisirLangue, TEXTES } from './consent.js';
-import { listerCourriers } from './capycom.js';
+import { listerCourriers, nomClientCourt } from './capycom.js';
 
 const JSON_HDR = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const HTML_HDR = {
@@ -14,7 +14,8 @@ const HTML_HDR = {
   'x-frame-options': 'DENY',
   'referrer-policy': 'no-referrer',
   'x-content-type-options': 'nosniff',
-  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
+  // img-src : seulement le logo de capycom.ca (page de consentement au thème du site).
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src https://capycom.ca; base-uri 'none'; frame-ancestors 'none'"
 };
 
 export function json(corps, statut = 200, extra = {}) {
@@ -152,7 +153,36 @@ function urlRetour(redirectUri, params) {
   return u.toString();
 }
 
-function lienAide(cfg) { return `${cfg.siteBase}/personal_information`; }
+// Page « Clé API / MCP » du site : il demande lui-même la connexion ou l'inscription, puis revient sur cette page.
+// Toujours à la racine du site, même quand l'API vise /version-test.
+function lienAide(cfg) {
+  let origine;
+  try { origine = new URL(cfg.siteBase).origin; } catch { origine = 'https://capycom.ca'; }
+  return `${origine}/compte/cle-api`;
+}
+
+/* ---------- nom court du client IA (en-tête X-Capycom-Client des appels à l'API) ---------- */
+
+const NOMS_GENERIQUES = ['application', 'app', 'client', 'mcp client'];
+
+/** Nom déclaré par le client (document CIMD ou DCR), sinon domaine de l'adresse de retour. Vide si inconnu. */
+export function nomClientStats(nom, redirection) {
+  const n = nomClientCourt(nom);
+  if (n && !NOMS_GENERIQUES.includes(n.toLowerCase())) return n;
+  try { return nomClientCourt(new URL(redirection).hostname) || n; } catch { return n; }
+}
+
+/** Pour les jetons émis avant l'ajout du nom (champ cn absent) : déduit du client_id, sans aucun appel réseau. */
+async function nomClientDepuisCid(cfg, cid) {
+  if (typeof cid !== 'string' || !cid) return '';
+  if (cid.startsWith('dcr.')) {
+    const c = await ouvrir(cfg.secret, 'client', cid.slice(4), cfg.maintenant());
+    return c ? nomClientStats(c.n, Array.isArray(c.ru) ? c.ru[0] : '') : '';
+  }
+  if (CLIENTS_CONNUS[cid]) return CLIENTS_CONNUS[cid].nom;
+  if (/^https:\/\/chatgpt\.com\//.test(cid)) return 'ChatGPT';
+  try { return nomClientCourt(new URL(cid).hostname); } catch { return ''; }
+}
 
 export async function autoriser(request, cfg) {
   const url = new URL(request.url);
@@ -204,11 +234,14 @@ async function autoriserPost(request, cfg, langDefaut) {
   if (cle.length < 16 || cle.length > 300 || !/^[A-Za-z0-9._~+/=-]+$/.test(cle)) return rendre('cle_invalide', 400);
 
   // La clé est vérifiée auprès de Capycom, puis seulement transportée (chiffrée) dans le code.
-  const test = await listerCourriers(cfg, cle);
+  // En-têtes de statistiques : outil « oauth_connexion », client tel que déclaré (ou domaine de retour).
+  const client = nomClientStats(r.nom, r.ru);
+  const test = await listerCourriers({ ...cfg, outil: 'oauth_connexion', client }, cle);
   if (test.erreur === 'cle_invalide') return rendre('cle_invalide', 400);
   if (test.statut !== 'ok') return rendre('indisponible', 502);
 
-  const code = await sceller(cfg.secret, 'code', { k: cle, cid: r.cid, ru: r.ru, cc: r.cc, exp: cfg.maintenant() + DUREE.code });
+  // cn : nom court du client, transporté chiffré jusqu'aux jetons (rien n'est stocké).
+  const code = await sceller(cfg.secret, 'code', { k: cle, cid: r.cid, cn: client, ru: r.ru, cc: r.cc, exp: cfg.maintenant() + DUREE.code });
   return Response.redirect(urlRetour(r.ru, { code, state: r.st, iss: cfg.base }), 302);
 }
 
@@ -218,14 +251,15 @@ function erreurJeton(code, description, statut = 400) {
   return json({ error: code, error_description: description }, statut);
 }
 
-async function emettre(cfg, cle, clientId) {
+async function emettre(cfg, cle, clientId, nomClient) {
   const now = cfg.maintenant();
+  const cn = nomClientCourt(nomClient);
   return json({
-    // cid : client OAuth, sert à choisir le profil d'outils (voir profil.js).
-    access_token: await sceller(cfg.secret, 'at', { k: cle, cid: clientId, exp: now + DUREE.acces }),
+    // cid : client OAuth, sert à choisir le profil d'outils (voir profil.js). cn : nom court du client (statistiques).
+    access_token: await sceller(cfg.secret, 'at', { k: cle, cid: clientId, cn, exp: now + DUREE.acces }),
     token_type: 'Bearer',
     expires_in: DUREE.acces,
-    refresh_token: await sceller(cfg.secret, 'rt', { k: cle, cid: clientId, exp: now + DUREE.rafraichissement }),
+    refresh_token: await sceller(cfg.secret, 'rt', { k: cle, cid: clientId, cn, exp: now + DUREE.rafraichissement }),
     scope: 'courrier'
   });
 }
@@ -243,14 +277,14 @@ export async function jeton(request, cfg) {
     if (f.get('redirect_uri') !== c.ru) return erreurJeton('invalid_grant', 'redirect_uri mismatch');
     const verif = String(f.get('code_verifier') || '');
     if (!/^[A-Za-z0-9._~-]{43,128}$/.test(verif) || (await sha256b64u(verif)) !== c.cc) return erreurJeton('invalid_grant', 'PKCE verification failed');
-    return emettre(cfg, c.k, c.cid);
+    return emettre(cfg, c.k, c.cid, typeof c.cn === 'string' ? c.cn : await nomClientDepuisCid(cfg, c.cid));
   }
 
   if (type === 'refresh_token') {
     const rt = await ouvrir(cfg.secret, 'rt', String(f.get('refresh_token') || ''), cfg.maintenant());
     if (!rt) return erreurJeton('invalid_grant', 'Refresh token invalid or expired');
     if (f.get('client_id') && f.get('client_id') !== rt.cid) return erreurJeton('invalid_grant', 'client_id mismatch');
-    return emettre(cfg, rt.k, rt.cid);
+    return emettre(cfg, rt.k, rt.cid, typeof rt.cn === 'string' ? rt.cn : await nomClientDepuisCid(cfg, rt.cid));
   }
   return erreurJeton('unsupported_grant_type', 'authorization_code or refresh_token');
 }
@@ -269,12 +303,17 @@ export async function cleDepuisJeton(request, cfg) {
   return id ? id.cle : null;
 }
 
-/** Comme cleDepuisJeton, mais renvoie aussi le client OAuth : { cle, cid } (cid null pour une clé directe ou un ancien jeton). */
+/**
+ * Comme cleDepuisJeton, mais renvoie aussi le client OAuth : { cle, cid, client } (cid null pour une clé directe ou un ancien
+ * jeton ; client = nom court pour l'en-tête X-Capycom-Client, vide si inconnu).
+ */
 export async function identiteDepuisJeton(request, cfg) {
   const h = request.headers.get('authorization') || '';
   const m = /^Bearer\s+(\S+)$/i.exec(h);
   if (!m) return null;
-  if (FORMAT_CLE_API.test(m[1])) return { cle: m[1], cid: null };
+  if (FORMAT_CLE_API.test(m[1])) return { cle: m[1], cid: null, client: '' };
   const at = await ouvrir(cfg.secret, 'at', m[1], cfg.maintenant());
-  return at ? { cle: at.k, cid: at.cid || null } : null;
+  if (!at) return null;
+  const client = typeof at.cn === 'string' ? at.cn : await nomClientDepuisCid(cfg, at.cid);
+  return { cle: at.k, cid: at.cid || null, client };
 }

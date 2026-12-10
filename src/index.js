@@ -21,7 +21,7 @@ export function carteServeur(cfg) {
       required: true,
       schemes: ['oauth2', 'bearer'],
       oauth2: { resource_metadata: `${cfg.base}/.well-known/oauth-protected-resource` },
-      bearer: { description: 'Capycom API key (capy_...) from the Capycom account, Personal information, API access card' }
+      bearer: { description: 'Capycom API key (capy_...) from capycom.ca, My account, API key / MCP tab (https://capycom.ca/compte/cle-api)' }
     },
     capabilities: { tools: {}, prompts: {} }
   };
@@ -104,7 +104,8 @@ export async function traiterRequete(request, env, extra = {}) {
       const h = `Bearer${present ? ' error="invalid_token",' : ''} resource_metadata="${rm}", scope="courrier"`;
       return json({ error: present ? 'invalid_token' : 'unauthorized', error_description: 'Authentication required' }, 401, { 'www-authenticate': h });
     }
-    return repondreMcp(request, appliquerProfil(cfg, identite.cid), cle);
+    // client : nom court du client IA, envoyé à l'API dans X-Capycom-Client (statistiques du site).
+    return repondreMcp(request, { ...appliquerProfil(cfg, identite.cid), client: identite.client || '' }, cle);
   }
   return json({ error: 'not_found' }, 404);
 }

@@ -210,6 +210,8 @@ export async function appelerOutil(nom, args, cfg, cle) {
   if (Object.hasOwn(ALIAS, nom)) nom = ALIAS[nom];
   const outil = OUTILS.find((o) => o.name === nom);
   if (!outil) return null;
+  // Nom de l'outil (nom actuel, même si l'ancien alias a été appelé) : en-tête X-Capycom-Outil des appels à l'API.
+  cfg = { ...cfg, outil: nom };
   args = args || {};
   const err = valider(outil.inputSchema, args);
   if (err.length) return erreurChamps(err);

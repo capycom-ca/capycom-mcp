@@ -2,6 +2,30 @@
 // Aucune règle métier ici : prix, quotas et contrôles restent dans l'API.
 // Rien n'est journalisé : ni le contenu des lettres, ni les clés.
 
+/**
+ * Nom court d'un client IA pour l'en-tête X-Capycom-Client : 64 caractères au plus, parmi [A-Za-z0-9 _.-].
+ * Les accents sont retirés (« Café » devient « Cafe ») ; tout autre caractère est supprimé. Chaîne vide si rien ne reste.
+ */
+export function nomClientCourt(s) {
+  return String(s ?? '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9 _.-]/g, '')
+    .replace(/\s+/g, ' ').trim()
+    .slice(0, 64).trim();
+}
+
+/**
+ * En-têtes de statistiques envoyés à chaque appel de l'API (contrat avec le site) : nom de l'outil MCP appelé
+ * (cfg.outil, « oauth_connexion » pendant la connexion) et nom court du client IA (cfg.client, vide si inconnu).
+ * Aucun autre contenu.
+ */
+export function entetesStats(cfg) {
+  return {
+    'x-capycom-outil': String(cfg.outil || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64),
+    'x-capycom-client': nomClientCourt(cfg.client)
+  };
+}
+
 function arrondir2(v) {
   return typeof v === 'number' ? Math.round(v * 100) / 100 : v;
 }
@@ -13,7 +37,7 @@ async function appeler(cfg, nom, corps) {
   try {
     r = await cfg.fetch(`${cfg.apiBase}/${nom}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...entetesStats(cfg) },
       body: JSON.stringify(corps),
       signal: ctrl.signal
     });
