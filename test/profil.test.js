@@ -94,3 +94,24 @@ test('profil : reconnaissance du client et des champs NAS', () => {
   assert.equal(estChampNas('credit', 'cr_s_nas'), true);
   assert.equal(estChampNas('credit', 'cr_nom'), false);
 });
+
+test('Meta Muse : client CIMD accepté avec sa seule adresse de retour, profil complet', async () => {
+  const s = creerServeur();
+  const cid = 'https://platform.muse.ai/oauth/client-metadata.json';
+  const ru = 'https://platform.muse.ai/oauth/credential-test/callback';
+  const doc = { client_id: cid, client_name: 'Muse', redirect_uris: [ru], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none' };
+  s.mock.fetch = ((orig) => async (u, i) => (String(u) === cid ? new Response(JSON.stringify(doc), { status: 200, headers: { 'content-type': 'application/json' } }) : orig(u, i)))(s.mock.fetch);
+  const appeler = (u, i) => import('../src/index.js').then((m) => m.traiterRequete(new Request('https://mcp.test' + u, i), s.env, { fetch: s.mock.fetch, maintenant: s.horloge.now }));
+  const { verifier, challenge } = await pkce();
+  const q = (r) => new URLSearchParams({ response_type: 'code', client_id: cid, redirect_uri: r, code_challenge: challenge, code_challenge_method: 'S256', state: 'e', scope: 'courrier', prompt: 'login', login_hint: 'demo@capycom.ca' });
+  assert.equal((await appeler('/authorize?' + q('https://platform.muse.ai/autre/callback'))).status, 400);
+  const page = await (await appeler('/authorize?' + q(ru))).text();
+  assert.match(page, /Muse/);
+  const req = /name="req" value="([^"]+)"/.exec(page)[1];
+  const post = await appeler('/authorize', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ req, cle: CLE_VALIDE, decision: 'oui', lang: 'en' }) });
+  const loc = new URL(post.headers.get('location'));
+  assert.equal(loc.origin + loc.pathname, ru);
+  const at = (await (await appeler('/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', code: loc.searchParams.get('code'), code_verifier: verifier, redirect_uri: ru, client_id: cid }) })).json()).access_token;
+  assert.ok(at);
+  assert.match(JSON.stringify((await rpc(s, at, 'tools/list')).corps.result.tools), /RC66/);
+});

@@ -9,6 +9,8 @@ export const REDIRECTIONS_PAR_DEFAUT = [
   // Source : developers.openai.com/apps-sdk/build/auth, lue le 2026-12-02.
   'https://chatgpt.com/connector_platform_oauth_redirect',
   'https://chatgpt.com/connector/oauth/{id}',
+  // Meta Muse : seule adresse déclarée dans son document CIMD (platform.muse.ai/oauth/client-metadata.json, lu le 2026-12-10).
+  'https://platform.muse.ai/oauth/credential-test/callback',
   // Claude Code et outils locaux : boucle locale, n'importe quel port.
   'http://localhost:{port}/callback',
   'http://127.0.0.1:{port}/callback'
