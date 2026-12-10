@@ -63,6 +63,18 @@ test('jeton quelconque ou clé hors format : toujours 401 (le rafraîchissement 
   }
 });
 
+test('vérification Muse : 404 sans jeton ou mauvais jeton, texte brut exact avec le bon', async () => {
+  const s = creerServeur();
+  assert.equal((await s.appeler('/.well-known/muse-challenge/abc')).status, 404);
+  const s2 = creerServeur({ MUSE_CHALLENGE: ' abc123 ' });
+  assert.equal((await s2.appeler('/.well-known/muse-challenge/autre')).status, 404);
+  assert.equal((await s2.appeler('/.well-known/muse-challenge/')).status, 404);
+  const r = await s2.appeler('/.well-known/muse-challenge/abc123');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /^text\/plain/);
+  assert.equal(await r.text(), 'muse-challenge=abc123');
+});
+
 test('vérification de domaine OpenAI : 404 sans jeton, texte brut exact avec jeton', async () => {
   const s = creerServeur();
   assert.equal((await s.appeler('/.well-known/openai-apps-challenge')).status, 404);

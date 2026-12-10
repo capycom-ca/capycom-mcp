@@ -17,6 +17,9 @@ ALLOWED_REDIRECT_URIS = ""
 # Jeton de vérification de domaine affiché par le tableau de bord OpenAI au moment de la soumission (public, pas un secret).
 # Servi tel quel à /.well-known/openai-apps-challenge. Vide = 404.
 OPENAI_APPS_CHALLENGE = "afJ82g6x4Pnc0kX9j4ck4bYuLcqbWRYrB6UySYnkqsg"
+# Jeton de vérification du serveur affiché par la plateforme Meta Muse (public, expire le 2026-12-17).
+# Servi à /.well-known/muse-challenge/{jeton} sous la forme « muse-challenge={jeton} ». Vide = 404.
+MUSE_CHALLENGE = "732ccdbc9fe653f0a985d6d3b6b316369c00760591ab5a248bde7c50f2c1c33d"
 
 # Moteur des modèles (formulaires officiels remplis) : service Node hébergé sur le Coolify d'Adel, publié par Cloudflare Tunnel.
 # Adresse publique du moteur, sans barre finale. Vide = les outils de modèles répondent « moteur_non_configure ».

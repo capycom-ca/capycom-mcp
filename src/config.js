@@ -33,6 +33,8 @@ export function lireConfig(env, request, extra = {}) {
     modelesActifs: env.MODELES_ACTIFS,
     // Jeton de vérification de domaine donné par le tableau de bord OpenAI (pas un secret : il est servi publiquement).
     defiOpenai: String(env.OPENAI_APPS_CHALLENGE || '').trim(),
+    // Jeton de vérification du serveur donné par la plateforme Meta Muse (public lui aussi).
+    defiMuse: String(env.MUSE_CHALLENGE || '').trim(),
     redirections: listeRedirections.length ? listeRedirections : REDIRECTIONS_PAR_DEFAUT,
     fetch: extra.fetch || ((...a) => fetch(...a)),
     maintenant: extra.maintenant || (() => Math.floor(Date.now() / 1000))

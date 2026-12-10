@@ -61,6 +61,13 @@ export async function traiterRequete(request, env, extra = {}) {
     if (!cfg.defiOpenai) return json({ error: 'not_found' }, 404);
     return new Response(cfg.defiOpenai, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
   }
+  // Vérification du serveur par Meta Muse : /.well-known/muse-challenge/{jeton} renvoie « muse-challenge={jeton} ».
+  // Seul le jeton configuré dans MUSE_CHALLENGE répond ; tout autre chemin donne 404.
+  if (chemin.startsWith('/.well-known/muse-challenge/')) {
+    const jeton = chemin.slice('/.well-known/muse-challenge/'.length);
+    if (!cfg.defiMuse || jeton !== cfg.defiMuse) return json({ error: 'not_found' }, 404);
+    return new Response(`muse-challenge=${cfg.defiMuse}`, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+  }
   if (chemin === '/.well-known/oauth-protected-resource' || chemin === '/.well-known/oauth-protected-resource/mcp') {
     return json(metadonneesRessource(cfg), 200, { 'cache-control': 'public, max-age=300' });
   }
