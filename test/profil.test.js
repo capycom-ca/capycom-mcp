@@ -67,6 +67,24 @@ test('profil complet inchangé pour un client autre que ChatGPT (Claude, DCR)', 
   }
 });
 
+test('ChatGPT grand public : client CIMD connu même si son document est inaccessible, profil restreint', async () => {
+  const s = creerServeur();
+  const cid = 'https://chatgpt.com/oauth/client.json';
+  const ru = 'https://chatgpt.com/connector_platform_oauth_redirect';
+  s.mock.fetch = ((orig) => async (u, i) => (String(u) === cid ? new Response('blocked', { status: 403 }) : orig(u, i)))(s.mock.fetch);
+  const appeler = (u, i) => import('../src/index.js').then((m) => m.traiterRequete(new Request('https://mcp.test' + u, i), s.env, { fetch: s.mock.fetch, maintenant: s.horloge.now }));
+  const { verifier, challenge } = await pkce();
+  const q = (r) => new URLSearchParams({ response_type: 'code', client_id: cid, redirect_uri: r, code_challenge: challenge, code_challenge_method: 'S256', state: 'e' });
+  assert.equal((await appeler('/authorize?' + q('https://chatgpt.com/autre'))).status, 400);
+  const page = await (await appeler('/authorize?' + q(ru))).text();
+  assert.match(page, /ChatGPT/);
+  const req = /name="req" value="([^"]+)"/.exec(page)[1];
+  const post = await appeler('/authorize', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ req, cle: CLE_VALIDE, decision: 'oui', lang: 'fr' }) });
+  const code = new URL(post.headers.get('location')).searchParams.get('code');
+  const at = (await (await appeler('/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: ru, client_id: cid }) })).json()).access_token;
+  assert.doesNotMatch(JSON.stringify((await rpc(s, at, 'tools/list')).corps.result.tools), INTERDIT);
+});
+
 test('profil : reconnaissance du client et des champs NAS', () => {
   assert.equal(estClientRestreint(CID_CHATGPT), true);
   assert.equal(estClientRestreint('https://claude.ai/oauth/mcp-oauth-client-metadata'), false);

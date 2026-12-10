@@ -93,7 +93,9 @@ async function lireDocumentClient(cfg, url) {
 }
 
 const CLIENTS_CONNUS = {
-  'https://claude.ai/oauth/mcp-oauth-client-metadata': { nom: 'Claude', redirect_uris: ['https://claude.ai/api/mcp/auth_callback'] }
+  'https://claude.ai/oauth/mcp-oauth-client-metadata': { nom: 'Claude', redirect_uris: ['https://claude.ai/api/mcp/auth_callback'] },
+  // ChatGPT grand public (serveur MCP personnalisé) : document public relu le 2026-12-10.
+  'https://chatgpt.com/oauth/client.json': { nom: 'ChatGPT', redirect_uris: ['https://chatgpt.com/connector_platform_oauth_redirect'] }
 };
 
 export async function resoudreClient(cfg, clientId) {
