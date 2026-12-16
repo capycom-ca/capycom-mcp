@@ -13,7 +13,7 @@ Dernière mise à jour : 2026-10-23
 ## Le service de base (En ligne)
 
 - Écrire une lettre en ligne, ou importer un PDF, puis Capycom l'imprime, la met sous enveloppe, la timbre et la poste au Canada. Pas d'imprimante, pas de timbres, pas de bureau de poste.
-- Envois au Canada seulement. Lettre simple (pas de recommandé ni de preuve de réception).
+- Envois au Canada seulement. Lettre simple par défaut, sans suivi de livraison. En option payante : lettre recommandée, remise contre signature, avec un numéro de suivi de Postes Canada. Ne jamais écrire que Capycom n'offre pas le recommandé, et ne promettre aucune valeur légale.
 - Noir et blanc ou couleur. Enveloppe choisie selon le nombre de feuilles.
 - Carnet d'adresses, recherche d'adresse, suivi du statut (payé, pris en charge, imprimé, posté) avec photo de preuve de mise à la poste.
 - Commande possible sans créer de compte d'abord (le compte est demandé au paiement).
