@@ -12,15 +12,18 @@ Depuis la version 0.3.0, les outils ont des noms anglais préfixés `capycom_` (
 
 | Outil | Ancien nom | Rôle | Annotation |
 |---|---|---|---|
-| `capycom_estimate_price` | `estimer_prix` | Prix avant taxes pour un nombre de feuilles (N&B ou couleur) | lecture seule |
+| `capycom_estimate_price` | `estimer_prix` | Prix avant taxes pour un nombre de feuilles (N&B ou couleur, recommandé, écrit à la main au mot) | lecture seule |
 | `capycom_prepare_letter` | `preparer_lettre` | Vérifie les adresses, met le texte en page en PDF (ou vérifie un PDF fourni), renvoie nombre de pages, aperçu et prix. Rien n'est créé | lecture seule |
 | `capycom_list_templates` | `lister_modeles` | Les modèles disponibles : lettre de résiliation, formulaire RC66 (avec RC66SCH), contestation de dossier de crédit | lecture seule |
 | `capycom_describe_template` | `decrire_modele` | Pages officielles à lire d'abord, liste de vérification, questions, pièces à joindre, destinataire | lecture seule |
 | `capycom_check_template` | `remplir_modele` | Vérifie les réponses et les pièces, fait le rendu complet (rien n'est créé ni conservé), renvoie ce qui manque ou le nombre de pages et le prix | lecture seule |
-| `capycom_create_draft` | `creer_courrier` | Crée le brouillon (texte, PDF fourni ou `modele`) et renvoie prix, identifiant et lien de paiement | écriture, non destructif |
+| `capycom_create_draft` | `creer_courrier` | Crée le brouillon (texte, PDF fourni ou `modele`), en option recommandé (`recommande`) ou écrit à la main (`manuscrit`, texte seulement), et renvoie prix, identifiant et lien de paiement | écriture, non destructif |
 | `capycom_get_mail_status` | `statut_courrier` | Statut, référence et prix d'un courrier | lecture seule |
 | `capycom_list_mail` | `lister_courriers` | Les 5 derniers courriers du compte | lecture seule |
 | `capycom_cancel_draft` | `annuler_brouillon` | Annule un brouillon non payé (supprime pages et PDF chez Capycom) | destructif |
+| `capycom_create_bulk_mailing` | — | Envoi groupé : jusqu'à 100 lettres d'un même texte avec des champs `{{nom}}`, `{{dossier}}`… ; `simulation` pour chiffrer sans rien créer. L'équipe vérifie, puis le titulaire reçoit le lien de paiement par courriel | écriture, non destructif |
+| `capycom_get_bulk_mailing_status` | — | État de l'envoi groupé et de chaque lettre (référence, suivi) | lecture seule |
+| `capycom_cancel_bulk_mailing` | — | Annule un envoi groupé non payé et supprime ses lettres | destructif |
 
 Mise en page des lettres : format Lettre (8,5 x 11 po), expéditeur à gauche, destinataire à droite, date et ligne de signature en bas, pied de page, comme les modèles de lettres du site. Le texte tient sur une page quand c'est possible (police de 12,5 à 10 pt), sinon il passe sur plusieurs pages à 11 pt. Un PDF fourni (`pdf_url` en HTTPS ou `pdf_base64`, 6 Mo au plus) est envoyé tel quel.
 

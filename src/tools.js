@@ -1,4 +1,4 @@
-// Les neuf outils MCP. Chacun a un title et les trois indices readOnlyHint, destructiveHint, openWorldHint explicites
+// Les douze outils MCP. Chacun a un title et les trois indices readOnlyHint, destructiveHint, openWorldHint explicites
 // (exigence d'OpenAI). Lecture et écriture sont séparées. Les descriptions disent ce que fait l'outil et dans quelles
 // situations il sert, sans consigne de comportement au modèle (critères du répertoire Claude).
 // Noms anglais préfixés capycom_ depuis 0.3.0 ; les anciens noms français restent acceptés par tools/call (ALIAS).
@@ -41,16 +41,38 @@ const CHAMPS_CONTENU = {
   pdf_base64: { type: 'string', description: 'A ready-made PDF encoded in base64 (maximum 6 MB). Use this OR texte OR pdf_url.' }
 };
 
+const OPTION_RECOMMANDE = { type: 'boolean', description: 'Canada Post Registered Mail: delivered against a signature, tracked online (default false). Adds a fixed price per letter.' };
+const OPTION_MANUSCRITE = { type: 'boolean', description: 'Handwritten letter: a real person copies the text out in black pen (default false). Latin alphabet only; priced per word on top of the normal price. Works with texte only: a PDF is always printed.' };
+
+const SCHEMA_DESTINATAIRE_LOT = {
+  type: 'object',
+  description: 'One recipient of the bulk mailing (Canada only).',
+  properties: {
+    nom: { type: 'string', description: 'Full name of the person or organization' },
+    adresse: { type: 'string', description: 'Street number and street name' },
+    appartement: { type: 'string', description: 'Apartment or unit number (optional)' },
+    ville: { type: 'string', description: 'City' },
+    province: { type: 'string', description: 'Province or territory: name or postal abbreviation' },
+    code_postal: { type: 'string', description: 'Canadian postal code, format A1A 1A1' },
+    champs: { type: 'object', additionalProperties: { type: 'string' }, description: 'Values of this recipient for the fields used in the text, e.g. {"dossier": "A-12"} for {{dossier}}' }
+  },
+  required: ['nom', 'adresse', 'ville', 'province', 'code_postal'],
+  additionalProperties: false
+};
+
 export const OUTILS = [
   {
     name: 'capycom_estimate_price',
     title: 'Estimate the cost of mailing a letter',
-    description: 'Returns the price before tax of printing and mailing a letter within Canada (envelope, stamp and printing) for a given number of sheets, in black and white or color. Use when the user asks how much it costs to send a letter or a form by mail in Canada. Creates nothing and needs no account details.',
+    description: 'Returns the price before tax of printing and mailing a letter within Canada (envelope, stamp and printing) for a given number of sheets, in black and white or color, optionally as Registered Mail or handwritten. Use when the user asks how much it costs to send a letter or a form by mail in Canada. Creates nothing and needs no account details.',
     inputSchema: {
       type: 'object',
       properties: {
         nombre_feuilles: { type: 'integer', minimum: 1, description: 'Number of sheets' },
-        couleur: { type: 'boolean', description: 'Color printing (default false)' }
+        couleur: { type: 'boolean', description: 'Color printing (default false)' },
+        recommande: OPTION_RECOMMANDE,
+        manuscrit: OPTION_MANUSCRITE,
+        nombre_mots: { type: 'integer', minimum: 0, description: 'Number of words to be handwritten (with manuscrit)' }
       },
       required: ['nombre_feuilles'],
       additionalProperties: false
@@ -68,6 +90,8 @@ export const OUTILS = [
         expediteur: SCHEMA_ADRESSE,
         destinataire: SCHEMA_ADRESSE,
         ...CHAMPS_CONTENU,
+        recommande: OPTION_RECOMMANDE,
+        manuscrit: OPTION_MANUSCRITE,
         inclure_pdf: { type: 'boolean', description: 'Also return the generated PDF in base64 (default false)' }
       },
       required: ['expediteur', 'destinataire'],
@@ -87,6 +111,8 @@ export const OUTILS = [
         ...CHAMPS_CONTENU,
         modele: { type: 'string', description: 'Template id (from capycom_list_templates) instead of texte, pdf_url or pdf_base64. Then give reponses, and for official forms signature_url or signature_base64 and the attachments; expediteur and destinataire are not used.' },
         ...CHAMPS_MODELE,
+        recommande: OPTION_RECOMMANDE,
+        manuscrit: OPTION_MANUSCRITE,
         adresses_confirmees: { type: 'boolean', description: 'Must be true: states that the user confirmed the recipient address and the content' },
         cle_idempotence: { type: 'string', description: 'Optional. Calling again with the same value returns the same draft instead of creating a second one' }
       },
@@ -125,8 +151,62 @@ export const OUTILS = [
       additionalProperties: false
     },
     annotations: { title: 'Cancel an unpaid draft', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
+  },
+  {
+    name: 'capycom_create_bulk_mailing',
+    title: 'Create a bulk mailing (one letter per recipient)',
+    description: 'Creates up to 100 letters at once on the connected Capycom account from one text with fields such as {{nom}}, {{adresse}}, {{date}} or your own {{field}} filled in for each recipient, with optional handwriting, Registered Mail and color. With simulation set to true, everything is checked and priced and nothing is created. Otherwise the mailing goes to the Capycom team for review; once accepted, the account holder receives an e-mail with a link to pay the total in one payment, and the letters are produced as soon as it is paid. This tool never pays. Requires adresses_confirmees set to true unless simulation is true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        expediteur: SCHEMA_ADRESSE,
+        destinataires: { type: 'array', minItems: 1, maxItems: 100, items: SCHEMA_DESTINATAIRE_LOT, description: 'The recipients, one letter each' },
+        texte: { type: 'string', description: 'The letter text shared by all recipients, with fields written {{field}} (maximum 20,000 characters). Printed as is: include the salutation, closing and signature.' },
+        pdf_base64: { type: 'string', description: 'Optional PDF attached to every letter and printed after the text (maximum 5 MB)' },
+        manuscrit: OPTION_MANUSCRITE,
+        recommande: OPTION_RECOMMANDE,
+        couleur: { type: 'boolean', description: 'Print in color (default false)' },
+        langue: { type: 'string', enum: ['fr', 'en'], description: 'Language of the e-mails and payment page (default: the account language)' },
+        nom: { type: 'string', description: 'Name of the mailing, for the account holder (optional)' },
+        simulation: { type: 'boolean', description: 'true: check and price only, create nothing (default false)' },
+        adresses_confirmees: { type: 'boolean', description: 'Must be true to create the mailing: states that the user confirmed the recipients and the content' },
+        cle_idempotence: { type: 'string', description: 'Optional. Calling again with the same value returns the same mailing instead of creating a second one' }
+      },
+      required: ['expediteur', 'destinataires', 'texte'],
+      additionalProperties: false
+    },
+    annotations: { title: 'Create a bulk mailing (one letter per recipient)', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+  },
+  {
+    name: 'capycom_get_bulk_mailing_status',
+    title: 'Check the status of a bulk mailing',
+    description: 'Returns the status of a bulk mailing of the connected Capycom account (under review, awaiting payment, paid, mailed, declined, cancelled), its total, its payment link once accepted, and each letter with its reference, status and tracking number.',
+    inputSchema: {
+      type: 'object',
+      properties: { id_lot: { type: 'string', description: 'Identifier returned when the mailing was created' } },
+      required: ['id_lot'],
+      additionalProperties: false
+    },
+    annotations: { title: 'Check the status of a bulk mailing', readOnlyHint: true, destructiveHint: false, openWorldHint: true }
+  },
+  {
+    name: 'capycom_cancel_bulk_mailing',
+    title: 'Cancel an unpaid bulk mailing',
+    description: 'Cancels a bulk mailing that is not paid yet and deletes all its letters at Capycom. A paid mailing cannot be cancelled.',
+    inputSchema: {
+      type: 'object',
+      properties: { id_lot: { type: 'string', description: 'Identifier of the mailing' } },
+      required: ['id_lot'],
+      additionalProperties: false
+    },
+    annotations: { title: 'Cancel an unpaid bulk mailing', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
   }
 ];
+
+/** Texte simple d'une lettre manuscrite : la personne recopie ce texte, la mise en page PDF n'est pas utilisée. */
+function texteManuscrit(L) {
+  return [L.dateLigne, '', ...(L.objet ? [L.objet, ''] : []), L.salut, '', L.corps.join('\n\n'), ...(L.politesse ? ['', L.politesse] : []), '', L.nom].join('\n');
+}
 
 /* ---------- contenu : texte mis en page ou PDF fourni ---------- */
 
@@ -176,7 +256,7 @@ async function preparerContenu(args, cfg) {
     if (c.remplaces.length) avert.push(`Characters not supported by the PDF font were simplified: ${c.remplaces.join(' ')}`);
     return {
       mode: 'texte', octets: mep.octets, pages: mep.pages, nom: `lettre-${aujourdhuiOttawa(cfg.maintenant() * 1000)}.pdf`,
-      adresses: c.adresses, apercu: apercuTexte(c.L), avertissements: avert, taille_police: mep.taille
+      adresses: c.adresses, apercu: apercuTexte(c.L), avertissements: avert, taille_police: mep.taille, L: c.L
     };
   }
 
@@ -220,6 +300,7 @@ export async function appelerOutil(nom, args, cfg, cle) {
 
   switch (nom) {
     case 'capycom_estimate_price': {
+      if (args.manuscrit && args.nombre_mots == null) return erreurChamps(['nombre_mots : required with manuscrit / obligatoire avec manuscrit']);
       const r = await api.estimerPrix(cfg, args);
       return r.statut === 'ok' ? ok(r) : erreurApi(r);
     }
@@ -235,7 +316,8 @@ export async function appelerOutil(nom, args, cfg, cle) {
       };
       if (c.mode === 'pdf') { sortie.expediteur = adresseTexte(c.adresses.exp); sortie.destinataire = adresseTexte(c.adresses.dest); }
       if (c.pages) {
-        const p = await api.estimerPrix(cfg, { nombre_feuilles: c.pages, couleur: !!args.couleur });
+        if (args.manuscrit && c.mode !== 'texte') return erreurChamps(['manuscrit : only with texte, a PDF is always printed / seulement avec texte, un PDF est toujours imprimé']);
+        const p = await api.estimerPrix(cfg, { nombre_feuilles: c.pages, couleur: !!args.couleur, recommande: !!args.recommande, manuscrit: !!args.manuscrit, texte: args.manuscrit ? texteManuscrit(c.L) : undefined });
         if (p.statut === 'ok') sortie.prix = p; else sortie.avertissements.push(`Price estimate unavailable: ${p.message || p.erreur}`);
         sortie.remarque_prix = 'Estimate assumes one page per sheet; the exact price is returned when the draft is created.';
       }
@@ -247,7 +329,9 @@ export async function appelerOutil(nom, args, cfg, cle) {
       if (args.adresses_confirmees !== true) {
         return erreurChamps(['adresses_confirmees : must be true once the user has confirmed the recipient address and the content / doit être vrai après confirmation par l\'utilisateur']);
       }
+      if (args.modele && args.manuscrit) return erreurChamps(['manuscrit : not available with a template, only with texte / pas avec un modèle, seulement avec texte']);
       if (args.modele) return creerDepuisModele(args, cfg, cle);
+      if (args.manuscrit && !args.texte) return erreurChamps(['manuscrit : requires texte, a PDF is always printed / demande texte, un PDF est toujours imprimé']);
       if (!args.expediteur || !args.destinataire) {
         return erreurChamps([...(!args.expediteur ? ['expediteur : required / obligatoire'] : []), ...(!args.destinataire ? ['destinataire : required / obligatoire'] : [])]);
       }
@@ -255,11 +339,14 @@ export async function appelerOutil(nom, args, cfg, cle) {
       if (c.erreurs) return erreurChamps(c.erreurs);
       if (c.pdfInvalide) return echec(PDF_INVALIDE);
       const langue = String(args.langue || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr';
+      // Lettre manuscrite : le texte part tel quel, Capycom le met en page pour la personne qui le recopie.
+      const contenu = args.manuscrit ? { texte: texteManuscrit(c.L), manuscrit: true } : { pdf: { filename: c.nom, contents: versBase64(c.octets), private: true } };
       const corps = {
-        pdf: { filename: c.nom, contents: versBase64(c.octets), private: true },
+        ...contenu,
         ...champsApi('dest', c.adresses.dest),
         ...champsApi('exp', c.adresses.exp),
         couleur: !!args.couleur,
+        recommande: !!args.recommande,
         langue: langue === 'en' ? 'English' : 'Français',
         canal: 'mcp'
       };
@@ -288,6 +375,49 @@ export async function appelerOutil(nom, args, cfg, cle) {
 
     case 'capycom_cancel_draft': {
       const r = await api.annulerBrouillon(cfg, cle, args.id_courrier);
+      return r.statut === 'ok' ? ok(r) : erreurApi(r);
+    }
+
+    case 'capycom_create_bulk_mailing': {
+      if (args.simulation !== true && args.adresses_confirmees !== true) {
+        return erreurChamps(['adresses_confirmees : must be true once the user has confirmed the recipients and the content (or use simulation) / doit être vrai après confirmation, ou simulation']);
+      }
+      const exp = validerAdresse(args.expediteur, 'expediteur');
+      if (exp.erreurs.length) return erreurChamps(exp.erreurs);
+      const corps = {
+        texte: args.texte,
+        ...champsApi('exp', exp.adresse),
+        destinataires: args.destinataires.map((d) => ({ ...(d.champs || {}), nom: d.nom, ligne: d.adresse, appartement: d.appartement || '', ville: d.ville, province: d.province, code_postal: d.code_postal })),
+        manuscrit: !!args.manuscrit,
+        recommande: !!args.recommande,
+        couleur: !!args.couleur,
+        simulation: !!args.simulation,
+        canal: 'mcp'
+      };
+      if (args.pdf_base64) corps.pdf = { filename: 'document.pdf', contents: args.pdf_base64 };
+      if (args.langue) corps.langue = args.langue;
+      if (args.nom) corps.nom = String(args.nom).slice(0, 80);
+      if (args.cle_idempotence) corps.cle_idempotence = String(args.cle_idempotence).slice(0, 80);
+      const r = await api.creerLot(cfg, cle, corps);
+      if (r.statut !== 'ok') return erreurApi(r);
+      if (r.simulation) return ok(r);
+      const en = args.langue === 'en';
+      return ok({
+        ...r,
+        ...infoVente(cfg),
+        etape_suivante: en
+          ? 'The mailing is under review by the Capycom team. Once accepted, the account holder receives an e-mail with the payment link; the letters are produced as soon as it is paid.'
+          : 'L\'envoi est en vérification par l\'équipe Capycom. Une fois accepté, le titulaire du compte reçoit le lien de paiement par courriel ; les lettres sont produites dès le paiement.'
+      });
+    }
+
+    case 'capycom_get_bulk_mailing_status': {
+      const r = await api.statutLot(cfg, cle, args.id_lot);
+      return r.statut === 'ok' ? ok(r) : erreurApi(r);
+    }
+
+    case 'capycom_cancel_bulk_mailing': {
+      const r = await api.annulerLot(cfg, cle, args.id_lot);
       return r.statut === 'ok' ? ok(r) : erreurApi(r);
     }
   }

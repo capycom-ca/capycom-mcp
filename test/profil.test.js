@@ -26,7 +26,7 @@ test('profil ChatGPT : aucun identifiant gouvernemental dans les outils, instruc
   const s = creerServeur();
   const at = await jetonsChatGPT(s);
   const outils = (await rpc(s, at, 'tools/list')).corps.result.tools;
-  assert.equal(outils.length, 9);
+  assert.equal(outils.length, 12);
   assert.doesNotMatch(JSON.stringify(outils), INTERDIT);
   const init = (await rpc(s, at, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } })).corps.result;
   assert.doesNotMatch(init.instructions, INTERDIT);

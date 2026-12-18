@@ -16,11 +16,11 @@ async function session(envExtra) {
 }
 const sj = (r) => r.structuredContent;
 
-test('tools/list : 9 outils, title et les trois indices explicites partout, aucune consigne au modèle', async () => {
+test('tools/list : 12 outils, title et les trois indices explicites partout, aucune consigne au modèle', async () => {
   const { s, jeton } = await session();
   const { corps } = await rpc(s, jeton, 'tools/list');
   const outils = corps.result.tools;
-  assert.deepEqual(outils.map((o) => o.name).sort(), ['capycom_cancel_draft', 'capycom_check_template', 'capycom_create_draft', 'capycom_describe_template', 'capycom_estimate_price', 'capycom_get_mail_status', 'capycom_list_mail', 'capycom_list_templates', 'capycom_prepare_letter']);
+  assert.deepEqual(outils.map((o) => o.name).sort(), ['capycom_cancel_bulk_mailing', 'capycom_cancel_draft', 'capycom_check_template', 'capycom_create_bulk_mailing', 'capycom_create_draft', 'capycom_describe_template', 'capycom_estimate_price', 'capycom_get_bulk_mailing_status', 'capycom_get_mail_status', 'capycom_list_mail', 'capycom_list_templates', 'capycom_prepare_letter']);
   for (const o of outils) {
     assert.ok(o.title && o.title.length > 3, o.name + ' title');
     assert.ok(o.name.length <= 64);
@@ -34,7 +34,7 @@ test('tools/list : 9 outils, title et les trois indices explicites partout, aucu
   assert.equal(par.capycom_cancel_draft.destructiveHint, true);
   assert.equal(par.capycom_create_draft.destructiveHint, false);
   assert.equal(par.capycom_estimate_price.readOnlyHint, true);
-  assert.equal(OUTILS.length, 9);
+  assert.equal(OUTILS.length, 12);
 });
 
 test('anciens noms français : toujours acceptés par tools/call, absents de tools/list', async () => {
@@ -253,4 +253,46 @@ test('PDF chiffré : pdf_invalide (FR et EN) pour capycom_prepare_letter et capy
     assert.equal(sj(r).erreur, 'pdf_invalide', outil);
     assert.ok(sj(r).message && sj(r).message_fr, outil);
   }
+});
+
+test('lettre manuscrite et recommandée : le texte part en clair, pas de PDF ; refusée avec un PDF ou un modèle', async () => {
+  const { s, jeton } = await session();
+  const r = await appelOutil(s, jeton, 'capycom_create_draft', { expediteur: EXP, destinataire: DEST, texte: 'Merci pour tout.', manuscrit: true, recommande: true, adresses_confirmees: true });
+  assert.equal(r.isError, undefined);
+  const envoye = s.mock.etat.derniers.api_creer_courrier;
+  assert.equal(envoye.pdf, undefined);
+  assert.equal(envoye.manuscrit, true);
+  assert.equal(envoye.recommande, true);
+  assert.match(envoye.texte, /Merci pour tout\./);
+  assert.match(envoye.texte, /Madame, Monsieur,/);
+  const p = await appelOutil(s, jeton, 'capycom_create_draft', { expediteur: EXP, destinataire: DEST, pdf_base64: 'JVBERi0=', manuscrit: true, adresses_confirmees: true });
+  assert.equal(sj(p).erreur, 'champs_invalides');
+  const e = await appelOutil(s, jeton, 'capycom_estimate_price', { nombre_feuilles: 1, manuscrit: true, nombre_mots: 40, recommande: true });
+  assert.equal(s.mock.etat.derniers.api_estimer_prix.nombre_mots, 40);
+  assert.equal(s.mock.etat.derniers.api_estimer_prix.recommande, true);
+  assert.equal(sj(e).statut, 'ok');
+});
+
+test('envoi groupé : simulation, confirmation exigée, création, statut, annulation', async () => {
+  const { s, jeton } = await session();
+  const destinataires = [
+    { nom: 'Ana Roy', adresse: '1 rue A', ville: 'Laval', province: 'QC', code_postal: 'H7A 1A1', champs: { dossier: 'A-1' } },
+    { nom: 'Ben Roy', adresse: '2 rue A', ville: 'Laval', province: 'QC', code_postal: 'H7A 1A1', champs: { dossier: 'A-2' } }
+  ];
+  const base = { expediteur: EXP, destinataires, texte: 'Bonjour {{nom}}, dossier {{dossier}}.', manuscrit: true };
+  const sim = sj(await appelOutil(s, jeton, 'capycom_create_bulk_mailing', { ...base, simulation: true }));
+  assert.equal(sim.simulation, true);
+  assert.equal(sim.nombre_lettres, 2);
+  assert.deepEqual(s.mock.etat.derniers.api_creer_lot.destinataires[0], { dossier: 'A-1', nom: 'Ana Roy', ligne: '1 rue A', appartement: '', ville: 'Laval', province: 'QC', code_postal: 'H7A 1A1' });
+  const refus = sj(await appelOutil(s, jeton, 'capycom_create_bulk_mailing', base));
+  assert.equal(refus.erreur, 'champs_invalides');
+  const lot = sj(await appelOutil(s, jeton, 'capycom_create_bulk_mailing', { ...base, adresses_confirmees: true }));
+  assert.equal(lot.statut_lot, 'a_valider');
+  assert.equal(lot.vendeur, 'Capycom');
+  const faux = await appelOutil(s, jeton, 'capycom_create_bulk_mailing', { ...base, destinataires: [{ ...destinataires[0], champs: {} }], adresses_confirmees: true });
+  assert.equal(faux.isError, true);
+  assert.equal(sj(faux).erreur, 'lot_invalide');
+  assert.equal(sj(await appelOutil(s, jeton, 'capycom_get_bulk_mailing_status', { id_lot: lot.id_lot })).statut_lot, 'a_valider');
+  assert.equal(sj(await appelOutil(s, jeton, 'capycom_cancel_bulk_mailing', { id_lot: lot.id_lot })).statut_lot, 'annule');
+  assert.equal(sj(await appelOutil(s, jeton, 'capycom_cancel_bulk_mailing', { id_lot: lot.id_lot })).erreur, 'non_annulable');
 });

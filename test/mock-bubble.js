@@ -32,6 +32,12 @@ export function creerMock() {
     if (corps.cle !== CLE_VALIDE) return refuse();
 
     if (nom === 'api_creer_courrier') {
+      if (corps.manuscrit && corps.texte && !corps.pdf) {
+        const id = '1791565001023x' + String(courriers.size + 1).padStart(6, '0');
+        const reponse = { statut: 'ok', id_courrier: id, statut_courrier: 'brouillon', manuscrit: true, recommande: !!corps.recommande, nombre_mots: corps.texte.split(/\s+/).length, total_avant_taxes: 9.5, lien_paiement: 'https://capycom.test/p', lien_paiement_test: 'https://capycom.test/version-test/p' };
+        courriers.set(id, { reponse, statut: 'brouillon' });
+        return rep(reponse);
+      }
       const contenu = corps.pdf && corps.pdf.contents;
       if (!contenu || !atob(contenu).startsWith('%PDF-')) return rep({ statut: 'erreur', erreur: 'pdf_invalide', message: 'Invalid PDF', message_fr: 'PDF invalide' });
       if (!/^[A-Z]\d[A-Z] \d[A-Z]\d$/.test(corps.dest_code_postal)) return rep({ statut: 'erreur', erreur: 'code_postal_invalide', message: 'Invalid postal code', message_fr: 'Code postal invalide' });
@@ -65,6 +71,26 @@ export function creerMock() {
       if (c.statut !== 'brouillon') return rep({ statut: 'erreur', erreur: 'non_annulable', message: 'Not cancellable', message_fr: 'Non annulable' });
       c.statut = 'annule';
       return rep({ statut: 'ok', id_courrier: corps.id_courrier, statut_courrier: 'annule' });
+    }
+    if (nom === 'api_creer_lot') {
+      const dests = corps.destinataires || [];
+      const manque = dests.findIndex((d) => /\{\{(\w+)\}\}/.test(corps.texte) && [...corps.texte.matchAll(/\{\{(\w+)\}\}/g)].some((m) => m[1] !== 'nom' && !d[m[1]]));
+      if (manque >= 0) return rep({ statut: 'erreur', erreur: 'lot_invalide', message: 'Errors', message_fr: 'Erreurs', problemes: [{ destinataire: manque + 1, champ: 'texte', message: 'empty field' }] });
+      const lettres = dests.map((d, i) => ({ destinataire: d.nom, total_avant_taxes: corps.manuscrit ? 9.5 : 3.36, rang: i + 1 }));
+      if (corps.simulation) return rep({ statut: 'ok', simulation: true, nombre_lettres: dests.length, total_avant_taxes: lettres.reduce((a, l) => a + l.total_avant_taxes, 0), lettres });
+      etat.lots ||= new Map();
+      const id = 'lot-' + (etat.lots.size + 1);
+      etat.lots.set(id, 'a_valider');
+      return rep({ statut: 'ok', id_lot: id, reference: 'LOT-00101', statut_lot: 'a_valider', nombre_lettres: dests.length, lien_paiement: '', lettres });
+    }
+    if (nom === 'api_statut_lot' || nom === 'api_annuler_lot') {
+      const s = etat.lots?.get(corps.id_lot);
+      if (!s) return rep({ statut: 'erreur', erreur: 'introuvable', message: 'Not found', message_fr: 'Introuvable' });
+      if (nom === 'api_annuler_lot') {
+        if (s !== 'a_valider' && s !== 'a_payer') return rep({ statut: 'erreur', erreur: 'non_annulable', message: 'Not cancellable', message_fr: 'Non annulable' });
+        etat.lots.set(corps.id_lot, 'annule');
+      }
+      return rep({ statut: 'ok', id_lot: corps.id_lot, statut_lot: etat.lots.get(corps.id_lot) });
     }
     if (nom === 'api_lister_courriers') {
       const out = { statut: 'ok' };

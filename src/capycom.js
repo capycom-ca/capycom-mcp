@@ -71,8 +71,27 @@ async function appeler(cfg, nom, corps) {
   return sortie;
 }
 
-export function estimerPrix(cfg, { nombre_feuilles, couleur }) {
-  return appeler(cfg, 'api_estimer_prix', { nombre_feuilles, couleur: !!couleur });
+export function estimerPrix(cfg, { nombre_feuilles, couleur, recommande, manuscrit, nombre_mots, texte }) {
+  const corps = { nombre_feuilles, couleur: !!couleur };
+  if (recommande) corps.recommande = true;
+  if (manuscrit) {
+    corps.manuscrit = true;
+    if (texte) corps.texte = texte; else if (nombre_mots != null) corps.nombre_mots = nombre_mots;
+  }
+  return appeler(cfg, 'api_estimer_prix', corps);
+}
+
+/** Envoi groupé : une lettre par destinataire, validé par l'équipe Capycom puis payé en une fois. */
+export function creerLot(cfg, cle, champs) {
+  return appeler(cfg, 'api_creer_lot', { cle, ...champs });
+}
+
+export function statutLot(cfg, cle, id_lot) {
+  return appeler(cfg, 'api_statut_lot', { cle, id_lot });
+}
+
+export function annulerLot(cfg, cle, id_lot) {
+  return appeler(cfg, 'api_annuler_lot', { cle, id_lot });
 }
 
 export async function creerCourrier(cfg, cle, champs) {
