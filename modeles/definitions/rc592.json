@@ -1,0 +1,2138 @@
+{
+  "version": 1,
+  "id": "rc592",
+  "section": "gouv",
+  "titre": {
+    "fr": "Avis d’opposition à l’ARC (RC592)",
+    "en": "Notice of objection to the CRA (RC592)"
+  },
+  "icone": "megaphone",
+  "description": {
+    "fr": "Remplir le formulaire RC592 de l’Agence du revenu du Canada pour contester un avis de cotisation ou de détermination (impôt, allocation pour enfants, TPS/TVH).",
+    "en": "Fill in Canada Revenue Agency form RC592 to dispute a notice of assessment or determination (income tax, child benefit, GST/HST)."
+  },
+  "seo": {
+    "slug": {
+      "fr": "avis-opposition-arc-rc592",
+      "en": "cra-notice-of-objection-rc592"
+    },
+    "titre": {
+      "fr": "RC592 : avis d’opposition à l’ARC à remplir en ligne | Capycom",
+      "en": "RC592: CRA notice of objection, fill in online | Capycom"
+    },
+    "description": {
+      "fr": "Remplissez gratuitement l’avis d’opposition RC592 de l’ARC, qui remplace le T400A. Prêt à signer et à poster au Centre d’arrivage des appels.",
+      "en": "Fill in the CRA notice of objection RC592 for free. It replaces form T400A. Ready to sign and mail to the Appeals Intake Centre."
+    },
+    "h1": {
+      "fr": "Avis d’opposition à l’ARC (formulaire RC592)",
+      "en": "CRA Notice of Objection (Form RC592)"
+    }
+  },
+  "type": "lettre",
+  "usage": {
+    "fr": "Remplir le formulaire RC592 de l’Agence du revenu du Canada pour contester un avis de cotisation ou de détermination (impôt, allocation pour enfants, TPS/TVH).",
+    "en": "Fill in Canada Revenue Agency form RC592 to dispute a notice of assessment or determination (income tax, child benefit, GST/HST)."
+  },
+  "avertissement": {
+    "fr": "Ce formulaire est rempli à partir de vos réponses. Il ne remplace pas l’avis d’un avocat ou d’un organisme officiel. Les règles et les formulaires changent : relisez le formulaire et vérifiez les délais sur le site officiel avant de signer et d’envoyer.",
+    "en": "This form is filled in from your answers. It does not replace advice from a lawyer or an official body. Rules and forms change: review the form and check the deadlines on the official website before you sign and send it."
+  },
+  "champs": [
+    {
+      "id": "tel",
+      "type": "tel",
+      "requis": true,
+      "max": 20,
+      "libelle": {
+        "fr": "Votre numéro de téléphone",
+        "en": "Your phone number"
+      },
+      "exemple": {
+        "fr": "613 555 1234",
+        "en": "613 555 1234"
+      }
+    },
+    {
+      "id": "compte",
+      "type": "choix",
+      "requis": true,
+      "max": 20,
+      "libelle": {
+        "fr": "Quel compte est visé ?",
+        "en": "Which account is this about?"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "defaut": "particulier",
+      "options": [
+        {
+          "valeur": "particulier",
+          "fr": "Mon compte de particulier",
+          "en": "My individual account"
+        },
+        {
+          "valeur": "entreprise",
+          "fr": "Le compte de mon entreprise",
+          "en": "My business account"
+        }
+      ]
+    },
+    {
+      "id": "nas",
+      "type": "nas",
+      "requis": false,
+      "max": 11,
+      "libelle": {
+        "fr": "Numéro d’assurance sociale (NAS)",
+        "en": "Social insurance number (SIN)"
+      },
+      "exemple": {
+        "fr": "046 454 286",
+        "en": "046 454 286"
+      },
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "particulier"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "particulier"
+      }
+    },
+    {
+      "id": "ent_nom",
+      "type": "texte",
+      "requis": false,
+      "max": 80,
+      "libelle": {
+        "fr": "Nom de l’entreprise",
+        "en": "Business name"
+      },
+      "exemple": {
+        "fr": "ex. Menuiserie Tremblay inc.",
+        "en": "e.g. Tremblay Woodworking Inc."
+      },
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      }
+    },
+    {
+      "id": "ent_prog",
+      "type": "choix",
+      "requis": false,
+      "max": 2,
+      "libelle": {
+        "fr": "Compte de programme visé",
+        "en": "Program account"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "RC",
+          "fr": "RC : impôt des sociétés",
+          "en": "RC: corporation income tax"
+        },
+        {
+          "valeur": "RT",
+          "fr": "RT : TPS/TVH",
+          "en": "RT: GST/HST"
+        },
+        {
+          "valeur": "RP",
+          "fr": "RP : retenues sur la paie",
+          "en": "RP: payroll deductions"
+        }
+      ],
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      }
+    },
+    {
+      "id": "ent_ne",
+      "type": "texte",
+      "requis": false,
+      "max": 9,
+      "libelle": {
+        "fr": "Numéro d’entreprise (9 chiffres)",
+        "en": "Business number (9 digits)"
+      },
+      "exemple": {
+        "fr": "123456789",
+        "en": "123456789"
+      },
+      "motif": "^\\d{9}$",
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      }
+    },
+    {
+      "id": "ent_ref",
+      "type": "texte",
+      "requis": false,
+      "max": 4,
+      "libelle": {
+        "fr": "Numéro de référence du compte (4 derniers chiffres, souvent 0001)",
+        "en": "Account reference number (last 4 digits, often 0001)"
+      },
+      "exemple": {
+        "fr": "0001",
+        "en": "0001"
+      },
+      "motif": "^\\d{4}$",
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      }
+    },
+    {
+      "id": "paie",
+      "type": "cases",
+      "requis": false,
+      "max": 200,
+      "libelle": {
+        "fr": "Ce que vous contestez sur la paie",
+        "en": "What you dispute about payroll"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "rpc",
+          "texteOfficiel": "Disputing payroll Canada",
+          "texteOfficielFr": "Contestation des retenues",
+          "fr": "Régime de pensions du Canada ou assurance-emploi",
+          "en": "Canada Pension Plan or employment insurance"
+        },
+        {
+          "valeur": "impot",
+          "texteOfficiel": "Disputing payroll tax",
+          "texteOfficielFr": "Contestation des",
+          "fr": "Retenues d’impôt",
+          "en": "Payroll tax"
+        }
+      ],
+      "visibleSi": {
+        "champ": "ent_prog",
+        "egal": "RP"
+      },
+      "requisSi": {
+        "champ": "ent_prog",
+        "egal": "RP"
+      }
+    },
+    {
+      "id": "sujets",
+      "type": "cases",
+      "requis": false,
+      "max": 200,
+      "libelle": {
+        "fr": "Sur quoi porte votre opposition ?",
+        "en": "What are you objecting to?"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "revenu",
+          "texteOfficiel": "Income tax",
+          "texteOfficielFr": "Impôt sur le revenu",
+          "fr": "Impôt sur le revenu",
+          "en": "Income tax"
+        },
+        {
+          "valeur": "tps",
+          "texteOfficiel": "GST / HST credit",
+          "texteOfficielFr": "Crédit pour la TPS/TVH",
+          "fr": "Crédit pour la TPS/TVH ou programme provincial",
+          "en": "GST/HST credit or provincial program"
+        },
+        {
+          "valeur": "ace",
+          "texteOfficiel": "Canada Child Benefit",
+          "texteOfficielFr": "Allocation",
+          "fr": "Allocation canadienne pour enfants ou programme provincial",
+          "en": "Canada child benefit or provincial program"
+        },
+        {
+          "valeur": "ciph",
+          "texteOfficiel": "Disability Tax Credit",
+          "texteOfficielFr": "Crédit d’impôt pour personnes handicapées",
+          "fr": "Crédit d’impôt pour personnes handicapées (CIPH)",
+          "en": "Disability tax credit (DTC)"
+        },
+        {
+          "valeur": "tiers",
+          "texteOfficiel": "Third-party assessment",
+          "texteOfficielFr": "Cotisation de tiers",
+          "fr": "Cotisation de tiers (T779 ou GST259)",
+          "en": "Third-party assessment (T779 or GST259)"
+        },
+        {
+          "valeur": "celiapp",
+          "texteOfficiel": "First Home Savings Account",
+          "texteOfficielFr": "Compte",
+          "fr": "Compte d’épargne libre d’impôt pour l’achat d’une première propriété (CELIAPP)",
+          "en": "First home savings account (FHSA)"
+        },
+        {
+          "valeur": "celi",
+          "texteOfficiel": "Tax-Free Savings Account",
+          "texteOfficielFr": "Compte d’épargne libre d’impôt",
+          "fr": "Compte d’épargne libre d’impôt (CELI)",
+          "en": "Tax-free savings account (TFSA)"
+        },
+        {
+          "valeur": "tlsu",
+          "texteOfficiel": "Underused Housing Tax",
+          "texteOfficielFr": "Taxe sur les logements sous-utilisés",
+          "fr": "Taxe sur les logements sous-utilisés (TLSU)",
+          "en": "Underused housing tax (UHT)"
+        },
+        {
+          "valeur": "autre",
+          "texteOfficiel": "Other",
+          "texteOfficielFr": "Autre",
+          "fr": "Autre",
+          "en": "Other"
+        }
+      ],
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "particulier"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "particulier"
+      }
+    },
+    {
+      "id": "tiers_ref",
+      "type": "texte",
+      "requis": false,
+      "max": 40,
+      "libelle": {
+        "fr": "Numéro de référence du tiers, si vous l’avez",
+        "en": "Third-party reference number, if you have it"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "sujets",
+        "contient": "tiers"
+      }
+    },
+    {
+      "id": "sujet_autre",
+      "type": "texte",
+      "requis": false,
+      "max": 60,
+      "libelle": {
+        "fr": "Précisez le sujet",
+        "en": "Specify the subject"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "sujets",
+        "contient": "autre"
+      },
+      "requisSi": {
+        "champ": "sujets",
+        "contient": "autre"
+      }
+    },
+    {
+      "id": "avis_date",
+      "type": "date",
+      "requis": true,
+      "max": 10,
+      "libelle": {
+        "fr": "Date inscrite sur l’avis",
+        "en": "Date on the notice"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "L’avis contesté",
+        "en": "The notice you dispute"
+      }
+    },
+    {
+      "id": "avis_autres",
+      "type": "texte",
+      "requis": false,
+      "max": 110,
+      "libelle": {
+        "fr": "Dates des autres avis, si vous en contestez plusieurs",
+        "en": "Dates of the other notices, if you dispute several"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "L’avis contesté",
+        "en": "The notice you dispute"
+      }
+    },
+    {
+      "id": "per_du",
+      "type": "date",
+      "requis": true,
+      "max": 10,
+      "libelle": {
+        "fr": "Année ou période visée, du (pour l’impôt : le 1er janvier de l’année)",
+        "en": "Tax year or period, from (for income tax: January 1 of the year)"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "L’avis contesté",
+        "en": "The notice you dispute"
+      }
+    },
+    {
+      "id": "per_au",
+      "type": "date",
+      "requis": true,
+      "max": 10,
+      "libelle": {
+        "fr": "au (pour l’impôt : le 31 décembre de l’année)",
+        "en": "to (for income tax: December 31 of the year)"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "L’avis contesté",
+        "en": "The notice you dispute"
+      }
+    },
+    {
+      "id": "per_autres",
+      "type": "texte",
+      "requis": false,
+      "max": 110,
+      "libelle": {
+        "fr": "Autres années ou périodes, s’il y en a plusieurs",
+        "en": "Other years or periods, if there are several"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "L’avis contesté",
+        "en": "The notice you dispute"
+      }
+    },
+    {
+      "id": "liees",
+      "type": "choix",
+      "requis": true,
+      "max": 200,
+      "libelle": {
+        "fr": "D’autres oppositions liées à celle-ci ont-elles été déposées ?",
+        "en": "Have other related objections been filed?"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "oui",
+          "texteOfficiel": "Yes",
+          "texteOfficielFr": "Oui",
+          "fr": "Oui",
+          "en": "Yes"
+        },
+        {
+          "valeur": "non",
+          "texteOfficiel": "No",
+          "texteOfficielFr": "Non",
+          "fr": "Non",
+          "en": "No"
+        }
+      ],
+      "defaut": "non",
+      "groupe": {
+        "fr": "L’avis contesté",
+        "en": "The notice you dispute"
+      }
+    },
+    {
+      "id": "liees_no",
+      "type": "texte-long",
+      "requis": false,
+      "max": 300,
+      "libelle": {
+        "fr": "Numéros de dossier connus",
+        "en": "Case numbers, if known"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "liees",
+        "egal": "oui"
+      },
+      "groupe": {
+        "fr": "L’avis contesté",
+        "en": "The notice you dispute"
+      }
+    },
+    {
+      "id": "motifs",
+      "type": "texte-long",
+      "requis": true,
+      "max": 1700,
+      "libelle": {
+        "fr": "Faits et raisons de votre opposition",
+        "en": "Facts and reasons for your objection"
+      },
+      "exemple": {
+        "fr": "Expliquez en quoi l’ARC a mal compris votre situation ou mal appliqué la loi.",
+        "en": "Explain how the CRA misunderstood your situation or applied the law incorrectly."
+      },
+      "groupe": {
+        "fr": "Vos motifs",
+        "en": "Your reasons"
+      }
+    },
+    {
+      "id": "retard",
+      "type": "choix",
+      "requis": true,
+      "max": 3,
+      "libelle": {
+        "fr": "Le délai d’opposition est-il dépassé ?",
+        "en": "Is the deadline to object past?"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "defaut": "non",
+      "options": [
+        {
+          "valeur": "non",
+          "fr": "Non",
+          "en": "No"
+        },
+        {
+          "valeur": "oui",
+          "fr": "Oui, je demande une prorogation",
+          "en": "Yes, I request an extension"
+        }
+      ],
+      "groupe": {
+        "fr": "Vos motifs",
+        "en": "Your reasons"
+      }
+    },
+    {
+      "id": "retard_txt",
+      "type": "texte-long",
+      "requis": false,
+      "max": 2500,
+      "libelle": {
+        "fr": "Ce qui vous a empêché de déposer votre opposition à temps",
+        "en": "What prevented you from filing your objection on time"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "retard",
+        "egal": "oui"
+      },
+      "requisSi": {
+        "champ": "retard",
+        "egal": "oui"
+      },
+      "groupe": {
+        "fr": "Vos motifs",
+        "en": "Your reasons"
+      }
+    },
+    {
+      "id": "centre",
+      "type": "choix",
+      "requis": true,
+      "max": 20,
+      "libelle": {
+        "fr": "Où envoyer le formulaire",
+        "en": "Where to send the form"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "defaut": "sudbury",
+      "options": [
+        {
+          "valeur": "sudbury",
+          "fr": "Centre d’arrivage des appels, Sudbury (adresse unique du formulaire)",
+          "en": "Appeals Intake Centre, Sudbury (the only address on the form)",
+          "dest": {
+            "nom": "Centre d’arrivage des appels, Agence du revenu du Canada",
+            "service": "RC592",
+            "ligne": "1050 Notre Dame Avenue",
+            "ville": "Sudbury",
+            "prov": "ON",
+            "cp": "P3A 5C1"
+          },
+          "aide": {
+            "fr": "Adresse imprimée à la page 5 du formulaire RC592 officiel.",
+            "en": "Address printed on page 5 of the official RC592 form."
+          }
+        }
+      ],
+      "groupe": {
+        "fr": "Vos motifs",
+        "en": "Your reasons"
+      }
+    }
+  ],
+  "champsCommuns": "commun.champsLettre",
+  "destinataire": {
+    "fr": "L’adresse vient du formulaire officiel. L’adresse de retour est la vôtre (« Vous »).",
+    "en": "The address comes from the official form. The return address is yours (“You”)."
+  },
+  "piecesJointes": [],
+  "liensOfficiels": [
+    {
+      "cle": "rc592_page",
+      "fr": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/rc592.html",
+      "en": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/rc592.html",
+      "but": {
+        "fr": "Page officielle du formulaire RC592 (canada.ca)",
+        "en": "Official page of form RC592 (canada.ca)"
+      }
+    }
+  ],
+  "avertissements": [
+    {
+      "fr": "Ce formulaire est rempli à partir de vos réponses. Il ne remplace pas l’avis d’un avocat ou d’un organisme officiel. Les règles et les formulaires changent : relisez le formulaire et vérifiez les délais sur le site officiel avant de signer et d’envoyer.",
+      "en": "This form is filled in from your answers. It does not replace advice from a lawyer or an official body. Rules and forms change: review the form and check the deadlines on the official website before you sign and send it."
+    },
+    {
+      "fr": "Le délai est court : dans bien des cas, 90 jours après la date de l’avis. Pour un particulier et l’impôt sur le revenu, c’est généralement la plus tardive de ces deux dates : 90 jours après l’avis, ou un an après la date limite de production de la déclaration. Vérifiez votre délai sur canada.ca.",
+      "en": "The deadline is short: in many cases, 90 days from the date of the notice. For individuals and income tax, it is generally the later of 90 days from the notice and one year after the filing due date of the return. Check your deadline on canada.ca."
+    },
+    {
+      "fr": "Si le délai est proche, déposez plutôt votre opposition en ligne dans votre compte de l’ARC. Par la poste, prévoyez le temps de livraison.",
+      "en": "If the deadline is close, file your objection online in your CRA account instead. By mail, allow for delivery time."
+    },
+    {
+      "fr": "Les intérêts continuent de courir sur un montant à payer, même contesté.",
+      "en": "Interest keeps adding up on an amount you owe, even if you dispute it."
+    },
+    {
+      "fr": "Pour un envoi par Capycom, vous pouvez ajouter vos documents (PDF ou photos) à votre envoi avant de payer. Envoyez des copies et gardez les originaux.",
+      "en": "If Capycom mails it for you, you can add your documents (PDF or photos) to your mailing before you pay. Send copies and keep the originals."
+    },
+    {
+      "fr": "Cet outil remplit le formulaire pour vous-même. Si vous agissez pour une autre personne, utilisez le formulaire officiel et joignez l’autorisation demandée.",
+      "en": "This tool fills in the form for yourself. If you act for someone else, use the official form and attach the required authorization."
+    },
+    {
+      "fr": "Le formulaire contient des renseignements protégés (NAS). Il est créé dans votre navigateur ; il est transmis à Capycom seulement si vous choisissez l’envoi par la poste.",
+      "en": "The form holds protected information (SIN). It is created in your browser; it is sent to Capycom only if you choose to mail it."
+    }
+  ],
+  "production": {
+    "mode": "moteur",
+    "fonction": "plansDe(\"rc592\", reponses, options)",
+    "sortie": {
+      "fr": "Le formulaire officiel rempli, en PDF, prêt à relire, signer et poster.",
+      "en": "The official form filled in, as a PDF, ready to review, sign and mail."
+    }
+  },
+  "formulaire": {
+    "fonds": "f.rc592",
+    "pages": 4,
+    "pagesSource": 5,
+    "pagesGardees": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "taille": [
+      612,
+      792
+    ],
+    "source": {
+      "pdf": "formulaires/sources/rc592-en.pdf",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/rc592.html",
+      "consulte": "2026-12-19",
+      "sha256": "58d4d0e14820402251b8f6a930cf3ced09d3fa95b3da2c6e63f3151ee5bc5536"
+    },
+    "zones": [
+      {
+        "p": 0,
+        "r": [
+          101.2,
+          557.5,
+          479.8,
+          20.5
+        ],
+        "k": "t",
+        "champ": "exp_nom",
+        "w": "Section1.TaxpayerName",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          101.2,
+          530.5,
+          479.8,
+          20.5
+        ],
+        "k": "t",
+        "champ": "ent_nom",
+        "w": "Section1.BusinessName",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          101.2,
+          503.5,
+          479.8,
+          20.5
+        ],
+        "k": "t",
+        "champ": "exp_ligne",
+        "w": "Section1.MailingAddress",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          101.2,
+          476.5,
+          479.8,
+          20.5
+        ],
+        "k": "t",
+        "champ": "exp_ville",
+        "w": "Section1.CityTownCommunity",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          101.2,
+          449.5,
+          479.8,
+          20.5
+        ],
+        "k": "t",
+        "champ": "exp_prov",
+        "fmt": "prov-en",
+        "w": "Section1.ProvinceTerritoryState",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          101.2,
+          395.5,
+          479.8,
+          21.5
+        ],
+        "k": "t",
+        "champ": "exp_cp",
+        "fmt": "cp",
+        "w": "Section1.PostalCodeZIP",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          101.2,
+          368.5,
+          479.8,
+          21.5
+        ],
+        "k": "t",
+        "champ": "tel",
+        "fmt": "tel-tiret",
+        "w": "Page1.IntPhoneNumber",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          302.9,
+          300.7,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "No",
+        "toujours": true,
+        "i": 1,
+        "w": "SubmittingQuestion_rb",
+        "ps": 0
+      },
+      {
+        "p": 1,
+        "r": [
+          226,
+          701.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Yes",
+        "toujours": true,
+        "si": {
+          "champ": "compte",
+          "egal": "particulier"
+        },
+        "i": 0,
+        "w": "IndividualAccountObjection_rb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          282,
+          701.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "No",
+        "toujours": true,
+        "si": {
+          "champ": "compte",
+          "egal": "entreprise"
+        },
+        "i": 1,
+        "w": "IndividualAccountObjection_rb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          370,
+          670,
+          106,
+          14
+        ],
+        "k": "comb",
+        "champ": "nas",
+        "fmt": "nas",
+        "n": 9,
+        "w": "SIN_ITN_TTN_entry.Account_Number",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          30,
+          628.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Income tax",
+        "champ": "sujets",
+        "contient": "revenu",
+        "w": "IndividualAccountInformation.IncomeTax_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          30,
+          610.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "GST / HST credit",
+        "champ": "sujets",
+        "contient": "tps",
+        "w": "IndividualAccountInformation.GST_HST_Credit_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          30,
+          592.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Canada Child Benefit",
+        "champ": "sujets",
+        "contient": "ace",
+        "w": "IndividualAccountInformation.CCB_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          30,
+          574.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Disability Tax Credit",
+        "champ": "sujets",
+        "contient": "ciph",
+        "w": "IndividualAccountInformation.DisabilityTaxCredit_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          30,
+          556.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Third-party assessment",
+        "champ": "sujets",
+        "contient": "tiers",
+        "w": "IndividualAccountInformation.ThirdParty_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          309,
+          628.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "First Home Savings Account",
+        "champ": "sujets",
+        "contient": "celiapp",
+        "w": "IndividualAccountInformation.FHSA_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          309,
+          610.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Tax-Free Savings Account",
+        "champ": "sujets",
+        "contient": "celi",
+        "w": "IndividualAccountInformation.TFSA_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          309,
+          592.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Underused Housing Tax",
+        "champ": "sujets",
+        "contient": "tlsu",
+        "w": "IndividualAccountInformation.UHT_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          309,
+          574.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Other",
+        "champ": "sujets",
+        "contient": "autre",
+        "w": "IndividualAccountInformation.Other_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          46,
+          526,
+          217,
+          10
+        ],
+        "k": "t",
+        "champ": "tiers_ref",
+        "fs": 9,
+        "w": "ThirdPartyReferenceNumber_Field",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          325,
+          562,
+          217,
+          10
+        ],
+        "k": "t",
+        "champ": "sujet_autre",
+        "fs": 9,
+        "w": "IndividualAccount_Objection_OtherSpecify.OtherEntry",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          226,
+          482.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Yes",
+        "toujours": true,
+        "si": {
+          "champ": "compte",
+          "egal": "entreprise"
+        },
+        "i": 0,
+        "w": "BusinessAccountQuestion_rb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          282,
+          484,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "No",
+        "toujours": true,
+        "si": {
+          "champ": "compte",
+          "egal": "particulier"
+        },
+        "i": 1,
+        "w": "BusinessAccountQuestion_rb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          31,
+          430,
+          106,
+          13
+        ],
+        "k": "comb",
+        "champ": "ent_ne",
+        "n": 9,
+        "si": {
+          "champ": "ent_prog",
+          "egal": "RC"
+        },
+        "w": "CorporationNumber_RT1",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          163,
+          430,
+          46,
+          13
+        ],
+        "k": "comb",
+        "champ": "ent_ref",
+        "n": 4,
+        "si": {
+          "champ": "ent_prog",
+          "egal": "RC"
+        },
+        "w": "CorporationNumber_RT2",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          31,
+          397,
+          106,
+          13
+        ],
+        "k": "comb",
+        "champ": "ent_ne",
+        "n": 9,
+        "si": {
+          "champ": "ent_prog",
+          "egal": "RT"
+        },
+        "w": "GSTHSTNumber_RT1",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          163,
+          397,
+          46,
+          13
+        ],
+        "k": "comb",
+        "champ": "ent_ref",
+        "n": 4,
+        "si": {
+          "champ": "ent_prog",
+          "egal": "RT"
+        },
+        "w": "GSTHSTNumber_RT2",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          268,
+          430,
+          106,
+          13
+        ],
+        "k": "comb",
+        "champ": "ent_ne",
+        "n": 9,
+        "si": {
+          "champ": "ent_prog",
+          "egal": "RP"
+        },
+        "w": "PayrollNumber_RT1",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          400,
+          430,
+          46,
+          13
+        ],
+        "k": "comb",
+        "champ": "ent_ref",
+        "n": 4,
+        "si": {
+          "champ": "ent_prog",
+          "egal": "RP"
+        },
+        "w": "PayrollNumber_RT2",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          279,
+          399.7,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Disputing payroll Canada",
+        "champ": "paie",
+        "contient": "rpc",
+        "w": "SpecifyAccounts.Payroll_cb1",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          471,
+          399.7,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Disputing payroll tax",
+        "champ": "paie",
+        "contient": "impot",
+        "w": "SpecifyAccounts.Payroll_cb2",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          453,
+          317.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "No",
+        "toujours": true,
+        "i": 1,
+        "w": "ObjectionRelation_rb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          397,
+          194.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Yes",
+        "champ": "liees",
+        "egal": "oui",
+        "i": 0,
+        "w": "RelatedObjectsFiled_rb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          453,
+          194.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "No",
+        "champ": "liees",
+        "egal": "non",
+        "i": 1,
+        "w": "RelatedObjectsFiled_rb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          31,
+          116.8,
+          547,
+          51.4
+        ],
+        "k": "m",
+        "champ": "liees_no",
+        "w": "CaseNumbersKnown",
+        "ps": 1
+      },
+      {
+        "p": 2,
+        "r": [
+          22,
+          682,
+          94,
+          11
+        ],
+        "k": "comb",
+        "champ": "avis_date",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "DateYYYYMMDD_Comb_Top.DateYYYYMMDD_Comb",
+        "ps": 2
+      },
+      {
+        "p": 2,
+        "r": [
+          22,
+          652,
+          565,
+          10
+        ],
+        "k": "t",
+        "champ": "avis_autres",
+        "fs": 9,
+        "w": "DateOnNotice",
+        "ps": 2
+      },
+      {
+        "p": 2,
+        "r": [
+          46,
+          601,
+          94,
+          11
+        ],
+        "k": "comb",
+        "champ": "per_du",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "FromDate",
+        "ps": 2
+      },
+      {
+        "p": 2,
+        "r": [
+          163,
+          601,
+          94,
+          11
+        ],
+        "k": "comb",
+        "champ": "per_au",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "ToDate",
+        "ps": 2
+      },
+      {
+        "p": 2,
+        "r": [
+          22,
+          571,
+          565,
+          10
+        ],
+        "k": "t",
+        "champ": "per_autres",
+        "fs": 9,
+        "w": "Page3.ReportingPeriod",
+        "ps": 2
+      },
+      {
+        "p": 2,
+        "r": [
+          19,
+          43,
+          574,
+          385
+        ],
+        "k": "m",
+        "champ": "retard_txt",
+        "w": "DetailOnExemption",
+        "ps": 2
+      },
+      {
+        "p": 3,
+        "r": [
+          19,
+          475,
+          574,
+          196
+        ],
+        "k": "m",
+        "champ": "motifs",
+        "w": "DescribeObjection",
+        "ps": 3
+      },
+      {
+        "p": 3,
+        "r": [
+          122.8,
+          314.5,
+          437.2,
+          20.5
+        ],
+        "k": "t",
+        "champ": "exp_nom",
+        "w": "CertificationTaxpayerInfo",
+        "ps": 3
+      },
+      {
+        "p": 3,
+        "r": [
+          316,
+          283,
+          94,
+          10.4
+        ],
+        "k": "comb",
+        "champ": "date_lettre",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "Ceritification_SignatureDate.DateYYYYMMDD_Comb",
+        "ps": 3
+      },
+      {
+        "p": 3,
+        "r": [
+          66,
+          286,
+          186,
+          26
+        ],
+        "k": "sig",
+        "ps": 3
+      }
+    ],
+    "fr": {
+      "fonds": "f.rc592.fr",
+      "pages": 4,
+      "pagesSource": 5,
+      "pagesGardees": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "taille": [
+        612,
+        792
+      ],
+      "source": {
+        "pdf": "formulaires/sources/rc592-fr.pdf",
+        "url": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/rc592.html",
+        "consulte": "2026-12-19",
+        "sha256": "39db19d1b6572468fddff114d03c66c150e9e3c0b9e8ea56b19812cabecb8852"
+      },
+      "zones": [
+        {
+          "p": 0,
+          "r": [
+            109.6,
+            554.5,
+            471.4,
+            20.5
+          ],
+          "k": "t",
+          "champ": "exp_nom",
+          "w": "Section1.TaxpayerName",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            109.6,
+            527.5,
+            471.4,
+            20.5
+          ],
+          "k": "t",
+          "champ": "ent_nom",
+          "w": "Section1.BusinessName",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            109.6,
+            500.5,
+            471.4,
+            20.5
+          ],
+          "k": "t",
+          "champ": "exp_ligne",
+          "w": "Section1.MailingAddress",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            109.6,
+            473.5,
+            471.4,
+            20.5
+          ],
+          "k": "t",
+          "champ": "exp_ville",
+          "w": "Section1.CityTownCommunity",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            109.6,
+            446.5,
+            471.4,
+            20.5
+          ],
+          "k": "t",
+          "champ": "exp_prov",
+          "fmt": "prov-fr",
+          "w": "Section1.ProvinceTerritoryState",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            109.6,
+            392.5,
+            471.4,
+            21.5
+          ],
+          "k": "t",
+          "champ": "exp_cp",
+          "fmt": "cp",
+          "w": "Section1.PostalCodeZIP",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            109.6,
+            365.5,
+            471.4,
+            21.5
+          ],
+          "k": "t",
+          "champ": "tel",
+          "fmt": "tel-tiret",
+          "w": "Section1.IntPhoneNumber",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            321,
+            294.7,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Non",
+          "toujours": true,
+          "i": 1,
+          "w": "SubmittingQuestion_rb",
+          "ps": 0
+        },
+        {
+          "p": 1,
+          "r": [
+            262,
+            701.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Oui",
+          "toujours": true,
+          "si": {
+            "champ": "compte",
+            "egal": "particulier"
+          },
+          "i": 0,
+          "w": "IndividualAccountObjection_rb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            318,
+            701.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Non",
+          "toujours": true,
+          "si": {
+            "champ": "compte",
+            "egal": "entreprise"
+          },
+          "i": 1,
+          "w": "IndividualAccountObjection_rb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            439,
+            670,
+            106,
+            14
+          ],
+          "k": "comb",
+          "champ": "nas",
+          "fmt": "nas",
+          "n": 9,
+          "w": "SIN_ITN_TTN_entry.Account_Number",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            30,
+            628.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Impôt sur le revenu",
+          "champ": "sujets",
+          "contient": "revenu",
+          "w": "IndividualAccountInformation.IncomeTax_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            30,
+            610.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Crédit pour la TPS/TVH",
+          "champ": "sujets",
+          "contient": "tps",
+          "w": "IndividualAccountInformation.GST_HST_Credit_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            30,
+            591,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Allocation",
+          "champ": "sujets",
+          "contient": "ace",
+          "w": "IndividualAccountInformation.CCB_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            30,
+            571.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Crédit d’impôt pour personnes handicapées",
+          "champ": "sujets",
+          "contient": "ciph",
+          "w": "IndividualAccountInformation.DisabilityTaxCredit_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            30,
+            553.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Cotisation de tiers",
+          "champ": "sujets",
+          "contient": "tiers",
+          "w": "IndividualAccountInformation.ThirdParty_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            309,
+            625.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Compte",
+          "champ": "sujets",
+          "contient": "celiapp",
+          "w": "IndividualAccountInformation.FHSA_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            309,
+            604.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Compte d’épargne libre d’impôt",
+          "champ": "sujets",
+          "contient": "celi",
+          "w": "IndividualAccountInformation.TFSA_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            309,
+            586.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Taxe sur les logements sous-utilisés",
+          "champ": "sujets",
+          "contient": "tlsu",
+          "w": "IndividualAccountInformation.UHT_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            309,
+            565.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Autre",
+          "champ": "sujets",
+          "contient": "autre",
+          "w": "IndividualAccountInformation.Other_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            46,
+            523,
+            217,
+            10
+          ],
+          "k": "t",
+          "champ": "tiers_ref",
+          "fs": 9,
+          "w": "ThirdPartyReferenceNumber_Field",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            325,
+            553,
+            217,
+            10
+          ],
+          "k": "t",
+          "champ": "sujet_autre",
+          "fs": 9,
+          "w": "IndividualAccount_Objection_OtherSpecify.OtherEntry",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            259,
+            482.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Oui",
+          "toujours": true,
+          "si": {
+            "champ": "compte",
+            "egal": "entreprise"
+          },
+          "i": 0,
+          "w": "BusinessAccountQuestion_rb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            315,
+            484,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Non",
+          "toujours": true,
+          "si": {
+            "champ": "compte",
+            "egal": "particulier"
+          },
+          "i": 1,
+          "w": "BusinessAccountQuestion_rb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            31,
+            430,
+            106,
+            13
+          ],
+          "k": "comb",
+          "champ": "ent_ne",
+          "n": 9,
+          "si": {
+            "champ": "ent_prog",
+            "egal": "RC"
+          },
+          "w": "CorporationNumber_RT1",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            163,
+            430,
+            46,
+            13
+          ],
+          "k": "comb",
+          "champ": "ent_ref",
+          "n": 4,
+          "si": {
+            "champ": "ent_prog",
+            "egal": "RC"
+          },
+          "w": "CorporationNumber_RT2",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            31,
+            397,
+            106,
+            13
+          ],
+          "k": "comb",
+          "champ": "ent_ne",
+          "n": 9,
+          "si": {
+            "champ": "ent_prog",
+            "egal": "RT"
+          },
+          "w": "GSTHSTNumber_RT1",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            163,
+            397,
+            46,
+            13
+          ],
+          "k": "comb",
+          "champ": "ent_ref",
+          "n": 4,
+          "si": {
+            "champ": "ent_prog",
+            "egal": "RT"
+          },
+          "w": "GSTHSTNumber_RT2",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            268,
+            430,
+            106,
+            13
+          ],
+          "k": "comb",
+          "champ": "ent_ne",
+          "n": 9,
+          "si": {
+            "champ": "ent_prog",
+            "egal": "RP"
+          },
+          "w": "PayrollNumber_RT1",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            400,
+            430,
+            46,
+            13
+          ],
+          "k": "comb",
+          "champ": "ent_ref",
+          "n": 4,
+          "si": {
+            "champ": "ent_prog",
+            "egal": "RP"
+          },
+          "w": "PayrollNumber_RT2",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            279,
+            399.9,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Contestation des retenues",
+          "champ": "paie",
+          "contient": "rpc",
+          "w": "SpecifyAccounts.Payroll_cb1",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            462,
+            399.9,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Contestation des",
+          "champ": "paie",
+          "contient": "impot",
+          "w": "SpecifyAccounts.Payroll_cb2",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            501,
+            317.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Non",
+          "toujours": true,
+          "i": 1,
+          "w": "ObjectionRelation_rb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            445,
+            194.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Oui",
+          "champ": "liees",
+          "egal": "oui",
+          "i": 0,
+          "w": "RelatedObjectsFiled_rb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            501,
+            194.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Non",
+          "champ": "liees",
+          "egal": "non",
+          "i": 1,
+          "w": "RelatedObjectsFiled_rb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            31,
+            116.8,
+            547,
+            51.4
+          ],
+          "k": "m",
+          "champ": "liees_no",
+          "w": "CaseNumbersKnown",
+          "ps": 1
+        },
+        {
+          "p": 2,
+          "r": [
+            22,
+            670,
+            94,
+            11
+          ],
+          "k": "comb",
+          "champ": "avis_date",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "DateOnNote_DateField.DateYYYYMMDD_Comb",
+          "ps": 2
+        },
+        {
+          "p": 2,
+          "r": [
+            22,
+            637,
+            565,
+            10
+          ],
+          "k": "t",
+          "champ": "avis_autres",
+          "fs": 9,
+          "w": "DateOnNotice",
+          "ps": 2
+        },
+        {
+          "p": 2,
+          "r": [
+            37,
+            589,
+            94,
+            11
+          ],
+          "k": "comb",
+          "champ": "per_du",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "FromDate",
+          "ps": 2
+        },
+        {
+          "p": 2,
+          "r": [
+            154,
+            589,
+            94,
+            11
+          ],
+          "k": "comb",
+          "champ": "per_au",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "ToDate",
+          "ps": 2
+        },
+        {
+          "p": 2,
+          "r": [
+            22,
+            556,
+            565,
+            10
+          ],
+          "k": "t",
+          "champ": "per_autres",
+          "fs": 9,
+          "w": "Page3.ReportingPeriod",
+          "ps": 2
+        },
+        {
+          "p": 2,
+          "r": [
+            19,
+            37,
+            574,
+            361
+          ],
+          "k": "m",
+          "champ": "retard_txt",
+          "w": "DetailOnExemption",
+          "ps": 2
+        },
+        {
+          "p": 3,
+          "r": [
+            19,
+            466,
+            574,
+            196
+          ],
+          "k": "m",
+          "champ": "motifs",
+          "w": "DescribeObjection",
+          "ps": 3
+        },
+        {
+          "p": 3,
+          "r": [
+            115.6,
+            308.5,
+            444.4,
+            20.5
+          ],
+          "k": "t",
+          "champ": "exp_nom",
+          "w": "CertificationTaxpayerInfo",
+          "ps": 3
+        },
+        {
+          "p": 3,
+          "r": [
+            316,
+            277,
+            94,
+            10.4
+          ],
+          "k": "comb",
+          "champ": "date_lettre",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "Ceritification_SignatureDate.DateYYYYMMDD_Comb",
+          "ps": 3
+        },
+        {
+          "p": 3,
+          "r": [
+            66,
+            280,
+            186,
+            26
+          ],
+          "k": "sig",
+          "ps": 3
+        }
+      ]
+    }
+  },
+  "destinataireDepuis": "centre"
+}

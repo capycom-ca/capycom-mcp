@@ -1,0 +1,1615 @@
+{
+  "version": 1,
+  "id": "aut-01",
+  "section": "gouv",
+  "titre": {
+    "fr": "Autoriser un représentant auprès de l’ARC (AUT-01)",
+    "en": "Authorize a representative with the CRA (AUT-01)"
+  },
+  "icone": "carte_id",
+  "description": {
+    "fr": "Remplir le formulaire AUT-01 pour permettre à un proche, à un comptable ou à un cabinet de parler de votre dossier avec l’Agence du revenu du Canada.",
+    "en": "Fill in form AUT-01 to let a relative, an accountant or a firm deal with the Canada Revenue Agency about your file."
+  },
+  "seo": {
+    "slug": {
+      "fr": "autoriser-representant-arc-aut-01",
+      "en": "cra-authorize-representative-aut-01"
+    },
+    "titre": {
+      "fr": "AUT-01 : autoriser un représentant à l’ARC, à remplir en ligne | Capycom",
+      "en": "AUT-01: authorize a CRA representative, fill in online | Capycom"
+    },
+    "description": {
+      "fr": "Remplissez gratuitement le formulaire AUT-01 de l’ARC pour autoriser un proche ou un comptable par téléphone et par la poste. Prêt à signer.",
+      "en": "Fill in CRA form AUT-01 for free to authorize a relative or accountant by phone and mail. Ready to sign."
+    },
+    "h1": {
+      "fr": "Autoriser un représentant auprès de l’ARC (formulaire AUT-01)",
+      "en": "Authorize a Representative with the CRA (Form AUT-01)"
+    }
+  },
+  "type": "lettre",
+  "usage": {
+    "fr": "Remplir le formulaire AUT-01 pour permettre à un proche, à un comptable ou à un cabinet de parler de votre dossier avec l’Agence du revenu du Canada.",
+    "en": "Fill in form AUT-01 to let a relative, an accountant or a firm deal with the Canada Revenue Agency about your file."
+  },
+  "avertissement": {
+    "fr": "Ce formulaire est rempli à partir de vos réponses. Il ne remplace pas l’avis d’un avocat ou d’un organisme officiel. Les règles et les formulaires changent : relisez le formulaire et vérifiez les délais sur le site officiel avant de signer et d’envoyer.",
+    "en": "This form is filled in from your answers. It does not replace advice from a lawyer or an official body. Rules and forms change: review the form and check the deadlines on the official website before you sign and send it."
+  },
+  "champs": [
+    {
+      "id": "qualite",
+      "type": "choix",
+      "requis": true,
+      "max": 200,
+      "libelle": {
+        "fr": "Vous signez en tant que",
+        "en": "You are signing as"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "contribuable",
+          "texteOfficiel": "taxpayer",
+          "texteOfficielFr": "le contribuable",
+          "fr": "Contribuable",
+          "en": "Taxpayer"
+        },
+        {
+          "valeur": "parent",
+          "texteOfficiel": "parent or legal guardian",
+          "texteOfficielFr": "le parent ou le tuteur",
+          "fr": "Parent ou tuteur d’un contribuable de moins de 16 ans",
+          "en": "Parent or legal guardian of a taxpayer under 16"
+        },
+        {
+          "valeur": "legal",
+          "texteOfficiel": "legal representative",
+          "texteOfficielFr": "le représentant légal",
+          "fr": "Représentant légal (exécuteur, fondé de pouvoir, fiduciaire)",
+          "en": "Legal representative (executor, power of attorney, trustee)"
+        },
+        {
+          "valeur": "proprio",
+          "texteOfficiel": "owner",
+          "texteOfficielFr": "le propriétaire",
+          "fr": "Propriétaire unique ou associé",
+          "en": "Sole proprietor or partner"
+        },
+        {
+          "valeur": "osbl",
+          "texteOfficiel": "officer of a non-profit",
+          "texteOfficielFr": "l’agent d’un organisme",
+          "fr": "Agent d’un organisme à but non lucratif",
+          "en": "Officer of a non-profit organization"
+        },
+        {
+          "valeur": "admin",
+          "texteOfficiel": "corporate director",
+          "texteOfficielFr": "l’administrateur",
+          "fr": "Administrateur ou dirigeant d’une société",
+          "en": "Corporate director or officer"
+        },
+        {
+          "valeur": "delegue",
+          "texteOfficiel": "individual with delegated",
+          "texteOfficielFr": "la personne détenant",
+          "fr": "Personne avec pouvoirs délégués pour l’entreprise",
+          "en": "Individual with delegated authority for the business"
+        }
+      ]
+    },
+    {
+      "id": "compte",
+      "type": "choix",
+      "requis": true,
+      "max": 20,
+      "libelle": {
+        "fr": "À quel compte donnez-vous accès ?",
+        "en": "Which account are you giving access to?"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "defaut": "particulier",
+      "options": [
+        {
+          "valeur": "particulier",
+          "fr": "Un compte de particulier",
+          "en": "An individual account"
+        },
+        {
+          "valeur": "entreprise",
+          "fr": "Tous les comptes d’une entreprise",
+          "en": "All the accounts of a business"
+        }
+      ]
+    },
+    {
+      "id": "nas",
+      "type": "nas",
+      "requis": false,
+      "max": 11,
+      "libelle": {
+        "fr": "Numéro d’assurance sociale (NAS) du compte",
+        "en": "Social insurance number (SIN) of the account"
+      },
+      "exemple": {
+        "fr": "046 454 286",
+        "en": "046 454 286"
+      },
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "particulier"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "particulier"
+      }
+    },
+    {
+      "id": "ctb_prenom",
+      "type": "texte",
+      "requis": false,
+      "max": 50,
+      "libelle": {
+        "fr": "Prénom du contribuable que vous représentez",
+        "en": "First name of the taxpayer you represent"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "qualite",
+        "dans": [
+          "parent",
+          "legal"
+        ]
+      },
+      "requisSi": {
+        "champ": "qualite",
+        "dans": [
+          "parent",
+          "legal"
+        ]
+      }
+    },
+    {
+      "id": "ctb_nom",
+      "type": "texte",
+      "requis": false,
+      "max": 50,
+      "libelle": {
+        "fr": "Nom de famille du contribuable que vous représentez",
+        "en": "Last name of the taxpayer you represent"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "qualite",
+        "dans": [
+          "parent",
+          "legal"
+        ]
+      },
+      "requisSi": {
+        "champ": "qualite",
+        "dans": [
+          "parent",
+          "legal"
+        ]
+      }
+    },
+    {
+      "id": "ent_ne",
+      "type": "texte",
+      "requis": false,
+      "max": 9,
+      "libelle": {
+        "fr": "Numéro d’entreprise (9 chiffres)",
+        "en": "Business number (9 digits)"
+      },
+      "exemple": {
+        "fr": "123456789",
+        "en": "123456789"
+      },
+      "motif": "^\\d{9}$",
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      }
+    },
+    {
+      "id": "ent_nom",
+      "type": "texte",
+      "requis": false,
+      "max": 80,
+      "libelle": {
+        "fr": "Nom de l’entreprise",
+        "en": "Business name"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      },
+      "requisSi": {
+        "champ": "compte",
+        "egal": "entreprise"
+      }
+    },
+    {
+      "id": "rep",
+      "type": "choix",
+      "requis": true,
+      "max": 200,
+      "libelle": {
+        "fr": "Qui autorisez-vous ?",
+        "en": "Who are you authorizing?"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "personne",
+          "texteOfficiel": "Option 1",
+          "texteOfficielFr": "Option 1",
+          "fr": "Une personne (proche, comptable)",
+          "en": "An individual (relative, accountant)"
+        },
+        {
+          "valeur": "firme",
+          "texteOfficiel": "Option 2",
+          "texteOfficielFr": "Option 2",
+          "fr": "Une entreprise (cabinet)",
+          "en": "A firm"
+        }
+      ],
+      "groupe": {
+        "fr": "Votre représentant",
+        "en": "Your representative"
+      }
+    },
+    {
+      "id": "rep_prenom",
+      "type": "texte",
+      "requis": false,
+      "max": 50,
+      "libelle": {
+        "fr": "Prénom",
+        "en": "First name"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "rep",
+        "egal": "personne"
+      },
+      "requisSi": {
+        "champ": "rep",
+        "egal": "personne"
+      },
+      "groupe": {
+        "fr": "Votre représentant",
+        "en": "Your representative"
+      }
+    },
+    {
+      "id": "rep_nom",
+      "type": "texte",
+      "requis": false,
+      "max": 50,
+      "libelle": {
+        "fr": "Nom de famille",
+        "en": "Last name"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "rep",
+        "egal": "personne"
+      },
+      "requisSi": {
+        "champ": "rep",
+        "egal": "personne"
+      },
+      "groupe": {
+        "fr": "Votre représentant",
+        "en": "Your representative"
+      }
+    },
+    {
+      "id": "rep_firme",
+      "type": "texte",
+      "requis": false,
+      "max": 80,
+      "libelle": {
+        "fr": "Nom du cabinet ou de l’entreprise",
+        "en": "Firm name"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "rep",
+        "egal": "firme"
+      },
+      "requisSi": {
+        "champ": "rep",
+        "egal": "firme"
+      },
+      "groupe": {
+        "fr": "Votre représentant",
+        "en": "Your representative"
+      }
+    },
+    {
+      "id": "rep_tel",
+      "type": "tel",
+      "requis": true,
+      "max": 20,
+      "libelle": {
+        "fr": "Téléphone du représentant",
+        "en": "Phone number of the representative"
+      },
+      "exemple": {
+        "fr": "613 555 9876",
+        "en": "613 555 9876"
+      },
+      "groupe": {
+        "fr": "Votre représentant",
+        "en": "Your representative"
+      }
+    },
+    {
+      "id": "rep_poste",
+      "type": "texte",
+      "requis": false,
+      "max": 6,
+      "libelle": {
+        "fr": "Poste téléphonique",
+        "en": "Extension"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "Votre représentant",
+        "en": "Your representative"
+      }
+    },
+    {
+      "id": "niveau",
+      "type": "choix",
+      "requis": true,
+      "max": 200,
+      "libelle": {
+        "fr": "Niveau d’accès",
+        "en": "Level of access"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "1",
+          "texteOfficiel": "Level 1",
+          "texteOfficielFr": "Niveau 1",
+          "fr": "Niveau 1 : voir mes renseignements seulement",
+          "en": "Level 1: see my information only"
+        },
+        {
+          "valeur": "2",
+          "texteOfficiel": "Level 2",
+          "texteOfficielFr": "Niveau 2",
+          "fr": "Niveau 2 : voir mes renseignements et demander certains changements",
+          "en": "Level 2: see my information and request certain changes"
+        }
+      ],
+      "groupe": {
+        "fr": "Votre représentant",
+        "en": "Your representative"
+      }
+    },
+    {
+      "id": "fin",
+      "type": "date",
+      "requis": false,
+      "max": 10,
+      "libelle": {
+        "fr": "Date de fin de l’autorisation",
+        "en": "Authorization expiry date"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "Votre représentant",
+        "en": "Your representative"
+      }
+    },
+    {
+      "id": "tel",
+      "type": "tel",
+      "requis": true,
+      "max": 20,
+      "libelle": {
+        "fr": "Votre numéro de téléphone",
+        "en": "Your phone number"
+      },
+      "exemple": {
+        "fr": "613 555 1234",
+        "en": "613 555 1234"
+      },
+      "groupe": {
+        "fr": "Pour finir",
+        "en": "To finish"
+      }
+    },
+    {
+      "id": "prenom_form",
+      "type": "texte",
+      "requis": false,
+      "max": 60,
+      "libelle": {
+        "fr": "Votre prénom, si le découpage automatique de votre nom ne convient pas",
+        "en": "Your first name, if the automatic split of your name is wrong"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "Pour finir",
+        "en": "To finish"
+      }
+    },
+    {
+      "id": "nom_form",
+      "type": "texte",
+      "requis": false,
+      "max": 60,
+      "libelle": {
+        "fr": "Votre nom de famille, si le découpage automatique ne convient pas",
+        "en": "Your last name, if the automatic split is wrong"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "Pour finir",
+        "en": "To finish"
+      }
+    },
+    {
+      "id": "centre",
+      "type": "choix",
+      "requis": true,
+      "max": 20,
+      "libelle": {
+        "fr": "Centre fiscal",
+        "en": "Tax centre"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "jonquiere",
+          "fr": "Jonquière : vous habitez au Québec, ou le formulaire est en français",
+          "en": "Jonquière: you live in Quebec, or the form is in French",
+          "dest": {
+            "nom": "Centre fiscal de Jonquière, Agence du revenu du Canada",
+            "service": "AUT-01",
+            "ligne": "2251 boulevard René-Lévesque",
+            "ville": "Jonquière",
+            "prov": "QC",
+            "cp": "G7S 5J2"
+          },
+          "aide": {
+            "fr": "Selon le formulaire : formulaire rempli en français, ou résidents du Québec.",
+            "en": "According to the form: forms completed in French, or residents of Quebec."
+          }
+        },
+        {
+          "valeur": "sudbury",
+          "fr": "Sudbury : vous habitez en Ontario, formulaire en anglais",
+          "en": "Sudbury: you live in Ontario, form in English",
+          "dest": {
+            "nom": "Centre fiscal de Sudbury, Agence du revenu du Canada",
+            "service": "AUT-01",
+            "ligne": "PO Box 20000 Stn A",
+            "ville": "Sudbury",
+            "prov": "ON",
+            "cp": "P3A 5C1"
+          },
+          "aide": {
+            "fr": "Selon le formulaire : résidents de l’Ontario ou de l’extérieur du Canada, formulaire en anglais.",
+            "en": "According to the form: residents of Ontario or outside Canada, form completed in English."
+          }
+        },
+        {
+          "valeur": "winnipeg",
+          "fr": "Winnipeg : ailleurs au Canada, formulaire en anglais",
+          "en": "Winnipeg: anywhere else in Canada, form in English",
+          "dest": {
+            "nom": "Centre fiscal de Winnipeg, Agence du revenu du Canada",
+            "service": "AUT-01",
+            "ligne": "PO Box 14000 Stn Main",
+            "ville": "Winnipeg",
+            "prov": "MB",
+            "cp": "R3C 3M2"
+          },
+          "aide": {
+            "fr": "Selon le formulaire : ailleurs au Canada, formulaire en anglais.",
+            "en": "According to the form: anywhere else in Canada, form completed in English."
+          }
+        }
+      ],
+      "groupe": {
+        "fr": "Pour finir",
+        "en": "To finish"
+      }
+    }
+  ],
+  "champsCommuns": "commun.champsLettre",
+  "destinataire": {
+    "fr": "L’adresse vient du formulaire officiel. L’adresse de retour est la vôtre (« Vous »).",
+    "en": "The address comes from the official form. The return address is yours (“You”)."
+  },
+  "piecesJointes": [],
+  "liensOfficiels": [
+    {
+      "cle": "aut-01_page",
+      "fr": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/aut-01.html",
+      "en": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/aut-01.html",
+      "but": {
+        "fr": "Page officielle du formulaire AUT-01 (canada.ca)",
+        "en": "Official page of form AUT-01 (canada.ca)"
+      }
+    }
+  ],
+  "avertissements": [
+    {
+      "fr": "Ce formulaire est rempli à partir de vos réponses. Il ne remplace pas l’avis d’un avocat ou d’un organisme officiel. Les règles et les formulaires changent : relisez le formulaire et vérifiez les délais sur le site officiel avant de signer et d’envoyer.",
+      "en": "This form is filled in from your answers. It does not replace advice from a lawyer or an official body. Rules and forms change: review the form and check the deadlines on the official website before you sign and send it."
+    },
+    {
+      "fr": "Ce formulaire donne un accès par téléphone, télécopieur, poste ou en personne, pas en ligne. Pour l’accès en ligne, utilisez votre compte de l’ARC ou « Représenter un client ».",
+      "en": "This form gives access by phone, fax, mail or in person, not online. For online access, use your CRA account or Represent a Client."
+    },
+    {
+      "fr": "Envoyez le formulaire dans les six mois suivant la date de la signature, sinon l’ARC ne le traitera pas. Votre nom doit être le même que dans ses dossiers.",
+      "en": "Send the form within six months of the signature date, or the CRA will not process it. Your name must match the one in its records."
+    },
+    {
+      "fr": "Sans date de fin, l’autorisation reste valide jusqu’à ce que vous l’annuliez. Donnez accès seulement à une personne de confiance.",
+      "en": "With no expiry date, the authorization stays in place until you cancel it. Only give access to someone you trust."
+    },
+    {
+      "fr": "Le formulaire contient des renseignements protégés (NAS). Il est créé dans votre navigateur ; il est transmis à Capycom seulement si vous choisissez l’envoi par la poste.",
+      "en": "The form holds protected information (SIN). It is created in your browser; it is sent to Capycom only if you choose to mail it."
+    }
+  ],
+  "production": {
+    "mode": "moteur",
+    "fonction": "plansDe(\"aut-01\", reponses, options)",
+    "sortie": {
+      "fr": "Le formulaire officiel rempli, en PDF, prêt à relire, signer et poster.",
+      "en": "The official form filled in, as a PDF, ready to review, sign and mail."
+    }
+  },
+  "formulaire": {
+    "fonds": "f.aut-01",
+    "pages": 2,
+    "pagesSource": 4,
+    "pagesGardees": [
+      0,
+      1
+    ],
+    "taille": [
+      612,
+      792
+    ],
+    "source": {
+      "pdf": "formulaires/sources/aut-01-en.pdf",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/aut-01.html",
+      "consulte": "2026-12-19",
+      "sha256": "81ffbe625d92dec6ffd81f0b72404e1762e5b1f9a54cd33c8c8b3b1b5b902bff"
+    },
+    "zones": [
+      {
+        "p": 0,
+        "r": [
+          31,
+          541,
+          106,
+          11
+        ],
+        "k": "comb",
+        "champ": "nas",
+        "fmt": "nas",
+        "n": 9,
+        "w": "P1_Ln1_sf.Account_Number_Comb_EN.Account_Number",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          145,
+          541,
+          217,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_nom",
+        "pref": [
+          "ctb_prenom",
+          "prenom_form"
+        ],
+        "fmt": "prenom",
+        "si": {
+          "champ": "compte",
+          "egal": "particulier"
+        },
+        "w": "P1_Ln1_inpt1",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          370,
+          541,
+          217,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_nom",
+        "pref": [
+          "ctb_nom",
+          "nom_form"
+        ],
+        "fmt": "nom",
+        "si": {
+          "champ": "compte",
+          "egal": "particulier"
+        },
+        "w": "P1_Ln1_inpt2",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          31,
+          388,
+          106,
+          14
+        ],
+        "k": "comb",
+        "champ": "ent_ne",
+        "n": 9,
+        "w": "P1_Ln4_grp_BN",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          145,
+          388,
+          442,
+          14
+        ],
+        "k": "t",
+        "champ": "ent_nom",
+        "w": "P1_Ln4_inpt",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          30,
+          353.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Option 1",
+        "toujours": true,
+        "si": {
+          "champ": "compte",
+          "egal": "entreprise"
+        },
+        "i": 0,
+        "w": "P1_In5_sf.cbGrp",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          30,
+          170.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Option 1",
+        "champ": "rep",
+        "egal": "personne",
+        "w": "P2_Ln1_sf.P2_Ln1_cb",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          30,
+          116.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Option 2",
+        "champ": "rep",
+        "egal": "firme",
+        "w": "P2_Ln3_sf.P2_Ln1_cb",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          31,
+          139,
+          172,
+          14
+        ],
+        "k": "t",
+        "champ": "rep_prenom",
+        "w": "P2_Ln2_inpt1",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          211,
+          139,
+          199,
+          14
+        ],
+        "k": "t",
+        "champ": "rep_nom",
+        "w": "P2_Ln2_inpt2",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          418,
+          139,
+          106,
+          14
+        ],
+        "k": "t",
+        "champ": "rep_tel",
+        "fmt": "tel-tiret",
+        "si": {
+          "champ": "rep",
+          "egal": "personne"
+        },
+        "w": "P2_Ln2_inpt3",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          532,
+          139,
+          55,
+          14
+        ],
+        "k": "t",
+        "champ": "rep_poste",
+        "si": {
+          "champ": "rep",
+          "egal": "personne"
+        },
+        "w": "P2_Ln2_inpt4",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          31,
+          85,
+          379,
+          14
+        ],
+        "k": "t",
+        "champ": "rep_firme",
+        "w": "P2_Ln4_inpt1",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          418,
+          85,
+          106,
+          14
+        ],
+        "k": "t",
+        "champ": "rep_tel",
+        "fmt": "tel-tiret",
+        "si": {
+          "champ": "rep",
+          "egal": "firme"
+        },
+        "w": "P2_Ln4_inpt2",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          532,
+          85,
+          55,
+          14
+        ],
+        "k": "t",
+        "champ": "rep_poste",
+        "si": {
+          "champ": "rep",
+          "egal": "firme"
+        },
+        "w": "P2_Ln4_inpt3",
+        "ps": 0
+      },
+      {
+        "p": 1,
+        "r": [
+          33,
+          701.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Level 1",
+        "champ": "niveau",
+        "egal": "1",
+        "w": "P3_Ln1_sf.P3_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          33,
+          665.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Level 2",
+        "champ": "niveau",
+        "egal": "2",
+        "w": "P3_Ln3_sf.P3_cb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          157,
+          568,
+          94,
+          14
+        ],
+        "k": "comb",
+        "champ": "fin",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "P4_Ln_grp_fill",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          81,
+          449.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "taxpayer",
+        "champ": "qualite",
+        "egal": "contribuable",
+        "i": 0,
+        "w": "P5_Ln3_sf.cbGrp",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          81,
+          428.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "parent or legal guardian",
+        "champ": "qualite",
+        "egal": "parent",
+        "i": 1,
+        "w": "P5_Ln3_sf.cbGrp",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          81,
+          407.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "legal representative",
+        "champ": "qualite",
+        "egal": "legal",
+        "i": 2,
+        "w": "P5_Ln3_sf.cbGrp",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          81,
+          386.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "owner",
+        "champ": "qualite",
+        "egal": "proprio",
+        "i": 3,
+        "w": "P5_Ln3_sf.cbGrp",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          81,
+          365.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "officer of a non-profit",
+        "champ": "qualite",
+        "egal": "osbl",
+        "i": 4,
+        "w": "P5_Ln3_sf.cbGrp",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          81,
+          344.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "corporate director",
+        "champ": "qualite",
+        "egal": "admin",
+        "i": 5,
+        "w": "P5_Ln3_sf.cbGrp",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          81,
+          323.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "individual with delegated",
+        "champ": "qualite",
+        "egal": "delegue",
+        "i": 6,
+        "w": "P5_Ln3_sf.cbGrp",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          31,
+          259,
+          199,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_nom",
+        "pref": "prenom_form",
+        "fmt": "prenom",
+        "w": "P5_Ln5_inpt1",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          238,
+          259,
+          202,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_nom",
+        "pref": "nom_form",
+        "fmt": "nom",
+        "w": "P5_Ln5_inpt2",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          448,
+          259,
+          139,
+          14
+        ],
+        "k": "t",
+        "champ": "tel",
+        "fmt": "tel-tiret",
+        "w": "P5_Ln5_inpt3",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          493,
+          217,
+          94,
+          14
+        ],
+        "k": "comb",
+        "champ": "date_lettre",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "P5_Ln7_grp2_fill",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          84,
+          217,
+          300,
+          26
+        ],
+        "k": "sig",
+        "ps": 1
+      }
+    ],
+    "fr": {
+      "fonds": "f.aut-01.fr",
+      "pages": 2,
+      "pagesSource": 4,
+      "pagesGardees": [
+        0,
+        1
+      ],
+      "taille": [
+        612,
+        792
+      ],
+      "source": {
+        "pdf": "formulaires/sources/aut-01-fr.pdf",
+        "url": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/aut-01.html",
+        "consulte": "2026-12-19",
+        "sha256": "66bcd2c30b33c2c85fd2ca152c28a019a0b8803a96b137d8eb227e2b75578d1e"
+      },
+      "zones": [
+        {
+          "p": 0,
+          "r": [
+            28,
+            535,
+            133,
+            11
+          ],
+          "k": "comb",
+          "champ": "nas",
+          "fmt": "nas",
+          "n": 9,
+          "w": "P1_Ln1_sf.Account_Number_Comb_EN.Account_Number",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            169,
+            535,
+            202,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_nom",
+          "pref": [
+            "ctb_prenom",
+            "prenom_form"
+          ],
+          "fmt": "prenom",
+          "si": {
+            "champ": "compte",
+            "egal": "particulier"
+          },
+          "w": "P1_Ln1_inpt1",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            379,
+            535,
+            205,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_nom",
+          "pref": [
+            "ctb_nom",
+            "nom_form"
+          ],
+          "fmt": "nom",
+          "si": {
+            "champ": "compte",
+            "egal": "particulier"
+          },
+          "w": "P1_Ln1_inpt2",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            28,
+            385,
+            133,
+            14
+          ],
+          "k": "comb",
+          "champ": "ent_ne",
+          "n": 9,
+          "w": "P1_Ln4_grp_BN",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            169,
+            385,
+            415,
+            14
+          ],
+          "k": "t",
+          "champ": "ent_nom",
+          "w": "P1_Ln4_inpt",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            27,
+            347.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Option 1",
+          "toujours": true,
+          "si": {
+            "champ": "compte",
+            "egal": "entreprise"
+          },
+          "i": 0,
+          "w": "P1_Ln5_sf.cbGrp",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            27,
+            164.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Option 1",
+          "champ": "rep",
+          "egal": "personne",
+          "w": "P2_Ln1_sf.P2_Ln1_cb",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            27,
+            110.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Option 2",
+          "champ": "rep",
+          "egal": "firme",
+          "w": "P2_Ln3_sf.P2_Ln1_cb",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            28,
+            133,
+            172,
+            14
+          ],
+          "k": "t",
+          "champ": "rep_prenom",
+          "w": "P2_Ln2_inpt1",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            208,
+            133,
+            199,
+            14
+          ],
+          "k": "t",
+          "champ": "rep_nom",
+          "w": "P2_Ln2_inpt2",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            415,
+            133,
+            106,
+            14
+          ],
+          "k": "t",
+          "champ": "rep_tel",
+          "fmt": "tel-tiret",
+          "si": {
+            "champ": "rep",
+            "egal": "personne"
+          },
+          "w": "P2_Ln2_inpt3",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            529,
+            133,
+            55,
+            14
+          ],
+          "k": "t",
+          "champ": "rep_poste",
+          "si": {
+            "champ": "rep",
+            "egal": "personne"
+          },
+          "w": "P2_Ln2_inpt4",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            28,
+            79,
+            379,
+            14
+          ],
+          "k": "t",
+          "champ": "rep_firme",
+          "w": "P2_Ln4_inpt1",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            415,
+            79,
+            106,
+            14
+          ],
+          "k": "t",
+          "champ": "rep_tel",
+          "fmt": "tel-tiret",
+          "si": {
+            "champ": "rep",
+            "egal": "firme"
+          },
+          "w": "P2_Ln4_inpt2",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            529,
+            79,
+            55,
+            14
+          ],
+          "k": "t",
+          "champ": "rep_poste",
+          "si": {
+            "champ": "rep",
+            "egal": "firme"
+          },
+          "w": "P2_Ln4_inpt3",
+          "ps": 0
+        },
+        {
+          "p": 1,
+          "r": [
+            27,
+            701.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Niveau 1",
+          "champ": "niveau",
+          "egal": "1",
+          "w": "P3_Ln1_sf.P3_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            27,
+            665.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Niveau 2",
+          "champ": "niveau",
+          "egal": "2",
+          "w": "P3_Ln3_sf.P3_cb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            175,
+            571,
+            94,
+            14
+          ],
+          "k": "comb",
+          "champ": "fin",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "P4_Ln_grp_fill",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            78,
+            443.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "le contribuable",
+          "champ": "qualite",
+          "egal": "contribuable",
+          "i": 0,
+          "w": "P5_Ln1_sf.cbGrp",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            78,
+            422.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "le parent ou le tuteur",
+          "champ": "qualite",
+          "egal": "parent",
+          "i": 1,
+          "w": "P5_Ln1_sf.cbGrp",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            78,
+            401.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "le représentant légal",
+          "champ": "qualite",
+          "egal": "legal",
+          "i": 2,
+          "w": "P5_Ln1_sf.cbGrp",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            78,
+            380.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "le propriétaire",
+          "champ": "qualite",
+          "egal": "proprio",
+          "i": 3,
+          "w": "P5_Ln1_sf.cbGrp",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            78,
+            359.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "l’agent d’un organisme",
+          "champ": "qualite",
+          "egal": "osbl",
+          "i": 4,
+          "w": "P5_Ln1_sf.cbGrp",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            78,
+            338.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "l’administrateur",
+          "champ": "qualite",
+          "egal": "admin",
+          "i": 5,
+          "w": "P5_Ln1_sf.cbGrp",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            78,
+            317.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "la personne détenant",
+          "champ": "qualite",
+          "egal": "delegue",
+          "i": 6,
+          "w": "P5_Ln1_sf.cbGrp",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            28,
+            241,
+            199,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_nom",
+          "pref": "prenom_form",
+          "fmt": "prenom",
+          "w": "P5_Ln2_inpt1",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            235,
+            241,
+            202,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_nom",
+          "pref": "nom_form",
+          "fmt": "nom",
+          "w": "P5_Ln2_inpt2",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            445,
+            241,
+            139,
+            14
+          ],
+          "k": "t",
+          "champ": "tel",
+          "fmt": "tel-tiret",
+          "w": "P5_Ln2_inpt3",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            490,
+            202,
+            94,
+            14
+          ],
+          "k": "comb",
+          "champ": "date_lettre",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "P5_Ln4_grp2_fill",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            82,
+            203,
+            300,
+            26
+          ],
+          "k": "sig",
+          "ps": 1
+        }
+      ]
+    }
+  },
+  "destinataireDepuis": "centre"
+}

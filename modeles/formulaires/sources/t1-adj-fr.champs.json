@@ -1,0 +1,464 @@
+[
+ {
+  "nom": "form1[0].Page1[0].sfIdentificatioHeader[0].SIN[0].SIN_Comb[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 21.6,
+   "y": 615.3,
+   "w": 133.2,
+   "h": 14.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfIdentificatioHeader[0].sfAdjustment[0].sfDemande[0].Date_YYYY_BordersAll[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 238.2,
+   "y": 626.1,
+   "w": 46.8,
+   "h": 10.8
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfIdentificatioHeader[0].FullName[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 23,
+   "y": 586.7,
+   "w": 277.9,
+   "h": 17
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfIdentificatioHeader[0].sfAdresses[0].CheckBox_Group1[0].CheckBox1[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 36.3,
+   "y": 562.3,
+   "w": 10,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfIdentificatioHeader[0].sfAdresses[0].CheckBox_Group1[0].CheckBox1[1]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 36.3,
+   "y": 547.9,
+   "w": 10,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfIdentificatioHeader[0].sfAdresses[0].Address_Multiline[0].Address[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 51.8,
+   "y": 518.3,
+   "w": 249.1,
+   "h": 25.9
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDoNotUse[0].TextField_Comb10_Left[0].TextField_Comb10[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 329.7,
+   "y": 568.7,
+   "w": 239.5,
+   "h": 11.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDoNotUse[0].FillingCheckBox[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 319,
+   "y": 550.9,
+   "w": 10,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDoNotUse[0].FillingCheckBox[1]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 450,
+   "y": 550.9,
+   "w": 10,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfAutorisation[0].TextField_BordersAll[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 22.6,
+   "y": 456.8,
+   "w": 276.4,
+   "h": 21.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfAutorisation[0].IDREP[0].TextField_Comb7[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 61.7,
+   "y": 441.9,
+   "w": 108.3,
+   "h": 11.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfAutorisation[0].TED[0].TextField_Comb5[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 215.4,
+   "y": 441.9,
+   "w": 60,
+   "h": 11
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfAutorisation[0].LetterOfAuthorization_Sub[0].CheckBox_Group2[0].CheckBox2[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 303.6,
+   "y": 443.2,
+   "w": 10,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfAutorisation[0].LetterOfAuthorization_Sub[0].CheckBox_Group2[0].CheckBox2[1]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 435.6,
+   "y": 443.2,
+   "w": 10,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row1[0].Cell1[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 23,
+   "y": 313.4,
+   "w": 67.9,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row1[0].Cell2[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 93.9,
+   "y": 313.4,
+   "w": 249.5,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row1[0].Cell3[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 346.2,
+   "y": 313.4,
+   "w": 69.6,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row1[0].Cell4[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 418.7,
+   "y": 313.4,
+   "w": 26.4,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row1[0].Cell5[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 447.9,
+   "y": 313.4,
+   "w": 69.1,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row1[0].Cell6[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 519.9,
+   "y": 313.4,
+   "w": 69.1,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row2[0].Cell1[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 23,
+   "y": 289.4,
+   "w": 67.9,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row2[0].Cell2[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 93.9,
+   "y": 289.4,
+   "w": 249.5,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row2[0].Cell3[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 346.2,
+   "y": 289.4,
+   "w": 69.6,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row2[0].Cell4[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 418.7,
+   "y": 289.4,
+   "w": 26.4,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row2[0].Cell5[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 447.9,
+   "y": 289.4,
+   "w": 69.1,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row2[0].Cell6[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 519.9,
+   "y": 289.4,
+   "w": 69.1,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row3[0].Cell1[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 23,
+   "y": 265.4,
+   "w": 67.9,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row3[0].Cell2[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 93.9,
+   "y": 265.4,
+   "w": 249.5,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row3[0].Cell3[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 346.2,
+   "y": 265.4,
+   "w": 69.6,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row3[0].Cell4[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 418.7,
+   "y": 265.4,
+   "w": 26.4,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row3[0].Cell5[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 447.9,
+   "y": 265.4,
+   "w": 69.1,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row3[0].Cell6[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 519.9,
+   "y": 265.4,
+   "w": 69.1,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row4[0].Cell1[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 23,
+   "y": 241.4,
+   "w": 67.9,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row4[0].Cell2[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 93.9,
+   "y": 241.4,
+   "w": 249.5,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row4[0].Cell3[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 346.2,
+   "y": 241.4,
+   "w": 69.6,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row4[0].Cell4[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 418.7,
+   "y": 241.4,
+   "w": 26.4,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row4[0].Cell5[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 447.9,
+   "y": 241.4,
+   "w": 69.1,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Table[0].Row4[0].Cell6[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 519.9,
+   "y": 241.4,
+   "w": 69.1,
+   "h": 21.1
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfDescription[0].Other_details[0].OtherDetails_Multiline[0].OtherDetails[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 23,
+   "y": 182.6,
+   "w": 565.9,
+   "h": 38.3
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfAttestation[0].Date[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 34.1,
+   "y": 118.7,
+   "w": 83.4,
+   "h": 14.4
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfAttestation[0].sfPhoneNumber[0].HomePhoneNumber[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 473.5,
+   "y": 134.1,
+   "w": 112.3,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].sfAttestation[0].sfPhoneNumber[0].BusinessPhoneNumber[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 473.5,
+   "y": 118.7,
+   "w": 112.3,
+   "h": 13
+  }
+ }
+]

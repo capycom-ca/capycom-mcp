@@ -34,6 +34,14 @@ Page : `https://capycom.ca/modeles-lettres`. Chaque modèle se remplit avec quel
 | `demeure` | Mise en demeure | Exiger qu'une personne ou une entreprise respecte ses obligations dans un délai. Point de départ, ne remplace pas un avocat |
 | `credit` | Contestation du dossier de crédit (Equifax, TransUnion) | Formulaires officiels Equifax et TransUnion remplis, adresses d'envoi, documents à joindre. Chaque bureau a son propre dossier |
 | `rc66` | Allocation canadienne pour enfants (RC66 et RC66SCH) | Questionnaire guidé, formulaire RC66 prêt à signer, par exemple en arrivant au Canada avec un enfant. Capycom n'est pas l'ARC |
+| `rc325-changement-adresse` | Changement d'adresse à l'ARC (RC325) | Formulaire officiel rempli, adresse du centre fiscal proposée |
+| `t1-adj` | Corriger une déclaration de revenus (T1-ADJ) | Demander un changement à une déclaration déjà traitée. Montants du redressement calculés |
+| `rc592` | Avis d'opposition à l'ARC (RC592, remplace le T400A) | Contester un avis de cotisation ou de détermination. Délai court : renvoyer vers canada.ca |
+| `rc65` | Changement d'état civil à l'ARC (RC65) | Mariage, union de fait, séparation, divorce, décès du conjoint |
+| `rc4288` | Allègement pour les contribuables (RC4288) | Demander l'annulation de pénalités ou d'intérêts, pas de l'impôt. Ne jamais garantir le résultat |
+| `aut-01` | Autoriser un représentant auprès de l'ARC (AUT-01) | Permettre à un proche ou à un comptable de parler du dossier avec l'ARC, par téléphone ou par la poste |
+
+Les formulaires T1-ADJ, RC592, RC65, RC4288 et AUT-01 existent en français et en anglais. Sur un formulaire officiel, la signature se dessine ou s'ajoute en photo. Ils se remplissent sur le site, pas encore depuis une IA. Capycom n'est pas l'ARC.
 
 Idées d'articles : un article par modèle (à quoi sert la lettre, quand l'envoyer, ce qu'il faut préparer, les erreurs courantes, comment Capycom la remplit et la poste), puis des articles par situation (déménager, arriver au Canada, quitter un opérateur, litige avec un commerçant, erreur sur son dossier de crédit).
 

@@ -119,7 +119,7 @@ test('définitions des lettres : champs requis = ceux que le moteur exige', () =
     const d = defs.parId[id];
     for (const c of d.champs) assert.ok(c.libelle.fr && c.libelle.en, id + '/' + c.id);
     const manques = M.verifier(id, {}, { champs: d.champs })[0].manques;
-    for (const c of d.champs.filter(x => x.requis)) assert.ok(manques.includes(c.id), id + '/' + c.id + ' devrait être exigé');
+    for (const c of d.champs.filter(x => x.requis && x.defaut == null)) assert.ok(manques.includes(c.id), id + '/' + c.id + ' devrait être exigé');
     for (const c of defs.commun.champsLettre.filter(x => x.requis)) assert.ok(manques.includes(c.id), c.id + ' devrait être exigé');
   }
 });

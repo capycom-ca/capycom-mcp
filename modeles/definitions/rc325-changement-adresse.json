@@ -651,7 +651,7 @@
           "en": "Jonquière Tax Centre",
           "dest": {
             "nom": "Centre fiscal de Jonquière, Agence du revenu du Canada",
-            "service": "Changement d’adresse (RC325)",
+            "service": "RC325",
             "ligne": "PO Box 1900 Stn LCD",
             "ville": "Jonquière",
             "prov": "QC",
@@ -668,7 +668,7 @@
           "en": "Winnipeg Tax Centre",
           "dest": {
             "nom": "Centre fiscal de Winnipeg, Agence du revenu du Canada",
-            "service": "Changement d’adresse (RC325)",
+            "service": "RC325",
             "ligne": "PO Box 14005 Stn Main",
             "ville": "Winnipeg",
             "prov": "MB",
@@ -685,7 +685,7 @@
           "en": "Sudbury Tax Centre",
           "dest": {
             "nom": "Centre fiscal de Sudbury, Agence du revenu du Canada",
-            "service": "Changement d’adresse (RC325)",
+            "service": "RC325",
             "ligne": "PO Box 20000 Stn A",
             "ville": "Sudbury",
             "prov": "ON",

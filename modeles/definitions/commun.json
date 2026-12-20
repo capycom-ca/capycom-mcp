@@ -100,6 +100,11 @@
       "modeles": [
         "rc66",
         "rc325-changement-adresse",
+        "t1-adj",
+        "rc592",
+        "rc65",
+        "rc4288",
+        "aut-01",
         "lettre-de-caractere",
         "lettre-depute",
         "reponse-arc",
@@ -449,6 +454,46 @@
       "but": {
         "fr": "Agence du revenu du Canada",
         "en": "Canada Revenue Agency"
+      }
+    },
+    "t1-adj_page": {
+      "fr": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/t1-adj.html",
+      "en": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t1-adj.html",
+      "but": {
+        "fr": "Page officielle du formulaire T1-ADJ (canada.ca)",
+        "en": "Official page of form T1-ADJ (canada.ca)"
+      }
+    },
+    "rc592_page": {
+      "fr": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/rc592.html",
+      "en": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/rc592.html",
+      "but": {
+        "fr": "Page officielle du formulaire RC592 (canada.ca)",
+        "en": "Official page of form RC592 (canada.ca)"
+      }
+    },
+    "rc65_page": {
+      "fr": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/rc65.html",
+      "en": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/rc65.html",
+      "but": {
+        "fr": "Page officielle du formulaire RC65 (canada.ca)",
+        "en": "Official page of form RC65 (canada.ca)"
+      }
+    },
+    "aut-01_page": {
+      "fr": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/aut-01.html",
+      "en": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/aut-01.html",
+      "but": {
+        "fr": "Page officielle du formulaire AUT-01 (canada.ca)",
+        "en": "Official page of form AUT-01 (canada.ca)"
+      }
+    },
+    "rc4288_page": {
+      "fr": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/rc4288.html",
+      "en": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/rc4288.html",
+      "but": {
+        "fr": "Page officielle du formulaire RC4288 (canada.ca)",
+        "en": "Official page of form RC4288 (canada.ca)"
       }
     }
   },

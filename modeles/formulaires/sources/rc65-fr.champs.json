@@ -1,0 +1,409 @@
+[
+ {
+  "nom": "form1[0].Page1[0].Step1[0].SIN_Comb_Top[0].SIN_Comb[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 205,
+   "y": 577,
+   "w": 106,
+   "h": 11
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].FirstName[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 538,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].LastName[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 520,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].DOB[0].DateYYYYMMDD_Comb[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 205,
+   "y": 501,
+   "w": 94,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].Language_RadioButtonGroup[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 469,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].Language_RadioButtonGroup[0]",
+  "p": 0,
+  "i": 1,
+  "rect": {
+   "x": 261,
+   "y": 469,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].TelephoneNumber1[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 448,
+   "w": 87.1,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].TelephoneNumber2[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 430,
+   "w": 87,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].Extension[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 324.6,
+   "y": 430,
+   "w": 44.4,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step1[0].TelephoneNumber3[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 412,
+   "w": 87,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].MailingAddress_sf[0].MailingAddress1[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 343,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].MailingAddress_sf[0].City1[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 325,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].MailingAddress_sf[0].Prov_DropDown[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 307,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].MailingAddress_sf[0].PostalCode_Underlined[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 289,
+   "w": 120,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].MailingAddress_sf[0].IfYes_RadioButtonGroup[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 266.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].MailingAddress_sf[0].IfYes_RadioButtonGroup[0]",
+  "p": 0,
+  "i": 1,
+  "rect": {
+   "x": 261,
+   "y": 266.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].MailingAddress_sf[0].ProvState_DropDown[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 241,
+   "w": 144,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].MailingAddress_sf[0].Date[0].DateYYYYMMDD_Comb[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 205,
+   "y": 222,
+   "w": 94,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].HomeAddress_sf[0].SameAddress[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 186,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].HomeAddress_sf[0].HomeAddress[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 166,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].HomeAddress_sf[0].City[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 203.5,
+   "y": 148,
+   "w": 273.5,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].HomeAddress_sf[0].Prov_DropDown[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 130,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Step2[0].HomeAddress_sf[0].PostalCode_Underlined[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 112,
+   "w": 120,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].MaritalStatus[0].Checkbox1[0].CheckBox[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 715.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].MaritalStatus[0].Checkbox2[0].CheckBox[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 203.7,
+   "y": 685.3,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].MaritalStatus[0].Checkbox3[0].CheckBox[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 565.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].MaritalStatus[0].Checkbox4[0].CheckBox[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 463.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].MaritalStatus[0].Checkbox5[0].CheckBox[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 442.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].MaritalStatus[0].Checkbox6[0].CheckBox[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 421.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].Date[0].DateYYYYMMDD_Comb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 205,
+   "y": 399,
+   "w": 94,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].SIN_Comb_Top[0].SIN_Comb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 205,
+   "y": 352,
+   "w": 106,
+   "h": 11
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].FirstName[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 313,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].LastName[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 295,
+   "w": 273,
+   "h": 14
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].S3_DDN[0].S3_DateYYYYMMDD_Comb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 205,
+   "y": 276,
+   "w": 94,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].SpouseAddress[0].MultilineTextField[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 205,
+   "y": 214.2,
+   "w": 271,
+   "h": 44
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step3[0].SpouseNon-res[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 204,
+   "y": 196.3,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Step4[0].Date1[0].DateYYYYMMDD_Comb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 472,
+   "y": 120,
+   "w": 94,
+   "h": 12
+  }
+ }
+]

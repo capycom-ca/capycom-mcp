@@ -1,7 +1,8 @@
 // Outil de fabrication des formulaires officiels à remplir et poster (comme le RC66) à partir du PDF officiel.
 //   node modeles/outils/formulaire-cli.mjs extraire <pdf>            : liste les champs du PDF (page, rectangle, étiquette voisine)
 //   node modeles/outils/formulaire-cli.mjs generer <spec.json>       : écrit definitions/<id>.json et fonds/formulaires.json (entrée <id>)
-// Demande qpdf, pdftotext, pdftoppm (poppler) et convert (ImageMagick) pour la fabrication (pas pour les tests). Aucune donnée de client.
+// Demande qpdf, pdftotext, pdftoppm (poppler) et convert (ImageMagick) pour la fabrication (pas pour les tests), ou à défaut
+// Python avec PyMuPDF et Pillow (voir pdf_outils.py). Aucune donnée de client.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -13,6 +14,16 @@ const ici = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.join(ici, '..');
 const H = 792;
 
+// Lecture par PyMuPDF : { pages, taille, champs, mots } ; gardée en mémoire par fichier
+const lusPy = {};
+const py = (...a) => JSON.parse(execFileSync('python', [path.join(ici, 'pdf_outils.py'), ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }));
+export const lirePy = (pdf) => lusPy[pdf] || (lusPy[pdf] = py('champs', pdf));
+let outils = null;
+export function avecPoppler() {
+  if (outils === null) { try { execFileSync('qpdf', ['--version'], { stdio: 'pipe' }); execFileSync('pdftoppm', ['-v'], { stdio: 'pipe' }); outils = true; } catch (e) { outils = false; } }
+  return outils;
+}
+
 export function normaliser(pdf, sortie) {
   try { execFileSync('qpdf', ['--object-streams=disable', '--qdf', pdf, sortie], { stdio: 'pipe' }); }
   catch (e) { if (!fs.existsSync(sortie) || e.status !== 3) throw e; } // code 3 : avertissements seulement
@@ -20,6 +31,7 @@ export function normaliser(pdf, sortie) {
 }
 // Mots du PDF (pdftotext -bbox), origine en haut à gauche
 function mots(pdf) {
+  if (!avecPoppler()) return lirePy(pdf).mots;
   const xml = execFileSync('pdftotext', ['-bbox', pdf, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const pages = []; let p = -1;
   for (const l of xml.split('\n')) {
@@ -38,11 +50,12 @@ function etiquette(ws, r) {
   return t.slice(-70);
 }
 // Texte lu à droite d'une case (même ligne), pour vérifier à quelle réponse elle correspond. r : [x, y, w, h] en points PDF (origine en bas)
-export function texteADroite(pdf, p, r) {
+export function texteADroite(pdf, p, r, tol = 8) {
   const ws = mots(pdf)[p] || [], top = H - (r[1] + r[3]), bas = H - r[1], mil = (top + bas) / 2;
-  return ws.filter(w => Math.abs((w.y0 + w.y1) / 2 - mil) < 8 && w.x0 >= r[0] + r[2] - 2 && w.x0 < r[0] + r[2] + 160).sort((a, b) => a.x0 - b.x0).map(w => w.s).join(' ');
+  return ws.filter(w => Math.abs((w.y0 + w.y1) / 2 - mil) < tol && w.x0 >= r[0] + r[2] - 2 && w.x0 < r[0] + r[2] + 160).sort((a, b) => (Math.abs(a.y0 - b.y0) > 3 ? a.y0 - b.y0 : a.x0 - b.x0)).map(w => w.s).join(' ');
 }
 export async function champs(pdf) {
+  if (!avecPoppler()) { const L = lirePy(pdf); return { champs: L.champs.map(c => ({ ...c, etiquette: etiquette(L.mots[c.p] || [], c.rect) })), pages: L.pages }; }
   const tmp = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'frm-')), 'n.pdf');
   normaliser(pdf, tmp);
   const doc = await PDFDocument.load(fs.readFileSync(tmp), { ignoreEncryption: true });
@@ -60,6 +73,7 @@ export async function champs(pdf) {
 }
 // Fond : page du PDF sans les champs (annotations retirées), en PNG réduit
 export async function fonds(pdf, dpi = 96) {
+  if (!avecPoppler()) return py('fonds', pdf, String(dpi));
   const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'frm-')), n = normaliser(pdf, path.join(dir, 'n.pdf'));
   const doc = await PDFDocument.load(fs.readFileSync(n), { ignoreEncryption: true });
   // les boutons (« Clear Data », « Reset Form ») ne servent à rien sur papier : on les retire

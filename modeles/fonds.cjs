@@ -10,6 +10,12 @@ function charger(dossier) {
   lire('sch').forEach(function (u, i) { f['sch:' + i] = u; });
   var cr = lire('credit'); Object.keys(cr).forEach(function (k) { cr[k].forEach(function (u, i) { f['cr.' + k + ':' + i] = u; }); });
   var fm = lire('formulaires'); Object.keys(fm).forEach(function (k) { fm[k].forEach(function (u, i) { f['f.' + k + ':' + i] = u; }); });
+  // formulaires en deux langues, un fichier par formulaire : { en: [...], fr: [...] }
+  var db = path.join(dossier, 'bilingues');
+  if (fs.existsSync(db)) fs.readdirSync(db).filter(function (n) { return /\.json$/.test(n); }).sort().forEach(function (n) {
+    var id = n.replace(/\.json$/, ''), b = JSON.parse(fs.readFileSync(path.join(db, n), 'utf8'));
+    b.en.forEach(function (u, i) { f['f.' + id + ':' + i] = u; }); b.fr.forEach(function (u, i) { f['f.' + id + '.fr:' + i] = u; });
+  });
   return f;
 }
 module.exports = { charger: charger };

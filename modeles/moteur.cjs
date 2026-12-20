@@ -113,6 +113,31 @@
     return l === 'fr' ? (j === 1 ? '1er' : j) + ' ' + m + ' ' + a : m + ' ' + j + ', ' + a;
   }
   function nombre(s) { var n = parseFloat(String(s || '').replace(/\s/g, '').replace(/\$/g, '').replace(',', '.')); return isNaN(n) ? null : n; }
+  // Montant qui peut être zéro ou négatif (« 28 600 », « 28,600.50 », « -1200,25 ») ; null si illisible
+  function solde(s) {
+    var x = String(s || '').replace(/[\s\u00a0\u202f$]/g, '').replace(/^[\u2212\u2013]/, '-');
+    if (/^-?\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(x)) x = x.replace(/,/g, ''); else x = x.replace(',', '.');
+    return /^-?\d{1,9}(\.\d{1,2})?$/.test(x) ? Math.round(parseFloat(x) * 100) / 100 : null;
+  }
+  function soldeTexte(n, l) {
+    var e = Math.abs(n).toFixed(2).replace(/\.00$/, '').split('.'), m = e[0].replace(/\B(?=(\d{3})+(?!\d))/g, l === 'fr' ? ' ' : ',');
+    return (n < 0 ? '-' : '') + m + (e[1] ? (l === 'fr' ? ',' : '.') + e[1] : '');
+  }
+  // Liste de réponses cochées (type « cases ») : valeurs séparées par des virgules
+  function coche(liste, valeur) { return (',' + String(liste || '') + ',').indexOf(',' + valeur + ',') !== -1; }
+  // Condition d'affichage ou d'obligation d'un champ : { champ, egal } ou { champ, dans: [...] } ou { champ, contient }
+  function condition(c, get) {
+    var x = String(get(c.champ) || '');
+    if (c.dans) return c.dans.indexOf(x) !== -1;
+    if (c.contient != null) return coche(x, c.contient);
+    return x === String(c.egal);
+  }
+  // Une réponse gardée en mémoire ne compte pas si sa question n'est plus affichée (en cascade)
+  function visibles(champs, get) {
+    var parId = {}; (champs || []).forEach(function (c) { parId[c.id] = c; });
+    var lu = function (id) { var c = parId[id]; return c && c.visibleSi && !condition(c.visibleSi, lu) ? '' : get(id); };
+    return { lu: lu, voit: function (c) { return !c.visibleSi || condition(c.visibleSi, lu); } };
+  }
   function montantTexte(s, l) {
     var n = nombre(s); if (n === null) return s;
     var e = n.toFixed(2);
@@ -366,7 +391,7 @@
   // Plan complet d'une lettre libre. o : { lettre|ui : langue de la lettre, lienPied, sig:{url,w,h}, get(id) facultatif }
   function planLettre(modele, v, o) {
     o = o || {};
-    var Df = defDe(modele); if (Df && Df.formulaire) return { plan: planFormulaire(Df, v, o), tient: true, ops: [], formulaire: true };
+    var Df = defDe(modele); if (Df && Df.formulaire) { var pf = planFormulaire(Df, v, o), tf = pf.tient; delete pf.tient; return { plan: pf, tient: tf, ops: [], formulaire: true }; }
     var langue = o.lettre || o.ui || 'fr', rv = lecteur(v), get = o.get || rv;
     var L = composerLettre(modele, get, langue), tailles = [12.5, 12, 11.5, 11, 10.5, 10, 9.5], res;
     for (var ti = 0; ti < tailles.length; ti++) {
@@ -387,9 +412,14 @@
   // (rectangle en points, origine en bas à gauche). Zone : { p, r:[x,y,w,h], k:'t'|'comb'|'x'|'sig', champ, fmt, motif, egal, fs, texte }.
   var MOIS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function valeurZone(z, val) {
+    if (z.calc) { // montant du redressement : différence entre le montant corrigé et le montant précédent
+      var av = solde(val(z.champs[0])), ap = solde(val(z.champs[1])); if (av === null || ap === null || av === ap) return '';
+      return z.calc === 'signe' ? (ap > av ? '+' : '-') : soldeTexte(Math.abs(ap - av), z.fmt === 'solde-fr' ? 'fr' : 'en');
+    }
     var raw = z.texte != null ? String(z.texte) : z.champs ? z.champs.map(function (c) { return String(val(c) || '').trim(); }).filter(Boolean).join(z.sep || ', ') : String(val(z.champ) || '').trim(), f = z.fmt || '', m;
-    var pref = z.pref ? String(val(z.pref) || '').trim() : ''; if (pref) return nettoyer(pref); // saisie directe qui remplace le découpage automatique
+    var pref = z.pref ? [].concat(z.pref).map(function (c) { return String(val(c) || '').trim(); }).filter(Boolean)[0] || '' : ''; if (pref) return nettoyer(pref); // saisie directe qui remplace le découpage automatique
     if (!raw) return '';
+    if (f === 'solde-fr' || f === 'solde-en') { var sd = solde(raw); return sd === null ? '' : soldeTexte(sd, f.slice(-2)); }
     if (f === 'jjmmaaaa' || f === 'jj/mm/aaaa' || f === 'aaaammjj' || f === 'aaaa mm jj' || f === 'mois jj, aaaa') {
       m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw); if (!m) return '';
       if (f === 'jjmmaaaa') return m[3] + m[2] + m[1];
@@ -404,7 +434,9 @@
     if (f === 'cp-sans-espace') return cpNormal(raw).replace(/\s/g, '');
     if (f === 'nas') return raw.replace(/\D/g, '');
     if (f === 'prov-code') { var pa = prov(raw); return pa ? pa.ab : raw; }
+    if (f === 'prov-fr') { var pf = prov(raw); return pf ? pf.fr : raw; }
     if (f === 'prov-en') { var pb = prov(raw); return pb ? pb.en : raw; }
+    if (f === 'nom-prenom') { var np = nettoyer(raw).split(/\s+/); return np.length < 2 ? nettoyer(raw) : np[np.length - 1] + ', ' + np.slice(0, -1).join(' '); }
     if (f === 'prenom' || f === 'nom') {
       var parts = nettoyer(raw).split(/\s+/); if (parts.length < 2) return f === 'nom' ? raw : '';
       return f === 'nom' ? parts[parts.length - 1] : parts.slice(0, -1).join(' ');
@@ -413,12 +445,14 @@
   }
   function planFormulaire(D, v, o) {
     o = o || {};
-    var F = D.formulaire, base = o.get || lecteur(v), val = avecDefauts(D, base), W = F.taille[0], Hh = F.taille[1], pages = [];
+    var F = D.formulaire, base = o.get || lecteur(v), val = visibles(D.champs, avecDefauts(D, base)).lu, tient = true;
+    if ((o.lettre || o.ui || 'fr') === 'fr' && F.fr) F = F.fr; // formulaire officiel en deux langues
+    var W = F.taille[0], Hh = F.taille[1], pages = [];
     for (var p = 0; p < F.pages; p++) pages.push({ ops: [{ t: 'img', id: F.fonds + ':' + p, x: 0, y: 0, w: W, h: Hh }] });
     F.zones.forEach(function (z) {
-      if (z.si && String(val(z.si.champ) || '') !== String(z.si.egal)) return;
+      if (z.si && !condition(z.si, val)) return;
       var ops = pages[z.p].ops, x = z.r[0], y = z.r[1], w = z.r[2], h = z.r[3], s, fs;
-      if (z.k === 'x') { if (z.toujours || val(z.champ) === String(z.egal)) { var c = Math.min(2.4, w / 5); ops.push(opLigne(x + c, Hh - y - h + c, x + w - c, Hh - y - c, 1.4)); ops.push(opLigne(x + c, Hh - y - c, x + w - c, Hh - y - h + c, 1.4)); } return; }
+      if (z.k === 'x') { if (z.toujours || (z.contient != null ? coche(val(z.champ), z.contient) : val(z.champ) === String(z.egal))) { var c = Math.min(2.4, w / 5); ops.push(opLigne(x + c, Hh - y - h + c, x + w - c, Hh - y - c, 1.4)); ops.push(opLigne(x + c, Hh - y - c, x + w - c, Hh - y - h + c, 1.4)); } return; }
       if (z.k === 'sig') { if (o.sig) { var d = dimSig(o.sig, w, h); ops.push({ t: 'img', id: 'sig', x: x, y: Hh - y - h + (h - d.h) / 2, w: d.w, h: d.h }); } return; }
       s = valeurZone(z, val); if (!s) return;
       if (z.k === 'comb') {
@@ -426,10 +460,17 @@
         for (i = 0; i < motif.length && j < s.length; i++) { if (motif.charAt(i) !== '_') continue; ops.push(opTxt(s.charAt(j++), x + i * cw + cw / 2, Hh - (y + (h - fs * 0.72) / 2), fs, null, 'center')); }
         return;
       }
+      if (z.k === 'm') { // texte long : lignes coupées à la largeur de la case, police réduite jusqu'à 7,5 points
+        fs = z.fs || 10; var lg = couper(s, w - 6, fs, 'helvetica', 'normal', 'pt');
+        while (fs > 7.5 && lg.length * fs * 1.2 > h - 2) { fs -= 0.5; lg = couper(s, w - 6, fs, 'helvetica', 'normal', 'pt'); }
+        var nb = Math.floor((h - 2) / (fs * 1.2)); if (lg.length > nb) { tient = false; lg = lg.slice(0, nb); }
+        lg.forEach(function (ligne, k) { if (ligne) ops.push(opTxt(ligne, x + 3, Hh - y - h + 1 + fs * 0.9 + k * fs * 1.2, fs)); });
+        return;
+      }
       fs = Math.min(z.fs || 10, Math.max(6, h * 0.75)); while (fs > 6 && largeur(s, fs, 'helvetica', 'normal', 'pt') > w - 4) fs -= 0.5;
       ops.push(opTxt(s, x + 2, Hh - (y + (h - fs * 0.72) / 2), fs));
     });
-    return { unit: 'pt', taille: [W, Hh], pages: pages };
+    return { unit: 'pt', taille: [W, Hh], pages: pages, tient: tient };
   }
 
   /* ------------------------------------------------------------ RC66 et RC66SCH (Agence du revenu du Canada) */
@@ -883,11 +924,11 @@
     var rv0 = lecteur(v), r = ['exp_nom', 'exp_ligne', 'exp_ville', 'exp_prov', 'exp_cp', 'dest_nom', 'dest_ligne', 'dest_ville', 'dest_prov', 'dest_cp', 'date_lettre'], manque = [];
     var parId = {}; (champs || []).forEach(function (c) { parId[c.id] = c; });
     var rv = function (id) { var x = rv0(id); if (x) return x; var c = parId[id]; return c && c.defaut != null && c.defaut !== '' ? String(c.defaut) : ''; };
-    var visible = function (c) { return !c.visibleSi || rv(c.visibleSi.champ) === String(c.visibleSi.egal); };
+    var vis = visibles(champs, rv), visible = vis.voit;
     (champs || []).forEach(function (c) {
       if (!visible(c)) return;
       if (c.requis || c.req) r.push(c.id);
-      else if (c.requisSi && rv(c.requisSi.champ) === String(c.requisSi.egal)) r.push(c.id);
+      else if (c.requisSi && condition(c.requisSi, vis.lu)) r.push(c.id);
     });
     r.forEach(function (id) {
       var ok = !!rv(id), c = parId[id] || null;
@@ -895,6 +936,7 @@
       if (ok && c && c.type === 'montant') ok = nombre(rv(id)) !== null && nombre(rv(id)) > 0;
       if (ok && c && c.type === 'nombre') ok = parseInt(rv(id), 10) > 0;
       if (ok && c && c.type === 'choix') { ok = false; (c.options || []).forEach(function (x) { if (x.valeur === rv(id)) ok = true; }); }
+      if (ok && c && c.type === 'cases') ok = rv(id).split(',').every(function (y) { return (c.options || []).some(function (x) { return x.valeur === y; }); });
       if (!ok && manque.indexOf(id) === -1) manque.push(id);
     });
     ['exp_cp', 'dest_cp'].forEach(function (id) { if (rv(id) && !cpValide(rv(id)) && manque.indexOf(id) === -1) manque.push(id); });
@@ -903,6 +945,8 @@
       if (c.type === 'tel' && !telValide(x)) manque.push(c.id);
       if (c.type === 'nas' && !nasValide(x)) manque.push(c.id);
       if (c.type === 'cp' && !cpValide(x)) manque.push(c.id);
+      if (c.type === 'solde' && solde(x) === null) manque.push(c.id);
+      if (c.motif && !new RegExp(c.motif).test(x)) manque.push(c.id);
     });
     return manque;
   }
@@ -1224,7 +1268,7 @@
     nettoyer: nettoyer, hexRgb: hexRgb, dimSig: dimSig, dateTexte: dateTexte, nombre: nombre, montantTexte: montantTexte, cpNormal: cpNormal, cpValide: cpValide,
     chiffres: chiffres, dateIso: dateIso, mots: mots, aujourdhuiIso: aujourdhuiIso, prov: prov, provRc: provRc, nomBase: nomBase,
     // lettres libres
-    enregistrer: enregistrer, definitionDe: defDe, composerLettre: composerLettre, disposerLettre: disposerLettre, planLettre: planLettre, manquesLettre: manquesLettre, telValide: telValide, nasValide: nasValide, valeurZone: valeurZone,
+    enregistrer: enregistrer, definitionDe: defDe, composerLettre: composerLettre, disposerLettre: disposerLettre, planLettre: planLettre, manquesLettre: manquesLettre, telValide: telValide, nasValide: nasValide, valeurZone: valeurZone, condition: condition, coche: coche, solde: solde, visibles: visibles,
     // RC66
     ctxRc: ctxRc, planRc66: planRc66, rcEtapesActives: rcEtapesActives, rcManquesEtape: rcManquesEtape, docsRc66: docsRc66, rcFlags: rcFlags,
     // contestation de crédit

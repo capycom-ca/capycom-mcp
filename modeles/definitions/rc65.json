@@ -1,0 +1,1906 @@
+{
+  "version": 1,
+  "id": "rc65",
+  "section": "gouv",
+  "titre": {
+    "fr": "Changement d’état civil à l’ARC (RC65)",
+    "en": "Marital status change with the CRA (RC65)"
+  },
+  "icone": "coeur",
+  "description": {
+    "fr": "Remplir le formulaire RC65 pour annoncer à l’Agence du revenu du Canada un mariage, une union de fait, une séparation, un divorce ou un décès du conjoint.",
+    "en": "Fill in form RC65 to tell the Canada Revenue Agency about a marriage, common-law relationship, separation, divorce or death of a spouse."
+  },
+  "seo": {
+    "slug": {
+      "fr": "changement-etat-civil-arc-rc65",
+      "en": "cra-marital-status-change-rc65"
+    },
+    "titre": {
+      "fr": "RC65 : changement d’état civil à l’ARC, à remplir en ligne | Capycom",
+      "en": "RC65: CRA marital status change, fill in online | Capycom"
+    },
+    "description": {
+      "fr": "Mariage, union de fait, séparation, divorce : remplissez gratuitement le formulaire RC65 de l’ARC. Prêt à signer et à poster au bon centre fiscal.",
+      "en": "Marriage, common-law, separation, divorce: fill in CRA form RC65 for free. Ready to sign and mail to the right tax centre."
+    },
+    "h1": {
+      "fr": "Changement d’état civil à l’ARC (formulaire RC65)",
+      "en": "CRA Marital Status Change (Form RC65)"
+    }
+  },
+  "type": "lettre",
+  "usage": {
+    "fr": "Remplir le formulaire RC65 pour annoncer à l’Agence du revenu du Canada un mariage, une union de fait, une séparation, un divorce ou un décès du conjoint.",
+    "en": "Fill in form RC65 to tell the Canada Revenue Agency about a marriage, common-law relationship, separation, divorce or death of a spouse."
+  },
+  "avertissement": {
+    "fr": "Ce formulaire est rempli à partir de vos réponses. Il ne remplace pas l’avis d’un avocat ou d’un organisme officiel. Les règles et les formulaires changent : relisez le formulaire et vérifiez les délais sur le site officiel avant de signer et d’envoyer.",
+    "en": "This form is filled in from your answers. It does not replace advice from a lawyer or an official body. Rules and forms change: review the form and check the deadlines on the official website before you sign and send it."
+  },
+  "champs": [
+    {
+      "id": "nas",
+      "type": "nas",
+      "requis": true,
+      "max": 11,
+      "libelle": {
+        "fr": "Votre numéro d’assurance sociale (NAS)",
+        "en": "Your social insurance number (SIN)"
+      },
+      "exemple": {
+        "fr": "046 454 286",
+        "en": "046 454 286"
+      }
+    },
+    {
+      "id": "naissance",
+      "type": "date",
+      "requis": true,
+      "max": 10,
+      "libelle": {
+        "fr": "Votre date de naissance",
+        "en": "Your date of birth"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "langue",
+      "type": "choix",
+      "requis": true,
+      "max": 200,
+      "libelle": {
+        "fr": "Langue de correspondance avec l’ARC",
+        "en": "Language of correspondence with the CRA"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "fr",
+          "texteOfficiel": "Français",
+          "texteOfficielFr": "Français",
+          "fr": "Français",
+          "en": "French"
+        },
+        {
+          "valeur": "en",
+          "texteOfficiel": "English",
+          "texteOfficielFr": "English",
+          "fr": "Anglais",
+          "en": "English"
+        }
+      ]
+    },
+    {
+      "id": "tel_dom",
+      "type": "tel",
+      "requis": false,
+      "max": 20,
+      "libelle": {
+        "fr": "Téléphone à la maison",
+        "en": "Home phone number"
+      },
+      "exemple": {
+        "fr": "613 555 1234",
+        "en": "613 555 1234"
+      }
+    },
+    {
+      "id": "tel_cell",
+      "type": "tel",
+      "requis": false,
+      "max": 20,
+      "libelle": {
+        "fr": "Cellulaire",
+        "en": "Cell phone number"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "tel_trav",
+      "type": "tel",
+      "requis": false,
+      "max": 20,
+      "libelle": {
+        "fr": "Téléphone au travail",
+        "en": "Work phone number"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "civil",
+      "type": "choix",
+      "requis": true,
+      "max": 200,
+      "libelle": {
+        "fr": "Votre nouvel état civil",
+        "en": "Your new marital status"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "marie",
+          "texteOfficiel": "Married",
+          "texteOfficielFr": "Marié",
+          "fr": "Marié(e)",
+          "en": "Married"
+        },
+        {
+          "valeur": "fait",
+          "texteOfficiel": "Living common-law",
+          "texteOfficielFr": "Conjoint de fait",
+          "fr": "Conjoint(e) de fait",
+          "en": "Living common-law",
+          "aide": {
+            "fr": "Vous vivez en relation conjugale depuis au moins 12 mois de suite, ou vous avez un enfant ensemble, ou cette personne a la garde de votre enfant, qui dépend entièrement d’elle.",
+            "en": "You have lived in a conjugal relationship for at least 12 months in a row, or you have a child together, or this person has custody of your child, who is wholly dependent on them."
+          }
+        },
+        {
+          "valeur": "separe",
+          "texteOfficiel": "Separated",
+          "texteOfficielFr": "Séparé",
+          "fr": "Séparé(e)",
+          "en": "Separated",
+          "aide": {
+            "fr": "Attendez d’être séparé(e) depuis au moins 90 jours de suite avant d’envoyer le formulaire. La date à inscrire est le premier jour de la séparation.",
+            "en": "Wait until you have been separated for at least 90 days in a row before you send the form. The date to enter is the first day of the separation."
+          }
+        },
+        {
+          "valeur": "veuf",
+          "texteOfficiel": "Widowed",
+          "texteOfficielFr": "Veuf",
+          "fr": "Veuf ou veuve",
+          "en": "Widowed"
+        },
+        {
+          "valeur": "divorce",
+          "texteOfficiel": "Divorced",
+          "texteOfficielFr": "Divorcé",
+          "fr": "Divorcé(e)",
+          "en": "Divorced"
+        },
+        {
+          "valeur": "celib",
+          "texteOfficiel": "Single",
+          "texteOfficielFr": "Célibataire",
+          "fr": "Célibataire",
+          "en": "Single",
+          "aide": {
+            "fr": "Seulement si aucun des autres états civils ne s’applique à vous.",
+            "en": "Only if none of the other marital statuses apply to you."
+          }
+        }
+      ],
+      "groupe": {
+        "fr": "Votre état civil",
+        "en": "Your marital status"
+      }
+    },
+    {
+      "id": "civil_date",
+      "type": "date",
+      "requis": true,
+      "max": 10,
+      "libelle": {
+        "fr": "Date du début de cet état civil",
+        "en": "Date this status began"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "Votre état civil",
+        "en": "Your marital status"
+      }
+    },
+    {
+      "id": "cj_prenom",
+      "type": "texte",
+      "requis": false,
+      "max": 50,
+      "libelle": {
+        "fr": "Prénom",
+        "en": "First name"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "requisSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "groupe": {
+        "fr": "Votre époux ou conjoint de fait",
+        "en": "Your spouse or common-law partner"
+      }
+    },
+    {
+      "id": "cj_nom",
+      "type": "texte",
+      "requis": false,
+      "max": 50,
+      "libelle": {
+        "fr": "Nom de famille",
+        "en": "Last name"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "requisSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "groupe": {
+        "fr": "Votre époux ou conjoint de fait",
+        "en": "Your spouse or common-law partner"
+      }
+    },
+    {
+      "id": "cj_nas",
+      "type": "nas",
+      "requis": false,
+      "max": 11,
+      "libelle": {
+        "fr": "Numéro d’assurance sociale (NAS)",
+        "en": "Social insurance number (SIN)"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "groupe": {
+        "fr": "Votre époux ou conjoint de fait",
+        "en": "Your spouse or common-law partner"
+      }
+    },
+    {
+      "id": "cj_naissance",
+      "type": "date",
+      "requis": false,
+      "max": 10,
+      "libelle": {
+        "fr": "Date de naissance",
+        "en": "Date of birth"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "requisSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "groupe": {
+        "fr": "Votre époux ou conjoint de fait",
+        "en": "Your spouse or common-law partner"
+      }
+    },
+    {
+      "id": "cj_adresse",
+      "type": "texte-long",
+      "requis": false,
+      "max": 160,
+      "libelle": {
+        "fr": "Son adresse, seulement si elle est différente de la vôtre",
+        "en": "Their address, only if it is different from yours"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "groupe": {
+        "fr": "Votre époux ou conjoint de fait",
+        "en": "Your spouse or common-law partner"
+      }
+    },
+    {
+      "id": "cj_nonres",
+      "type": "cases",
+      "requis": false,
+      "max": 200,
+      "libelle": {
+        "fr": "Résidence de votre époux ou conjoint de fait",
+        "en": "Residence of your spouse or common-law partner"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "oui",
+          "texteOfficiel": "Your spouse or common-law partner is a non",
+          "texteOfficielFr": "Votre époux ou conjoint de fait est un non",
+          "fr": "Cette personne est non-résidente du Canada",
+          "en": "This person is a non-resident of Canada"
+        }
+      ],
+      "visibleSi": {
+        "champ": "civil",
+        "dans": [
+          "marie",
+          "fait"
+        ]
+      },
+      "groupe": {
+        "fr": "Votre époux ou conjoint de fait",
+        "en": "Your spouse or common-law partner"
+      }
+    },
+    {
+      "id": "demenage",
+      "type": "choix",
+      "requis": true,
+      "max": 200,
+      "libelle": {
+        "fr": "Avez-vous changé de province ou de territoire dans les 12 derniers mois ?",
+        "en": "Have you moved from a different province or territory within the last 12 months?"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "oui",
+          "texteOfficiel": "Yes",
+          "texteOfficielFr": "Oui",
+          "fr": "Oui",
+          "en": "Yes"
+        },
+        {
+          "valeur": "non",
+          "texteOfficiel": "No",
+          "texteOfficielFr": "Non",
+          "fr": "Non",
+          "en": "No"
+        }
+      ],
+      "defaut": "non",
+      "groupe": {
+        "fr": "Votre adresse",
+        "en": "Your address"
+      }
+    },
+    {
+      "id": "prov_avant",
+      "type": "province",
+      "requis": false,
+      "max": 30,
+      "libelle": {
+        "fr": "Province ou territoire précédent",
+        "en": "Previous province or territory"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "demenage",
+        "egal": "oui"
+      },
+      "requisSi": {
+        "champ": "demenage",
+        "egal": "oui"
+      },
+      "groupe": {
+        "fr": "Votre adresse",
+        "en": "Your address"
+      }
+    },
+    {
+      "id": "date_dem",
+      "type": "date",
+      "requis": false,
+      "max": 10,
+      "libelle": {
+        "fr": "Date du déménagement",
+        "en": "Date you moved"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "demenage",
+        "egal": "oui"
+      },
+      "requisSi": {
+        "champ": "demenage",
+        "egal": "oui"
+      },
+      "groupe": {
+        "fr": "Votre adresse",
+        "en": "Your address"
+      }
+    },
+    {
+      "id": "domicile",
+      "type": "choix",
+      "requis": true,
+      "max": 200,
+      "libelle": {
+        "fr": "Votre adresse du domicile est-elle la même que votre adresse postale ?",
+        "en": "Is your home address the same as your mailing address?"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "meme",
+          "texteOfficiel": "Same as mailing address",
+          "texteOfficielFr": "Même que l’adresse postale",
+          "fr": "Oui, la même",
+          "en": "Yes, the same"
+        },
+        {
+          "valeur": "different",
+          "fr": "Non, elle est différente",
+          "en": "No, it is different"
+        }
+      ],
+      "defaut": "meme",
+      "groupe": {
+        "fr": "Votre adresse",
+        "en": "Your address"
+      }
+    },
+    {
+      "id": "dom_ligne",
+      "type": "texte",
+      "requis": false,
+      "max": 90,
+      "libelle": {
+        "fr": "Domicile : appartement, numéro et rue",
+        "en": "Home: apartment, street number and name"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "domicile",
+        "egal": "different"
+      },
+      "requisSi": {
+        "champ": "domicile",
+        "egal": "different"
+      },
+      "groupe": {
+        "fr": "Votre adresse",
+        "en": "Your address"
+      }
+    },
+    {
+      "id": "dom_ville",
+      "type": "texte",
+      "requis": false,
+      "max": 60,
+      "libelle": {
+        "fr": "Domicile : ville",
+        "en": "Home: city"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "domicile",
+        "egal": "different"
+      },
+      "requisSi": {
+        "champ": "domicile",
+        "egal": "different"
+      },
+      "groupe": {
+        "fr": "Votre adresse",
+        "en": "Your address"
+      }
+    },
+    {
+      "id": "dom_prov",
+      "type": "province",
+      "requis": false,
+      "max": 30,
+      "libelle": {
+        "fr": "Domicile : province ou territoire",
+        "en": "Home: province or territory"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "visibleSi": {
+        "champ": "domicile",
+        "egal": "different"
+      },
+      "requisSi": {
+        "champ": "domicile",
+        "egal": "different"
+      },
+      "groupe": {
+        "fr": "Votre adresse",
+        "en": "Your address"
+      }
+    },
+    {
+      "id": "dom_cp",
+      "type": "cp",
+      "requis": false,
+      "max": 7,
+      "libelle": {
+        "fr": "Domicile : code postal",
+        "en": "Home: postal code"
+      },
+      "exemple": {
+        "fr": "K1A 0B1",
+        "en": "K1A 0B1"
+      },
+      "visibleSi": {
+        "champ": "domicile",
+        "egal": "different"
+      },
+      "requisSi": {
+        "champ": "domicile",
+        "egal": "different"
+      },
+      "groupe": {
+        "fr": "Votre adresse",
+        "en": "Your address"
+      }
+    },
+    {
+      "id": "prenom_form",
+      "type": "texte",
+      "requis": false,
+      "max": 60,
+      "libelle": {
+        "fr": "Votre prénom, si le découpage automatique de votre nom ne convient pas",
+        "en": "Your first name, if the automatic split of your name is wrong"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "Pour finir",
+        "en": "To finish"
+      }
+    },
+    {
+      "id": "nom_form",
+      "type": "texte",
+      "requis": false,
+      "max": 60,
+      "libelle": {
+        "fr": "Votre nom de famille, si le découpage automatique ne convient pas",
+        "en": "Your last name, if the automatic split is wrong"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "groupe": {
+        "fr": "Pour finir",
+        "en": "To finish"
+      }
+    },
+    {
+      "id": "centre",
+      "type": "choix",
+      "requis": true,
+      "max": 20,
+      "libelle": {
+        "fr": "Centre fiscal de votre province",
+        "en": "Tax centre for your province"
+      },
+      "exemple": {
+        "fr": "",
+        "en": ""
+      },
+      "options": [
+        {
+          "valeur": "winnipeg",
+          "fr": "Winnipeg : Ouest canadien et territoires",
+          "en": "Winnipeg: Western Canada and the territories",
+          "dest": {
+            "nom": "Centre fiscal de Winnipeg, Agence du revenu du Canada",
+            "service": "RC65",
+            "ligne": "PO Box 14005 Stn Main",
+            "ville": "Winnipeg",
+            "prov": "MB",
+            "cp": "R3C 0E3"
+          },
+          "aide": {
+            "fr": "Alberta, Colombie-Britannique, Manitoba, Saskatchewan, Nunavut, Territoires du Nord-Ouest et Yukon.",
+            "en": "Alberta, British Columbia, Manitoba, Saskatchewan, Northwest Territories, Nunavut and Yukon."
+          }
+        },
+        {
+          "valeur": "sudbury",
+          "fr": "Sudbury : Ontario et Atlantique",
+          "en": "Sudbury: Ontario and Atlantic Canada",
+          "dest": {
+            "nom": "Centre fiscal de Sudbury, Agence du revenu du Canada",
+            "service": "RC65",
+            "ligne": "PO Box 20000 Stn A",
+            "ville": "Sudbury",
+            "prov": "ON",
+            "cp": "P3A 5C1"
+          },
+          "aide": {
+            "fr": "Ontario, Nouveau-Brunswick, Nouvelle-Écosse, Île-du-Prince-Édouard et Terre-Neuve-et-Labrador.",
+            "en": "Ontario, New Brunswick, Nova Scotia, Prince Edward Island and Newfoundland and Labrador."
+          }
+        },
+        {
+          "valeur": "jonquiere",
+          "fr": "Jonquière : Québec",
+          "en": "Jonquière: Quebec",
+          "dest": {
+            "nom": "Centre fiscal de Jonquière, Agence du revenu du Canada",
+            "service": "RC65",
+            "ligne": "2251 boulevard René-Lévesque",
+            "ville": "Jonquière",
+            "prov": "QC",
+            "cp": "G7S 5J2"
+          },
+          "aide": {
+            "fr": "Province de Québec.",
+            "en": "Province of Quebec."
+          }
+        }
+      ],
+      "groupe": {
+        "fr": "Pour finir",
+        "en": "To finish"
+      }
+    }
+  ],
+  "champsCommuns": "commun.champsLettre",
+  "destinataire": {
+    "fr": "L’adresse vient du formulaire officiel. L’adresse de retour est la vôtre (« Vous »).",
+    "en": "The address comes from the official form. The return address is yours (“You”)."
+  },
+  "piecesJointes": [],
+  "liensOfficiels": [
+    {
+      "cle": "rc65_page",
+      "fr": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/rc65.html",
+      "en": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/rc65.html",
+      "but": {
+        "fr": "Page officielle du formulaire RC65 (canada.ca)",
+        "en": "Official page of form RC65 (canada.ca)"
+      }
+    }
+  ],
+  "avertissements": [
+    {
+      "fr": "Ce formulaire est rempli à partir de vos réponses. Il ne remplace pas l’avis d’un avocat ou d’un organisme officiel. Les règles et les formulaires changent : relisez le formulaire et vérifiez les délais sur le site officiel avant de signer et d’envoyer.",
+      "en": "This form is filled in from your answers. It does not replace advice from a lawyer or an official body. Rules and forms change: review the form and check the deadlines on the official website before you sign and send it."
+    },
+    {
+      "fr": "Prévenez l’ARC au plus tard à la fin du mois qui suit le changement. Pour une séparation, attendez d’avoir vécu séparément au moins 90 jours de suite.",
+      "en": "Tell the CRA by the end of the month after the change. For a separation, wait until you have lived apart for at least 90 days in a row."
+    },
+    {
+      "fr": "Vous pouvez aussi déclarer ce changement dans votre compte de l’ARC ou au 1-800-387-1193, sans formulaire papier.",
+      "en": "You can also report this change in your CRA account or by calling 1-800-387-1193, with no paper form."
+    },
+    {
+      "fr": "Ce changement peut modifier vos prestations et crédits pour enfants et familles.",
+      "en": "This change can affect your child and family benefits and credits."
+    },
+    {
+      "fr": "Cet outil remplit le formulaire pour vous-même. Si vous agissez pour une autre personne, utilisez le formulaire officiel et joignez l’autorisation demandée.",
+      "en": "This tool fills in the form for yourself. If you act for someone else, use the official form and attach the required authorization."
+    },
+    {
+      "fr": "Le formulaire contient des renseignements protégés (NAS). Il est créé dans votre navigateur ; il est transmis à Capycom seulement si vous choisissez l’envoi par la poste.",
+      "en": "The form holds protected information (SIN). It is created in your browser; it is sent to Capycom only if you choose to mail it."
+    }
+  ],
+  "production": {
+    "mode": "moteur",
+    "fonction": "plansDe(\"rc65\", reponses, options)",
+    "sortie": {
+      "fr": "Le formulaire officiel rempli, en PDF, prêt à relire, signer et poster.",
+      "en": "The official form filled in, as a PDF, ready to review, sign and mail."
+    }
+  },
+  "formulaire": {
+    "fonds": "f.rc65",
+    "pages": 2,
+    "pagesSource": 3,
+    "pagesGardees": [
+      0,
+      1
+    ],
+    "taille": [
+      612,
+      792
+    ],
+    "source": {
+      "pdf": "formulaires/sources/rc65-en.pdf",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/rc65.html",
+      "consulte": "2026-12-19",
+      "sha256": "a8a6674563be934a2bbe16d453d8172b544abec466c2102bc0d548d919ae181f"
+    },
+    "zones": [
+      {
+        "p": 0,
+        "r": [
+          205,
+          589,
+          106,
+          11
+        ],
+        "k": "comb",
+        "champ": "nas",
+        "fmt": "nas",
+        "n": 9,
+        "w": "Step1.SIN_Comb_Top.SIN_Comb",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          550,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_nom",
+        "pref": "prenom_form",
+        "fmt": "prenom",
+        "w": "Step1.FirstName",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          532,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_nom",
+        "pref": "nom_form",
+        "fmt": "nom",
+        "w": "Step1.LastName",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          205,
+          516,
+          94,
+          12
+        ],
+        "k": "comb",
+        "champ": "naissance",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "DOB_Step1.DateYYYYMMDD_Comb",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          261,
+          484,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Français",
+        "champ": "langue",
+        "egal": "fr",
+        "i": 1,
+        "w": "Language_RadioButtonGroup",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          484,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "English",
+        "champ": "langue",
+        "egal": "en",
+        "i": 0,
+        "w": "Language_RadioButtonGroup",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          463,
+          108,
+          14
+        ],
+        "k": "t",
+        "champ": "tel_dom",
+        "fmt": "tel-tiret",
+        "w": "TelephoneNumber1",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          445,
+          108,
+          14
+        ],
+        "k": "t",
+        "champ": "tel_trav",
+        "fmt": "tel-tiret",
+        "w": "TelephoneNumber2",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          427,
+          108,
+          14
+        ],
+        "k": "t",
+        "champ": "tel_cell",
+        "fmt": "tel-tiret",
+        "w": "TelephoneNumber3",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          355,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_ligne",
+        "w": "MailingAddress1",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          337,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_ville",
+        "w": "City1",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          319,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_prov",
+        "fmt": "prov-en",
+        "w": "ProvState_DropDown1",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          301,
+          120,
+          14
+        ],
+        "k": "t",
+        "champ": "exp_cp",
+        "fmt": "cp",
+        "w": "MailingAddress_sf.PostalCode",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          275.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Yes",
+        "champ": "demenage",
+        "egal": "oui",
+        "i": 0,
+        "w": "MailingAddress_sf.RadioButtonGroup",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          261,
+          275.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "No",
+        "champ": "demenage",
+        "egal": "non",
+        "i": 1,
+        "w": "MailingAddress_sf.RadioButtonGroup",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          250,
+          147,
+          14
+        ],
+        "k": "t",
+        "champ": "prov_avant",
+        "fmt": "prov-en",
+        "w": "MailingAddress_sf.ProvState_DropDown",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          205,
+          231,
+          94,
+          12
+        ],
+        "k": "comb",
+        "champ": "date_dem",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "MailingAddress_sf.Date.DateYYYYMMDD_Comb",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          195,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Same as mailing address",
+        "champ": "domicile",
+        "egal": "meme",
+        "w": "HomeAddress_sf.SameAddress",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          175,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "dom_ligne",
+        "w": "HomeAddress_sf.HomeAddress",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          203.5,
+          157,
+          273.5,
+          14
+        ],
+        "k": "t",
+        "champ": "dom_ville",
+        "w": "HomeAddress_sf.City",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          139,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "dom_prov",
+        "fmt": "prov-en",
+        "w": "HomeAddress_sf.ProvState_DropDown2",
+        "ps": 0
+      },
+      {
+        "p": 0,
+        "r": [
+          204,
+          121,
+          120,
+          14
+        ],
+        "k": "t",
+        "champ": "dom_cp",
+        "fmt": "cp",
+        "w": "HomeAddress_sf.PostalCode",
+        "ps": 0
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          709.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Married",
+        "champ": "civil",
+        "egal": "marie",
+        "w": "MaritalStatus_List.Checkbox1.CheckBox",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          688.6,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Living common-law",
+        "champ": "civil",
+        "egal": "fait",
+        "w": "MaritalStatus_List.Checkbox2.CheckBox",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          577.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Separated",
+        "champ": "civil",
+        "egal": "separe",
+        "w": "MaritalStatus_List.Checkbox3.CheckBox",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          478.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Widowed",
+        "champ": "civil",
+        "egal": "veuf",
+        "w": "MaritalStatus_List.Checkbox4.CheckBox",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          457.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Divorced",
+        "champ": "civil",
+        "egal": "divorce",
+        "w": "MaritalStatus_List.Checkbox5.CheckBox",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          436.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Single",
+        "champ": "civil",
+        "egal": "celib",
+        "w": "MaritalStatus_List.Checkbox6.CheckBox",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          205,
+          417,
+          94,
+          12
+        ],
+        "k": "comb",
+        "champ": "civil_date",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "Step3.Date.DateYYYYMMDD_Comb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          205,
+          367,
+          106,
+          11
+        ],
+        "k": "comb",
+        "champ": "cj_nas",
+        "fmt": "nas",
+        "n": 9,
+        "w": "Step3.SIN_Comb_Top.SIN_Comb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          328,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "cj_prenom",
+        "w": "Step3.FirstName",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          310,
+          273,
+          14
+        ],
+        "k": "t",
+        "champ": "cj_nom",
+        "w": "Step3.LastName",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          205,
+          294,
+          94,
+          12
+        ],
+        "k": "comb",
+        "champ": "cj_naissance",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "S3_DateYYYYMMDD_Comb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          205,
+          232,
+          271,
+          44
+        ],
+        "k": "m",
+        "champ": "cj_adresse",
+        "w": "SpouseAddress.MultilineTextField",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          204,
+          211.5,
+          12,
+          12
+        ],
+        "k": "x",
+        "labD": "Your spouse or common-law partner is a non",
+        "champ": "cj_nonres",
+        "contient": "oui",
+        "w": "Step3.SpouseNon-res",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          472,
+          129,
+          94,
+          12
+        ],
+        "k": "comb",
+        "champ": "date_lettre",
+        "fmt": "aaaammjj",
+        "n": 8,
+        "w": "Step4.Date1.DateYYYYMMDD_Comb",
+        "ps": 1
+      },
+      {
+        "p": 1,
+        "r": [
+          78,
+          129,
+          350,
+          26
+        ],
+        "k": "sig",
+        "ps": 1
+      }
+    ],
+    "fr": {
+      "fonds": "f.rc65.fr",
+      "pages": 2,
+      "pagesSource": 3,
+      "pagesGardees": [
+        0,
+        1
+      ],
+      "taille": [
+        612,
+        792
+      ],
+      "source": {
+        "pdf": "formulaires/sources/rc65-fr.pdf",
+        "url": "https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/formulaires/rc65.html",
+        "consulte": "2026-12-19",
+        "sha256": "ec70858a08958f6183db27dbdd4688e52612143490b29bb8508cdc5e21587cd9"
+      },
+      "zones": [
+        {
+          "p": 0,
+          "r": [
+            205,
+            577,
+            106,
+            11
+          ],
+          "k": "comb",
+          "champ": "nas",
+          "fmt": "nas",
+          "n": 9,
+          "w": "Step1.SIN_Comb_Top.SIN_Comb",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            538,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_nom",
+          "pref": "prenom_form",
+          "fmt": "prenom",
+          "w": "Step1.FirstName",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            520,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_nom",
+          "pref": "nom_form",
+          "fmt": "nom",
+          "w": "Step1.LastName",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            205,
+            501,
+            94,
+            12
+          ],
+          "k": "comb",
+          "champ": "naissance",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "Step1.DOB.DateYYYYMMDD_Comb",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            469,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Français",
+          "champ": "langue",
+          "egal": "fr",
+          "i": 0,
+          "w": "Language_RadioButtonGroup",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            261,
+            469,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "English",
+          "champ": "langue",
+          "egal": "en",
+          "i": 1,
+          "w": "Language_RadioButtonGroup",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            448,
+            87.1,
+            14
+          ],
+          "k": "t",
+          "champ": "tel_dom",
+          "fmt": "tel-tiret",
+          "w": "TelephoneNumber1",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            430,
+            87,
+            14
+          ],
+          "k": "t",
+          "champ": "tel_trav",
+          "fmt": "tel-tiret",
+          "w": "TelephoneNumber2",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            412,
+            87,
+            14
+          ],
+          "k": "t",
+          "champ": "tel_cell",
+          "fmt": "tel-tiret",
+          "w": "TelephoneNumber3",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            343,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_ligne",
+          "w": "MailingAddress1",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            325,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_ville",
+          "w": "City1",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            307,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_prov",
+          "fmt": "prov-fr",
+          "w": "MailingAddress_sf.Prov_DropDown",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            289,
+            120,
+            14
+          ],
+          "k": "t",
+          "champ": "exp_cp",
+          "fmt": "cp",
+          "w": "MailingAddress_sf.PostalCode_Underlined",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            266.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Oui",
+          "champ": "demenage",
+          "egal": "oui",
+          "i": 0,
+          "w": "MailingAddress_sf.IfYes_RadioButtonGroup",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            261,
+            266.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Non",
+          "champ": "demenage",
+          "egal": "non",
+          "i": 1,
+          "w": "MailingAddress_sf.IfYes_RadioButtonGroup",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            241,
+            144,
+            14
+          ],
+          "k": "t",
+          "champ": "prov_avant",
+          "fmt": "prov-fr",
+          "w": "MailingAddress_sf.ProvState_DropDown",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            205,
+            222,
+            94,
+            12
+          ],
+          "k": "comb",
+          "champ": "date_dem",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "MailingAddress_sf.Date.DateYYYYMMDD_Comb",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            186,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Même que l’adresse postale",
+          "champ": "domicile",
+          "egal": "meme",
+          "w": "HomeAddress_sf.SameAddress",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            166,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "dom_ligne",
+          "w": "HomeAddress_sf.HomeAddress",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            203.5,
+            148,
+            273.5,
+            14
+          ],
+          "k": "t",
+          "champ": "dom_ville",
+          "w": "HomeAddress_sf.City",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            130,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "dom_prov",
+          "fmt": "prov-fr",
+          "w": "HomeAddress_sf.Prov_DropDown",
+          "ps": 0
+        },
+        {
+          "p": 0,
+          "r": [
+            204,
+            112,
+            120,
+            14
+          ],
+          "k": "t",
+          "champ": "dom_cp",
+          "fmt": "cp",
+          "w": "HomeAddress_sf.PostalCode_Underlined",
+          "ps": 0
+        },
+        {
+          "p": 1,
+          "r": [
+            204,
+            715.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Marié",
+          "champ": "civil",
+          "egal": "marie",
+          "w": "MaritalStatus.Checkbox1.CheckBox",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            203.7,
+            685.3,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Conjoint de fait",
+          "champ": "civil",
+          "egal": "fait",
+          "w": "MaritalStatus.Checkbox2.CheckBox",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            204,
+            565.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Séparé",
+          "champ": "civil",
+          "egal": "separe",
+          "w": "MaritalStatus.Checkbox3.CheckBox",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            204,
+            463.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Veuf",
+          "champ": "civil",
+          "egal": "veuf",
+          "w": "MaritalStatus.Checkbox4.CheckBox",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            204,
+            442.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Divorcé",
+          "champ": "civil",
+          "egal": "divorce",
+          "w": "MaritalStatus.Checkbox5.CheckBox",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            204,
+            421.5,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Célibataire",
+          "champ": "civil",
+          "egal": "celib",
+          "w": "MaritalStatus.Checkbox6.CheckBox",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            205,
+            399,
+            94,
+            12
+          ],
+          "k": "comb",
+          "champ": "civil_date",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "Step3.Date.DateYYYYMMDD_Comb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            205,
+            352,
+            106,
+            11
+          ],
+          "k": "comb",
+          "champ": "cj_nas",
+          "fmt": "nas",
+          "n": 9,
+          "w": "Step3.SIN_Comb_Top.SIN_Comb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            204,
+            313,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "cj_prenom",
+          "w": "Step3.FirstName",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            204,
+            295,
+            273,
+            14
+          ],
+          "k": "t",
+          "champ": "cj_nom",
+          "w": "Step3.LastName",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            205,
+            276,
+            94,
+            12
+          ],
+          "k": "comb",
+          "champ": "cj_naissance",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "S3_DateYYYYMMDD_Comb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            205,
+            214.2,
+            271,
+            44
+          ],
+          "k": "m",
+          "champ": "cj_adresse",
+          "w": "SpouseAddress.MultilineTextField",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            204,
+            196.3,
+            12,
+            12
+          ],
+          "k": "x",
+          "labD": "Votre époux ou conjoint de fait est un non",
+          "champ": "cj_nonres",
+          "contient": "oui",
+          "w": "Step3.SpouseNon-res",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            472,
+            120,
+            94,
+            12
+          ],
+          "k": "comb",
+          "champ": "date_lettre",
+          "fmt": "aaaammjj",
+          "n": 8,
+          "w": "Step4.Date1.DateYYYYMMDD_Comb",
+          "ps": 1
+        },
+        {
+          "p": 1,
+          "r": [
+            78,
+            120,
+            350,
+            26
+          ],
+          "k": "sig",
+          "ps": 1
+        }
+      ]
+    }
+  },
+  "destinataireDepuis": "centre"
+}

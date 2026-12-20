@@ -1,0 +1,1278 @@
+[
+ {
+  "nom": "form1[0].Page1[0].Section1[0].TaxpayerName[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 90.5,
+   "y": 593.5,
+   "w": 496.4,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section1[0].MailingAddress[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 90.5,
+   "y": 566.5,
+   "w": 496.4,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section1[0].CityTownCommunity[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 90.5,
+   "y": 539.5,
+   "w": 217.4,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section1[0].ProvinceTerritoryState[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 383,
+   "y": 539.5,
+   "w": 204,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section1[0].PostalCodeZIP[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 90.4,
+   "y": 514,
+   "w": 217.6,
+   "h": 21.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section1[0].Country[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 383,
+   "y": 514,
+   "w": 204,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section1[0].IntPhoneNumber[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 90.4,
+   "y": 488.5,
+   "w": 217.6,
+   "h": 21.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section1[0].AltIntlTelephoneNumber[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 383.1,
+   "y": 488.5,
+   "w": 203.9,
+   "h": 21.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].SubmittingQuestion_rb[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 243.9,
+   "y": 418.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].SubmittingQuestion_rb[0]",
+  "p": 0,
+  "i": 1,
+  "rect": {
+   "x": 302.9,
+   "y": 418.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].Level2Authorization_rb[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 32.9,
+   "y": 357.6,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].Level2Authorization_rb[0]",
+  "p": 0,
+  "i": 1,
+  "rect": {
+   "x": 80.9,
+   "y": 357.6,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].RepresentativeName[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 100.6,
+   "y": 324,
+   "w": 471.3,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].RepresentativeID[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 100.5,
+   "y": 297,
+   "w": 192.4,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].IntPhoneNumber[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 377.1,
+   "y": 297,
+   "w": 194.9,
+   "h": 21.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].RepresentativeFirm[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 100.5,
+   "y": 270,
+   "w": 471.4,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].RepresentativeMailingAddress[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 100.5,
+   "y": 243,
+   "w": 471.4,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].RepresentativeCityTownCommunity[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 99.9,
+   "y": 216,
+   "w": 193,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].RepresentativeProvinceTerritoryState[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 377.1,
+   "y": 216,
+   "w": 194.9,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].RepresentativePostalCodeZIP[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 99.9,
+   "y": 189,
+   "w": 193,
+   "h": 21.5
+  }
+ },
+ {
+  "nom": "form1[0].Page1[0].Section2[0].Level2Authorization[0].RepresentativeCountry[0]",
+  "p": 0,
+  "i": 0,
+  "rect": {
+   "x": 377.1,
+   "y": 189,
+   "w": 194.9,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyRelief_rb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 169,
+   "y": 698.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyRelief_rb[0]",
+  "p": 1,
+  "i": 1,
+  "rect": {
+   "x": 225,
+   "y": 698.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].LateFiling[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 30,
+   "y": 658.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].FailureToFile[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 162,
+   "y": 658.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].FailureToReport[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 30,
+   "y": 636,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].LateRemitting[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 162,
+   "y": 636,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].FailureToFileElectronically[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 30,
+   "y": 612,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].FailureToRemit[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 162,
+   "y": 612,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].InstalmentPenalty[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 30,
+   "y": 589.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].Other[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 30,
+   "y": 568.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].PenaltyOtherEntry[0].OtherEntry[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 73,
+   "y": 571,
+   "w": 217,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].PenaltyAmount[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 31,
+   "y": 520,
+   "w": 259,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].PenaltyTypes[0].MultipleYears[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 31,
+   "y": 439.4,
+   "w": 259,
+   "h": 45.6
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].InterestRelief_rb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 457,
+   "y": 698.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].InterestRelief_rb[0]",
+  "p": 1,
+  "i": 1,
+  "rect": {
+   "x": 513,
+   "y": 698.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].InterestTypes[0].ArrearsInterest[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 318,
+   "y": 658.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].InterestTypes[0].InstalmentInterest[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 318,
+   "y": 637.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].InterestTypes[0].InterestOther[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 318,
+   "y": 616.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].InterestTypes[0].InterestOtherEntry[0].OtherEntry[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 361,
+   "y": 619,
+   "w": 217,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].InterestTypes[0].InterestAmount[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 319,
+   "y": 565,
+   "w": 259,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].Section3[0].InterestTypes[0].MultipleYears[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 319,
+   "y": 483.1,
+   "w": 259,
+   "h": 46.9
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].IndividualAccount[0].IndividualAccount_rb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 304,
+   "y": 391,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].IndividualAccount[0].IndividualAccount_rb[0]",
+  "p": 1,
+  "i": 1,
+  "rect": {
+   "x": 360,
+   "y": 391,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].IndividualAccount[0].SIN[0].SIN[0].SIN_Comb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 199,
+   "y": 362.5,
+   "w": 106,
+   "h": 10
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].BusinessAccountQuestion_rb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 304,
+   "y": 317.2,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].BusinessAccountQuestion_rb[0]",
+  "p": 1,
+  "i": 1,
+  "rect": {
+   "x": 360,
+   "y": 317.2,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].CorporationNumber[0].CorporationNumber_RT1[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 31,
+   "y": 266.2,
+   "w": 106,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].CorporationNumber[0].CorporationNumber_RT[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 138.5,
+   "y": 266.2,
+   "w": 23,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].CorporationNumber[0].CorporationNumber_RT2[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 163,
+   "y": 266.2,
+   "w": 46,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].GSTHSTNumber[0].GSTHSTNumber_RT1[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 31,
+   "y": 233.2,
+   "w": 106,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].GSTHSTNumber[0].GSTHSTNumber_RT[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 138.5,
+   "y": 233.2,
+   "w": 23,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].GSTHSTNumber[0].GSTHSTNumber_RT2[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 163,
+   "y": 233.2,
+   "w": 46,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].OtherNumber[0].OtherNumber_RT1[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 31,
+   "y": 200.2,
+   "w": 106,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].OtherNumber[0].OtherNumber_RT[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 138.5,
+   "y": 200.2,
+   "w": 23,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].OtherNumber[0].OtherNumber_RT2[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 163,
+   "y": 200.2,
+   "w": 46,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].EmployerNumber[0].EmployerNumber_RT1[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 268,
+   "y": 266.2,
+   "w": 106,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].EmployerNumber[0].EmployerNumber_RT[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 375.5,
+   "y": 266.2,
+   "w": 23,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].EmployerNumber[0].EmployerNumber_RT2[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 400,
+   "y": 266.2,
+   "w": 46,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].InformationReturns[0].InformationReturns_RT1[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 268,
+   "y": 233.2,
+   "w": 106,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].InformationReturns[0].InformationReturns_RT[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 375.5,
+   "y": 233.2,
+   "w": 23,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].BusinessAccount[0].SpecifyAccounts[0].InformationReturns[0].InformationReturns_RT2[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 400,
+   "y": 233.2,
+   "w": 46,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].PenaltyInterest[0].PenaltyInterest_rb[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 304,
+   "y": 152.2,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].PenaltyInterest[0].PenaltyInterest_rb[0]",
+  "p": 1,
+  "i": 1,
+  "rect": {
+   "x": 360,
+   "y": 152.2,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page2[0].PenaltyInterest[0].SpecifyAccount[0].SpecifyAccounts[0]",
+  "p": 1,
+  "i": 0,
+  "rect": {
+   "x": 31,
+   "y": 76,
+   "w": 547,
+   "h": 51.4
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row1[0].Cell1[0].FinancialIndividualHardship_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 23.1,
+   "y": 653.7,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row1[0].Cell2[0].FormRC376_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 639.9,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row1[0].Cell2[0].BankAndCreditStatement_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 618.3,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row1[0].Cell2[0].CurrentMortgage_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 581.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row1[0].Cell2[0].Loans_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 562.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row1[0].Cell2[0].OtherIndividualSupportingDocuments_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 544.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row1[0].Cell2[0].OtherIndividualSupportingDocumentsSpecify[0].OtherEntry[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 293.2,
+   "y": 548,
+   "w": 217.9,
+   "h": 13.5
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row1[0].Cell2[0].NotProvidingIndividualSupportingDocuments_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 525,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row2[0].Cell1[0].FinancialBusinessHardship_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 23.1,
+   "y": 490.8,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row2[0].Cell2[0].FormT2125_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 491,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row2[0].Cell2[0].Interim_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 469.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row2[0].Cell2[0].OtherFinancialBusinessHardship_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 450,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row2[0].Cell2[0].OtherSpecifycialBusinessHardship[0].OtherEntry[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 295,
+   "y": 454,
+   "w": 217.2,
+   "h": 13.5
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row2[0].Cell2[0].NotProvidingBusinessSupportingDocuments_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.8,
+   "y": 430.6,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row3[0].Cell1[0].NaturalDisaster_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 22.9,
+   "y": 397.8,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row3[0].Cell2[0].FireReport_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.6,
+   "y": 398,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row3[0].Cell2[0].InsuranceReport_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.6,
+   "y": 376.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row3[0].Cell2[0].NewArticle_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.6,
+   "y": 357.6,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row3[0].Cell2[0].OtherNaturalDisaster_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.6,
+   "y": 338.6,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row3[0].Cell2[0].OtherNaturalDisasterSpecify[0].OtherEntry[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 293.8,
+   "y": 342.8,
+   "w": 218.2,
+   "h": 13.5
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row3[0].Cell2[0].NotProvidingNaturalDisaster_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.6,
+   "y": 319.2,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row4[0].Cell1[0].DeathAccidentSeriousIllness_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 22.7,
+   "y": 284.3,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row4[0].Cell2[0].Death_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 284.6,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row4[0].Cell2[0].DoctorsCertificate_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 259.8,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row4[0].Cell2[0].DeathAccidentSeriousIllnessOther_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 236.9,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row4[0].Cell2[0].PenaltyOtherEntry[0].OtherEntry[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 295,
+   "y": 241,
+   "w": 216.8,
+   "h": 13.5
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row4[0].Cell2[0].NotProvidingDeathAccidentSeriousIllness[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 217.6,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row5[0].Cell1[0].CivilDisturbance_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 22.2,
+   "y": 181.5,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row6[0].Cell1[0].CivilDisturbance_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 22.2,
+   "y": 129.8,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row6[0].Cell2[0].Interim_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 132.2,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row6[0].Cell2[0].OtherFinancialBusinessHardship_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 112.7,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row6[0].Cell2[0].OtherSpecifyBusinessHardship[0].OtherEntry[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 294.4,
+   "y": 116.8,
+   "w": 217,
+   "h": 13.5
+  }
+ },
+ {
+  "nom": "form1[0].Page3[0].ReasonsForRequest[0].Row6[0].Cell2[0].NotProvidingBusinessSupportingDocuments_cb[0]",
+  "p": 2,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 93.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row7[0].Cell1[0].CRADelay_cb[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 22.2,
+   "y": 709.9,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row7[0].Cell2[0].DocumentScreenshot_cb[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 710.8,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row7[0].Cell2[0].OtherCRADelay_cb[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 691.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row7[0].Cell2[0].OtherSpecifyCRADelay[0].OtherEntry[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 294.4,
+   "y": 695.6,
+   "w": 217,
+   "h": 13.5
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row7[0].Cell2[0].NotProvidingCRADelayDocuments_cb[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 672,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row8[0].Cell1[0].OtherCircumstance_cb[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 22.2,
+   "y": 639.4,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row8[0].Cell1[0].NoteSpecify[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 38.2,
+   "y": 560.4,
+   "w": 189.4,
+   "h": 59.1
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row8[0].Cell2[0].SupportingDocument_cb[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 251.4,
+   "y": 640.3,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row8[0].Cell2[0].SupportingDocumentSpecify[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 268.6,
+   "y": 580.6,
+   "w": 316.6,
+   "h": 58.5
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReasonForRequestContd[0].Row8[0].Cell2[0].NotProvidingBusinessSupportingDocuments_cb[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 250.2,
+   "y": 559.6,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReconsiderDecision[0].ReconsiderDecision_rb[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 303.9,
+   "y": 493.8,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReconsiderDecision[0].ReconsiderDecision_rb[0]",
+  "p": 3,
+  "i": 1,
+  "rect": {
+   "x": 359.9,
+   "y": 493.8,
+   "w": 12,
+   "h": 12
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReconsiderDecision[0].CaseInformation[0].CaseNumber[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 52.2,
+   "y": 452.8,
+   "w": 212.1,
+   "h": 13
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].ReconsiderDecision[0].CaseInformation[0].DisagreeExplination[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 32,
+   "y": 331.8,
+   "w": 547,
+   "h": 72.5
+  }
+ },
+ {
+  "nom": "form1[0].Page4[0].SupportingDetails[0]",
+  "p": 3,
+  "i": 0,
+  "rect": {
+   "x": 22,
+   "y": 46,
+   "w": 556,
+   "h": 217
+  }
+ },
+ {
+  "nom": "form1[0].Page5[0].SuppliedDates[0]",
+  "p": 4,
+  "i": 0,
+  "rect": {
+   "x": 22,
+   "y": 373,
+   "w": 556,
+   "h": 355
+  }
+ },
+ {
+  "nom": "form1[0].Page5[0].CertificationTaxpayerName[0]",
+  "p": 4,
+  "i": 0,
+  "rect": {
+   "x": 192.4,
+   "y": 293.5,
+   "w": 388.6,
+   "h": 20.5
+  }
+ },
+ {
+  "nom": "form1[0].Page5[0].CertificationDate[0]",
+  "p": 4,
+  "i": 0,
+  "rect": {
+   "x": 349,
+   "y": 253,
+   "w": 232,
+   "h": 20
+  }
+ }
+]
