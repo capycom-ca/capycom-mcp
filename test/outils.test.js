@@ -170,6 +170,11 @@ test('statut, liste, annulation, annulation refusée', async () => {
   const deux = await appelOutil(s, jeton, 'capycom_cancel_draft', { id_courrier: c.id_courrier });
   assert.equal(deux.isError, true);
   assert.equal(sj(deux).erreur, 'non_annulable');
+  // Détail du prix et champs vides jamais montrés ; adresse reprise telle quelle par capycom_create_draft.
+  for (const r of [c, st]) for (const k of ['montant_timbres', 'montant_enveloppe', 'nombre_timbres', 'montant_feuilles', 'enveloppe', 'lien_suivi']) assert.equal(k in r, false, k);
+  assert.deepEqual(st.destinataire_adresse, { nom: 'Bell Canada', ville: 'Montréal', province: 'QC', code_postal: 'H2X 1Y4', adresse: '1 rue Exemple' });
+  const re = await appelOutil(s, jeton, 'capycom_create_draft', { expediteur: EXP, destinataire: st.destinataire_adresse, texte: 'Encore', adresses_confirmees: true });
+  assert.equal(re.isError, undefined);
   const inc = await appelOutil(s, jeton, 'capycom_get_mail_status', { id_courrier: 'inconnu' });
   assert.equal(sj(inc).erreur, 'introuvable');
 });
@@ -284,6 +289,11 @@ test('envoi groupé : simulation, confirmation exigée, création, statut, annul
   assert.equal(sim.simulation, true);
   assert.equal(sim.nombre_lettres, 2);
   assert.deepEqual(s.mock.etat.derniers.api_creer_lot.destinataires[0], { dossier: 'A-1', nom: 'Ana Roy', ligne: '1 rue A', appartement: '', ville: 'Laval', province: 'QC', code_postal: 'H7A 1A1' });
+  // Une lettre différente pour un destinataire, sans texte commun.
+  const { texte: _, ...sansTexte } = base;
+  await appelOutil(s, jeton, 'capycom_create_bulk_mailing', { ...sansTexte, simulation: true, destinataires: [{ ...destinataires[0], lettre: { texte: 'Pour vous', manuscrit: true } }] });
+  assert.deepEqual(s.mock.etat.derniers.api_creer_lot.destinataires[0].lettre, { texte: 'Pour vous', manuscrit: true });
+  assert.equal(s.mock.etat.derniers.api_creer_lot.texte, '');
   const refus = sj(await appelOutil(s, jeton, 'capycom_create_bulk_mailing', base));
   assert.equal(refus.erreur, 'champs_invalides');
   const lot = sj(await appelOutil(s, jeton, 'capycom_create_bulk_mailing', { ...base, adresses_confirmees: true }));

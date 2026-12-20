@@ -26,6 +26,14 @@ export function entetesStats(cfg) {
   };
 }
 
+/** Un seul prix pour le client : la part de l'enveloppe, des timbres et des feuilles n'est pas montrée (comme sur le site). */
+const DETAIL_PRIX = ['enveloppe', 'montant_enveloppe', 'montant_feuilles', 'nombre_timbres', 'montant_timbres'];
+export function prixUnique(rep) {
+  const r = { ...rep };
+  for (const k of DETAIL_PRIX) delete r[k];
+  return r;
+}
+
 function arrondir2(v) {
   return typeof v === 'number' ? Math.round(v * 100) / 100 : v;
 }
@@ -68,7 +76,7 @@ async function appeler(cfg, nom, corps) {
   const sortie = {};
   for (const [k, v] of Object.entries(rep)) sortie[k] = /(montant|total)/.test(k) ? arrondir2(v) : v;
   if (!sortie.statut) sortie.statut = 'ok';
-  return sortie;
+  return prixUnique(sortie);
 }
 
 export function estimerPrix(cfg, { nombre_feuilles, couleur, recommande, manuscrit, nombre_mots, texte }) {
@@ -100,7 +108,22 @@ export async function creerCourrier(cfg, cle, champs) {
 }
 
 export async function statutCourrier(cfg, cle, id_courrier) {
-  return choisirLien(cfg, await appeler(cfg, 'api_statut_courrier', { cle, id_courrier }));
+  const r = choisirLien(cfg, await appeler(cfg, 'api_statut_courrier', { cle, id_courrier }));
+  for (const k of ['destinataire_adresse', 'expediteur_adresse']) if (k in r) r[k] = adresseOutil(r[k]);
+  // Le lien de paiement ne sert qu'à un brouillon.
+  if (r.lien_paiement && r.lien_suivi) delete r.lien_paiement;
+  return sansVides(r);
+}
+
+/** Adresse de l'API (« ligne ») au format des outils (« adresse »), champs vides retirés. */
+function adresseOutil(a) {
+  if (!a) return '';
+  const { ligne, ...reste } = a;
+  return sansVides({ ...reste, adresse: ligne });
+}
+
+function sansVides(o) {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v !== null && v !== undefined));
 }
 
 export function annulerBrouillon(cfg, cle, id_courrier) {
@@ -119,7 +142,8 @@ export async function listerCourriers(cfg, cle) {
   }
   const courriers = Object.keys(parN).map(Number).sort((a, b) => a - b)
     .map((n) => parN[n])
-    .filter((c) => c.id && String(c.id).length > 0);
+    .filter((c) => c.id && String(c.id).length > 0)
+    .map(sansVides);
   return { ...reste, courriers };
 }
 

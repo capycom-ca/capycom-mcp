@@ -11,8 +11,8 @@ const TEXTES = {
     permet: 'Cette application pourra :',
     liste: [
       'estimer le prix d\'une lettre',
-      'préparer et créer des courriers (brouillons) au nom de votre compte',
-      'consulter le statut de vos courriers et annuler un brouillon'
+      'préparer des lettres et des envois groupés au nom de votre compte, sans les payer',
+      'voir l\'état, les adresses et le suivi de vos lettres (jamais leur texte), et annuler un brouillon'
     ],
     nePeutPas: 'Elle ne peut pas payer : c\'est vous qui payez sur capycom.ca, après avoir vérifié la lettre et les adresses.',
     cle: 'Votre clé d\'API Capycom',
@@ -21,7 +21,7 @@ const TEXTES = {
     etapesTitre: 'Comment obtenir votre clé',
     etapes: [
       'Connectez-vous à <strong>capycom.ca</strong> (ou créez votre compte).',
-      'Ouvrez <strong>Mon compte</strong>, onglet <strong>« Clé API / MCP »</strong>.',
+      'Ouvrez <strong>Mon espace</strong>, <strong>Mon profil</strong>, puis <strong>« Clé API / MCP »</strong>.',
       'Cliquez sur <strong>Générer</strong>. La clé ne s\'affiche qu\'une fois : copiez-la tout de suite.',
       'Revenez ici et collez-la ci-dessous.'
     ],
@@ -46,8 +46,8 @@ const TEXTES = {
     permet: 'This application will be able to:',
     liste: [
       'estimate the price of a letter',
-      'prepare and create mail items (drafts) on behalf of your account',
-      'check the status of your mail items and cancel a draft'
+      'prepare letters and bulk mailings on behalf of your account, without paying for them',
+      'see the status, addresses and tracking of your letters (never their text), and cancel a draft'
     ],
     nePeutPas: 'It cannot pay: you pay yourself on capycom.ca, after checking the letter and the addresses.',
     cle: 'Your Capycom API key',
@@ -56,7 +56,7 @@ const TEXTES = {
     etapesTitre: 'How to get your key',
     etapes: [
       'Sign in to <strong>capycom.ca</strong> (or create your account).',
-      'Open <strong>My account</strong>, <strong>"API key / MCP"</strong> tab.',
+      'Open <strong>My account</strong>, <strong>My profile</strong>, then <strong>"API key / MCP"</strong>.',
       'Click <strong>Generate</strong>. The key is shown only once: copy it right away.',
       'Come back here and paste it below.'
     ],
@@ -90,39 +90,41 @@ export function choisirLangue(request, url) {
 export const LOGO = 'https://capycom.ca/static/img/logo.svg';
 const SITE = 'https://capycom.ca/';
 
-// Valeurs reprises de capycom.ca (static/css/site.css) : crème, papier, marine, cartes à 22 px, boutons en pilule.
+// Valeurs reprises de capycom.ca (static/css/site.css) : bleu marine, écru, cognac pour le bouton qui fait avancer.
 const CSS = `
-:root{--creme:#f3efe7;--papier:#fbf8f1;--bord:#e9e3d5;--encre:#1c2430;--texte2:#5f5a4f;--texte3:#857f71;--marine:#27406b;--marine-fonce:#1e3256;--marine-pale:#eef1f7;--rouge:#a3312a;--titre:"Newsreader",Georgia,"Times New Roman",serif;--texte:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--creme:#f4efe3;--papier:#ffffff;--bord:#ddd5c3;--bord-champ:#827c70;--encre:#14203a;--texte2:#474c58;--texte3:#5b5e66;--marine:#14233f;--marine-pale:#eceff5;--action:#9a4c1e;--action-fonce:#7c3b15;--rouge:#b01c2e;--marque:"Newsreader",Georgia,"Times New Roman",serif;--titre:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--texte:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--creme);color:var(--encre);font:16px/1.5 var(--texte);-webkit-font-smoothing:antialiased}
 a{color:var(--marine)}h1,h2,p{margin:0}
-:focus-visible{outline:3px solid rgba(39,64,107,.45);outline-offset:2px}
-.entete{display:flex;align-items:center;justify-content:space-between;gap:16px;height:69px;padding:0 24px;background:var(--papier);border-bottom:1px solid var(--bord)}
-.marque{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--encre);font:600 24px/1.4 var(--titre)}
-.marque img{border-radius:4px;display:block}
-.langues{display:inline-flex;background:var(--bord);border-radius:999px;padding:3px;gap:2px}
-.langues a,.langues span{font:600 13px/1.1 var(--texte);color:#6f6a5e;text-decoration:none;padding:5px 11px;border-radius:999px}
-.langues span{background:#fff;color:#1a1a1a;font-weight:700;box-shadow:0 1px 3px rgba(28,25,20,.16)}
+:focus-visible{outline:3px solid rgba(20,35,63,.45);outline-offset:2px}
+.entete{display:flex;align-items:center;justify-content:space-between;gap:16px;height:69px;padding:0 24px;background:var(--marine)}
+.marque{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:600 24px/1.4 var(--marque)}
+.marque img{border-radius:6px;display:block;background:#fff}
+.entete :focus-visible{outline-color:#fff}
+.langues{display:inline-flex;background:rgba(255,255,255,.16);border-radius:10px;padding:3px;gap:2px}
+.langues a,.langues span{font:600 13px/1.1 var(--texte);color:#fff;text-decoration:none;padding:7px 11px;border-radius:8px}
+.langues span{background:#fff;color:var(--encre);font-weight:700}
 main{max-width:600px;margin:0 auto;padding:40px 16px 72px}
-.carte{background:#fff;border:1px solid var(--bord);border-radius:22px;padding:28px;box-shadow:0 30px 60px -40px rgba(28,36,48,.35)}
-.surtitre{font:700 13px/1.4 var(--texte);letter-spacing:1.6px;text-transform:uppercase;color:var(--marine);margin-bottom:10px}
-h1{font:400 34px/1.15 var(--titre);margin-bottom:14px}
+.carte{background:#fff;border:1px solid var(--bord);border-radius:16px;padding:28px}
+.surtitre{font:700 13px/1.4 var(--texte);color:var(--texte2);margin-bottom:10px}
+h1{font:650 30px/1.2 var(--titre);margin-bottom:14px}
 .intro{font-size:17px;color:var(--encre);margin-bottom:12px}
 .carte>p,.carte form>p{margin-bottom:12px}
 .texte2{color:var(--texte2)}
 ul{margin:0 0 14px;padding-left:22px;color:var(--texte2);line-height:1.6}li+li{margin-top:4px}
-.etapes{background:var(--marine-pale);border:1px solid rgba(39,64,107,.14);border-radius:16px;padding:20px 22px;margin:20px 0}
-.etapes h2{font:500 22px/1.25 var(--titre);margin-bottom:10px}
+.etapes{background:var(--marine-pale);border:1px solid rgba(20,35,63,.14);border-radius:16px;padding:20px 22px;margin:20px 0}
+.etapes h2{font:600 19px/1.3 var(--titre);margin-bottom:10px}
 .etapes ol{margin:0 0 16px;padding-left:22px;line-height:1.6}.etapes li+li{margin-top:6px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font:600 16px/1 var(--texte);padding:0 24px;height:52px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
-.btn-plein{background:var(--marine);color:#fff}.btn-plein:hover{background:var(--marine-fonce)}
-.btn-contour{background:transparent;color:var(--encre);border-color:rgba(28,36,48,.22)}.btn-contour:hover{border-color:rgba(28,36,48,.5)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font:600 16px/1 var(--texte);padding:0 24px;height:52px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-plein{background:var(--action);color:#fff}.btn-plein:hover{background:var(--action-fonce)}
+.etapes .btn-plein{background:var(--marine)}.etapes .btn-plein:hover{background:#0d182c}
+.btn-contour{background:transparent;color:var(--encre);border-color:rgba(20,32,58,.22)}.btn-contour:hover{border-color:rgba(20,32,58,.5)}
 .lien-cle{width:100%;white-space:normal;text-align:center;line-height:1.25}
 .lien-cle small{font-weight:500;font-size:13px;opacity:.8}
 .aide{font-size:13px;color:var(--texte3);margin-top:10px}
 label{display:block;font-weight:600;font-size:14px;margin:4px 0 6px}
-input[type=password]{width:100%;font:400 16px/1.4 var(--texte);color:var(--encre);background:#fff;border:1px solid #d9d1bd;border-radius:12px;padding:12px 14px}
-input:focus{outline:none;border-color:var(--marine);box-shadow:0 0 0 3px rgba(39,64,107,.15)}
+input[type=password]{width:100%;font:400 16px/1.4 var(--texte);color:var(--encre);background:#fff;border:1px solid var(--bord-champ);border-radius:10px;padding:12px 14px}
+input:focus{outline:none;border-color:var(--marine);box-shadow:0 0 0 3px rgba(20,35,63,.15)}
 .erreur{background:#f8e9e7;color:var(--rouge);border:1px solid #ecc8c4;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;margin:14px 0 0}
 .actions{display:flex;gap:12px;margin:20px 0 18px;flex-wrap:wrap}
 .actions .btn{flex:1 1 180px}

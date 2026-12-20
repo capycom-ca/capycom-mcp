@@ -41,19 +41,19 @@ test('page de consentement : explication et lien bien visible vers la page de la
   assert.doesNotMatch(csp, /font-src|script-src|connect-src/);
   const h = await r.text();
   assert.match(h, /<a class="btn btn-plein lien-cle" href="https:\/\/capycom\.test\/compte\/cle-api" target="_blank" rel="noopener noreferrer">/);
-  assert.match(h, /Mon compte/);
+  assert.match(h, /Mon profil/);
   assert.match(h, /Clé API \/ MCP/);
   assert.match(h, /Générer/);
   assert.match(h, /ne s'affiche qu'une fois/);
   assert.match(h, /src="https:\/\/capycom\.ca\/static\/img\/logo\.svg"/);
-  assert.match(h, /--marine:#27406b/);
+  assert.match(h, /--marine:#14233f/);
   assert.doesNotMatch(h, /<script|personal_information/i);
   assert.doesNotMatch(h, /<link /i, 'aucune feuille ni police externe');
   const en = await (await pageAutorisation(s, 'en')).text();
   assert.match(en, /lang="en"/);
   assert.match(en, /href="https:\/\/capycom\.test\/compte\/cle-api" target="_blank"/);
   assert.match(en, /How to get your key/);
-  assert.match(en, /My account/);
+  assert.match(en, /My profile/);
   assert.match(en, /shown only once/);
 });
 

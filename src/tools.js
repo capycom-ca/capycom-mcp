@@ -54,7 +54,17 @@ const SCHEMA_DESTINATAIRE_LOT = {
     ville: { type: 'string', description: 'City' },
     province: { type: 'string', description: 'Province or territory: name or postal abbreviation' },
     code_postal: { type: 'string', description: 'Canadian postal code, format A1A 1A1' },
-    champs: { type: 'object', additionalProperties: { type: 'string' }, description: 'Values of this recipient for the fields used in the text, e.g. {"dossier": "A-12"} for {{dossier}}' }
+    champs: { type: 'object', additionalProperties: { type: 'string' }, description: 'Values of this recipient for the fields used in the text, e.g. {"dossier": "A-12"} for {{dossier}}' },
+    lettre: {
+      type: 'object',
+      description: 'A different letter for this recipient (optional). Anything left out comes from the mailing.',
+      properties: {
+        texte: { type: 'string', description: 'Full text of this letter, instead of the shared text; {{field}} also works here' },
+        manuscrit: { type: 'boolean', description: 'Handwritten or not, for this letter only' },
+        recommande: { type: 'boolean', description: 'Registered Mail or not, for this letter only' }
+      },
+      additionalProperties: false
+    }
   },
   required: ['nom', 'adresse', 'ville', 'province', 'code_postal'],
   additionalProperties: false
@@ -124,10 +134,10 @@ export const OUTILS = [
   {
     name: 'capycom_get_mail_status',
     title: 'Check the status of a mailed letter',
-    description: 'Returns the status (draft, paid, accepted, printed, mailed or problem), reference and price of one mail item of the connected Capycom account. Use when the user asks whether their letter was sent.',
+    description: 'Returns the status (draft, paid, accepted, printed, mailed or problem) of one mail item of the connected Capycom account, with the date of each step, its reference, price, tracking page and, for a mailed Registered letter, its Canada Post tracking number. Also returns the sender and recipient addresses in the format capycom_create_draft takes, for another letter to the same person; the text of a past letter is not available. Use when the user asks where their letter is or wants to write to the same person again.',
     inputSchema: {
       type: 'object',
-      properties: { id_courrier: { type: 'string', description: 'Identifier returned when the item was created' } },
+      properties: { id_courrier: { type: 'string', description: 'Identifier returned when the item was created, or the letter reference, such as CAP-001005' } },
       required: ['id_courrier'],
       additionalProperties: false
     },
@@ -136,7 +146,7 @@ export const OUTILS = [
   {
     name: 'capycom_list_mail',
     title: 'List recent mail items',
-    description: 'Returns the five most recent mail items of the connected Capycom account with their status and price.',
+    description: 'Returns the five most recent mail items of the connected Capycom account, each with its recipient, city, date, status, reference, price and tracking page. A letter that belongs to a bulk mailing also carries id_lot.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { title: 'List recent mail items', readOnlyHint: true, destructiveHint: false, openWorldHint: true }
   },
@@ -155,13 +165,13 @@ export const OUTILS = [
   {
     name: 'capycom_create_bulk_mailing',
     title: 'Create a bulk mailing (one letter per recipient)',
-    description: 'Creates up to 100 letters at once on the connected Capycom account from one text with fields such as {{nom}}, {{adresse}}, {{date}} or your own {{field}} filled in for each recipient, with optional handwriting, Registered Mail and color. With simulation set to true, everything is checked and priced and nothing is created. Otherwise the mailing goes to the Capycom team for review; once accepted, the account holder receives an e-mail with a link to pay the total in one payment, and the letters are produced as soon as it is paid. This tool never pays. Requires adresses_confirmees set to true unless simulation is true.',
+    description: 'Creates up to 100 letters at once on the connected Capycom account from one text with fields such as {{nom}}, {{adresse}}, {{date}} or your own {{field}} filled in for each recipient, or a different letter for some recipients, with optional handwriting, Registered Mail and color. With simulation set to true, everything is checked and priced and nothing is created. Otherwise the mailing goes to the Capycom team for review; once accepted, the account holder receives an e-mail with a link to pay the total in one payment, and the letters are produced as soon as it is paid. This tool never pays. Requires adresses_confirmees set to true unless simulation is true.',
     inputSchema: {
       type: 'object',
       properties: {
         expediteur: SCHEMA_ADRESSE,
         destinataires: { type: 'array', minItems: 1, maxItems: 100, items: SCHEMA_DESTINATAIRE_LOT, description: 'The recipients, one letter each' },
-        texte: { type: 'string', description: 'The letter text shared by all recipients, with fields written {{field}} (maximum 20,000 characters). Printed as is: include the salutation, closing and signature.' },
+        texte: { type: 'string', description: 'The letter text shared by all recipients, with fields written {{field}} (maximum 20,000 characters). Printed as is: include the salutation, closing and signature. Optional when pdf_base64 is given or when every recipient has its own letter.' },
         pdf_base64: { type: 'string', description: 'Optional PDF attached to every letter and printed after the text (maximum 5 MB)' },
         manuscrit: OPTION_MANUSCRITE,
         recommande: OPTION_RECOMMANDE,
@@ -172,7 +182,7 @@ export const OUTILS = [
         adresses_confirmees: { type: 'boolean', description: 'Must be true to create the mailing: states that the user confirmed the recipients and the content' },
         cle_idempotence: { type: 'string', description: 'Optional. Calling again with the same value returns the same mailing instead of creating a second one' }
       },
-      required: ['expediteur', 'destinataires', 'texte'],
+      required: ['expediteur', 'destinataires'],
       additionalProperties: false
     },
     annotations: { title: 'Create a bulk mailing (one letter per recipient)', readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
@@ -183,7 +193,7 @@ export const OUTILS = [
     description: 'Returns the status of a bulk mailing of the connected Capycom account (under review, awaiting payment, paid, mailed, declined, cancelled), its total, its payment link once accepted, and each letter with its reference, status and tracking number.',
     inputSchema: {
       type: 'object',
-      properties: { id_lot: { type: 'string', description: 'Identifier returned when the mailing was created' } },
+      properties: { id_lot: { type: 'string', description: 'Identifier returned when the mailing was created, or its reference, such as LOT-00105' } },
       required: ['id_lot'],
       additionalProperties: false
     },
@@ -385,9 +395,9 @@ export async function appelerOutil(nom, args, cfg, cle) {
       const exp = validerAdresse(args.expediteur, 'expediteur');
       if (exp.erreurs.length) return erreurChamps(exp.erreurs);
       const corps = {
-        texte: args.texte,
+        texte: args.texte || '',
         ...champsApi('exp', exp.adresse),
-        destinataires: args.destinataires.map((d) => ({ ...(d.champs || {}), nom: d.nom, ligne: d.adresse, appartement: d.appartement || '', ville: d.ville, province: d.province, code_postal: d.code_postal })),
+        destinataires: args.destinataires.map((d) => ({ ...(d.champs || {}), nom: d.nom, ligne: d.adresse, appartement: d.appartement || '', ville: d.ville, province: d.province, code_postal: d.code_postal, ...(d.lettre ? { lettre: d.lettre } : {}) })),
         manuscrit: !!args.manuscrit,
         recommande: !!args.recommande,
         couleur: !!args.couleur,
@@ -440,7 +450,7 @@ async function creerDepuisModele(args, cfg, cle) {
     avert.push(`Capycom counted ${r.nombre_feuilles} sheet(s) while ${moteur.pages_total} page(s) were sent. Check the summary before paying.`);
   }
   return ok({
-    ...r,
+    ...api.prixUnique(r),
     ...infoVente(cfg),
     modele: id,
     pages_envoyees: moteur.pages_total,

@@ -21,7 +21,7 @@ export function carteServeur(cfg) {
       required: true,
       schemes: ['oauth2', 'bearer'],
       oauth2: { resource_metadata: `${cfg.base}/.well-known/oauth-protected-resource` },
-      bearer: { description: 'Capycom API key (capy_...) from capycom.ca, My account, API key / MCP tab (https://capycom.ca/compte/cle-api)' }
+      bearer: { description: 'Capycom API key (capy_...) from capycom.ca, My account, My profile, API key / MCP (https://capycom.ca/compte/cle-api)' }
     },
     capabilities: { tools: {}, prompts: {} }
   };

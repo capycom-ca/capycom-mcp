@@ -70,7 +70,11 @@ export const OUTILS_MODELES = [
     description: `Checks the answers against a template, fills in the official form or the letter, merges the attachments into one PDF, and returns what is missing, the page count, the recipient and the price before tax. Creates nothing at Capycom and keeps no PDF. To create the draft afterwards, capycom_create_draft takes the same arguments. ${CONFIDENTIEL}`,
     inputSchema: {
       type: 'object',
-      properties: { modele: { type: 'string', description: 'Template id from capycom_list_templates' }, langue: LANGUE, ...CHAMPS_MODELE },
+      properties: {
+        modele: { type: 'string', description: 'Template id from capycom_list_templates' }, langue: LANGUE, ...CHAMPS_MODELE,
+        recommande: { type: 'boolean', description: 'Canada Post Registered Mail: delivered against a signature, tracked online (default false). Adds a fixed price per letter.' },
+        couleur: { type: 'boolean', description: 'Print in color instead of black and white (default false)' }
+      },
       required: ['modele', 'reponses'],
       additionalProperties: false
     },
@@ -195,7 +199,7 @@ export async function traiterModele(args, cfg, sortie, cle) {
   if (sortie === 'creer') {
     const champs = {
       ...champsApi('dest', dest.adresse), ...champsApi('exp', exp.adresse),
-      couleur: false, langue: langue === 'en' ? 'English' : 'Français', canal: 'mcp'
+      couleur: !!args.couleur, recommande: !!args.recommande, langue: langue === 'en' ? 'English' : 'Français', canal: 'mcp'
     };
     if (args.cle_idempotence) champs.cle_idempotence = String(args.cle_idempotence).slice(0, 120);
     // outil et client : en-têtes de statistiques de l'appel à l'API fait par le moteur (voir capycom.js).
@@ -242,7 +246,7 @@ export async function appelerOutilModele(nom, args, cfg) {
       const t = await traiterModele(args, cfg, 'resume');
       if (t.sortie) return t.sortie;
       const { id, langue, exp, dest, moteur, avertissements } = t.donnees;
-      const prix = await api.estimerPrix(cfg, { nombre_feuilles: moteur.pages_total, couleur: false });
+      const prix = await api.estimerPrix(cfg, { nombre_feuilles: moteur.pages_total, couleur: !!args.couleur, recommande: !!args.recommande });
       const sortie = {
         statut: 'ok', modele: id, titre: titrePrompt(id, langue), langue, pret_a_creer: true,
         expediteur: lignes(exp), destinataire: lignes(dest),
@@ -257,7 +261,7 @@ export async function appelerOutilModele(nom, args, cfg) {
           : tr(langue, 'Montrez à l’utilisateur le texte de la lettre (apercu_texte), le destinataire, le nombre de pages et le prix. Après sa confirmation, appelez capycom_create_draft avec les mêmes arguments et adresses_confirmees à true. L’utilisateur paie ensuite sur capycom.ca; la lettre est imprimée et postée telle quelle.', 'Show the user the text of the letter (apercu_texte), the recipient, the number of pages and the price. After the user confirms, call capycom_create_draft with the same arguments and adresses_confirmees true. The user then pays on capycom.ca; the letter is printed and mailed as is.')
       };
       if (Array.isArray(moteur.apercu) && moteur.apercu.length) sortie.apercu_texte = moteur.apercu;
-      if (prix.statut === 'ok') { sortie.prix = prix; sortie.remarque_prix = tr(langue, 'Impression noir et blanc, enveloppe et timbres inclus. Le prix exact est donné à la création du brouillon.', 'Black and white printing, envelope and stamps included. The exact price is returned when the draft is created.'); }
+      if (prix.statut === 'ok') { sortie.prix = prix; sortie.remarque_prix = tr(langue, 'Impression, enveloppe et timbres inclus. Le prix exact est donné à la création du brouillon.', 'Printing, envelope and stamps included. The exact price is returned when the draft is created.'); }
       else sortie.avertissements.push(tr(langue, `Estimation du prix indisponible : ${prix.message || prix.erreur}`, `Price estimate unavailable: ${prix.message || prix.erreur}`));
       return ok(sortie);
     }

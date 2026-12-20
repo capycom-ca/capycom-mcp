@@ -8,7 +8,7 @@ Règles pour qui écrit à partir de ce fichier :
 - Pas de conseil juridique, fiscal ou financier. Pour les formulaires officiels, renvoyer vers la page officielle (liens dans `modeles/definitions/<id>.json`, champ `liensOfficiels`) et reprendre les mises en garde (champ `avertissements`).
 - Les faits sur chaque modèle (titre, description, mots-clés, étapes, pièces à joindre, destinataires) sont dans `modeles/definitions/<id>.json`. Le champ `seo` donne les mots-clés visés.
 
-Dernière mise à jour : 2026-10-23
+Dernière mise à jour : 2026-12-19
 
 ## Le service de base (En ligne)
 
@@ -39,9 +39,11 @@ Idées d'articles : un article par modèle (à quoi sert la lettre, quand l'envo
 
 ## Envoyer une lettre depuis une IA, par MCP (En ligne)
 
-- Capycom a un serveur MCP : `https://mcp.capycom.ca/mcp`. Dans Claude (et d'autres assistants compatibles MCP), on ajoute Capycom comme connecteur, on se connecte avec une clé d'API créée sur capycom.ca (Mon compte, onglet « Clé API / MCP »).
+- Capycom a un serveur MCP : `https://mcp.capycom.ca/mcp`. Dans Claude (et d'autres assistants compatibles MCP), on ajoute Capycom comme connecteur, on se connecte avec une clé d'API créée sur capycom.ca (Mon espace, Mon profil, « Clé API / MCP »).
 - L'assistant rédige la lettre, vérifie les adresses, annonce le prix avant taxes, crée le brouillon et donne un lien de paiement. **L'IA ne paie jamais** : la personne vérifie et paie elle-même sur capycom.ca.
-- Outils en ligne : estimer le prix, préparer la lettre (mise en page, aperçu), créer le courrier, voir son statut, lister ses derniers courriers, annuler un brouillon.
+- Outils en ligne : estimer le prix, préparer la lettre (mise en page, aperçu), créer le courrier, voir son statut et sa page de suivi (aussi par référence `CAP-…`), lister ses derniers courriers, annuler un brouillon, créer et suivre un envoi groupé.
+- Options : couleur, lettre recommandée, lettre écrite à la main.
+- Réécrire à la même personne : l'assistant reprend les adresses d'une lettre passée, jamais son texte.
 - Limite : 20 courriers par jour et par clé. Le contenu des lettres n'est ni stocké ni journalisé par le serveur. Code public : `https://github.com/capycom-ca/capycom-mcp`.
 - Page dédiée : `https://capycom.ca/ia`.
 - Exemples de demandes : « Rédige ma résiliation pour mon forfait internet et envoie-la », « Envoie ce PDF signé à mon propriétaire ».
@@ -51,6 +53,19 @@ Idées d'articles : un article par modèle (à quoi sert la lettre, quand l'envo
 - API HTTP avec clé (mêmes actions que le MCP : estimer, créer, statut, lister, annuler), idempotence pour ne pas envoyer deux fois la même lettre.
 - Pour automatiser l'envoi de courrier depuis un outil (Make, n8n, un logiciel maison). Documentation : `https://capycom.ca/ia`.
 
-## Modèles remplis par l'IA (À venir)
+## Modèles remplis par l'IA (En ligne)
 
-- Outils MCP `capycom_list_templates`, `capycom_describe_template`, `capycom_check_template` : l'assistant remplit un RC66 ou une contestation de crédit en posant les questions, puis crée le courrier. Code prêt, pas encore en service. Ne pas le présenter comme disponible.
+- L'assistant remplit une résiliation, un RC66 ou une contestation de dossier de crédit en posant les questions, puis crée le courrier. Dans ChatGPT, le RC66 n'est pas proposé.
+
+## Lettre écrite à la main (En ligne)
+
+- Une vraie personne recopie le texte au stylo noir. Prix au mot, en plus du prix normal. Alphabet latin seulement, et seulement pour un texte écrit en ligne : un PDF est toujours imprimé. Ne promettre aucun délai.
+
+## Envois groupés (En ligne)
+
+- Jusqu'à 100 lettres en une fois, avec un seul paiement : un texte commun avec des champs, ou une lettre différente par destinataire. L'équipe de Capycom vérifie l'envoi, puis le client reçoit le lien de paiement par courriel. Sur le site, par l'API ou depuis une IA.
+
+## Espace client et suivi (En ligne)
+
+- « Mes lettres » : destinataire, état, date et prix de chaque lettre. « Réécrire à » prépare une nouvelle lettre pour la même personne, sans reprendre le texte.
+- Suivre une lettre sans se connecter : `https://capycom.ca/suivi-du-courrier`, avec son courriel. Le lien est envoyé seulement à l'adresse donnée au paiement.

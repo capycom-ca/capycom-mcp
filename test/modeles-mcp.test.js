@@ -298,7 +298,9 @@ test('capycom_create_draft avec modele : exige la confirmation, refuse deux sour
 
 test('capycom_create_draft avec modele credit (TransUnion) et résiliation : un courrier chacun', async () => {
   const { s, jeton, fermer } = await session();
-  const tu = sj(await appelOutil(s, jeton, 'capycom_create_draft', { modele: 'credit', reponses: cas1('cr-tu-6comptes-sig').v, bureau: 'tu', ...SIG, adresses_confirmees: true }));
+  const tu = sj(await appelOutil(s, jeton, 'capycom_create_draft', { modele: 'credit', reponses: cas1('cr-tu-6comptes-sig').v, bureau: 'tu', ...SIG, recommande: true, couleur: true, adresses_confirmees: true }));
+  // Options jamais perdues avec un modèle : sinon la lettre partirait en courrier simple.
+  assert.deepEqual([s.mock.etat.derniers.api_creer_courrier.recommande, s.mock.etat.derniers.api_creer_courrier.couleur], [true, true]);
   assert.equal(tu.statut, 'ok', JSON.stringify(tu));
   assert.equal(s.mock.etat.derniers.api_creer_courrier.pdf.filename, 'credit-tu.pdf');
   assert.match(s.mock.etat.derniers.api_creer_courrier.dest_nom, /TransUnion/);

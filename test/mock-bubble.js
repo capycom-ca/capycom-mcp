@@ -63,7 +63,10 @@ export function creerMock() {
     if (nom === 'api_statut_courrier') {
       const c = courriers.get(corps.id_courrier);
       if (!c) return rep({ statut: 'erreur', erreur: 'introuvable', message: 'Not found', message_fr: 'Introuvable' });
-      return rep({ ...c.reponse, statut_courrier: c.statut });
+      return rep({
+        ...c.reponse, statut_courrier: c.statut, cree_le: '2026-12-19 10:00', paye_le: '', numero_suivi: '', lien_suivi: c.statut === 'brouillon' ? '' : 'https://capycom.test/suivi/j',
+        destinataire_adresse: { nom: 'Bell Canada', ligne: '1 rue Exemple', appartement: '', ville: 'Montréal', province: 'QC', code_postal: 'H2X 1Y4', pays: '' }
+      });
     }
     if (nom === 'api_annuler_brouillon') {
       const c = courriers.get(corps.id_courrier);
