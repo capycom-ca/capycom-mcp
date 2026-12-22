@@ -25,7 +25,7 @@ GLAMA_CLAIM = "glama_claim_rrYq9-BYffctN2DDYoAxwZFCI63-fNmv"
 
 # Bouton « Continuer sans compte » : clé de site du widget Cloudflare Turnstile (publique). Vide = pas de bouton, page inchangée.
 # La clé SECRÈTE du widget ne va jamais ici : seulement dans Coolify, variable TURNSTILE_SECRET de capycom.ca.
-TURNSTILE_SITE_KEY = ""
+TURNSTILE_SITE_KEY = "0x4AAAAAAG8nmQbkxkHQ0SQI"
 
 # Moteur des modèles (formulaires officiels remplis) : service Node hébergé sur le Coolify d'Adel, publié par Cloudflare Tunnel.
 # Adresse publique du moteur, sans barre finale. Vide = les outils de modèles répondent « moteur_non_configure ».
