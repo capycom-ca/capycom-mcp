@@ -3,6 +3,7 @@
 import { OUTILS, appelerOutil } from './tools.js';
 import { listerPrompts, lirePrompt } from './outils-modeles.js';
 import { versionRestreinte, texteRestreint } from './profil.js';
+import { outilsInvite, instructionsInvite, OUTILS_REFUSES } from './invite.js';
 
 export const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 export const INFO = {
@@ -24,12 +25,12 @@ async function traiter(msg, cfg, cle) {
     case 'initialize': {
       const demande = msg.params?.protocolVersion;
       const version = VERSIONS.includes(demande) ? demande : VERSIONS[0];
-      return rpcOk(msg.id, { protocolVersion: version, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: INFO, instructions: cfg.restreint ? texteRestreint(INSTRUCTIONS) : INSTRUCTIONS });
+      return rpcOk(msg.id, { protocolVersion: version, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: INFO, instructions: cfg.invite ? instructionsInvite(texteRestreint(INSTRUCTIONS)) : cfg.restreint ? texteRestreint(INSTRUCTIONS) : INSTRUCTIONS });
     }
     case 'ping':
       return notification ? null : rpcOk(msg.id, {});
     case 'tools/list':
-      return rpcOk(msg.id, { tools: cfg.restreint ? versionRestreinte(OUTILS) : OUTILS });
+      return rpcOk(msg.id, { tools: cfg.invite ? outilsInvite(versionRestreinte(OUTILS)) : cfg.restreint ? versionRestreinte(OUTILS) : OUTILS });
     case 'prompts/list':
       return rpcOk(msg.id, { prompts: listerPrompts(cfg) });
     case 'prompts/get': {
@@ -39,6 +40,7 @@ async function traiter(msg, cfg, cle) {
     }
     case 'tools/call': {
       const nom = msg.params?.name;
+      if (cfg.invite && OUTILS_REFUSES.includes(nom)) return rpcErreur(msg.id, -32602, `Not available without a Capycom account: ${nom}`);
       const r = await appelerOutil(nom, msg.params?.arguments, cfg, cle);
       if (r === null) return rpcErreur(msg.id, -32602, `Unknown tool: ${String(nom).slice(0, 80)}`);
       return rpcOk(msg.id, r);

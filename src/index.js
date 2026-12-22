@@ -5,6 +5,7 @@ import { lireConfig } from './config.js';
 import { json, metadonneesRessource, metadonneesServeur, enregistrer, autoriser, jeton, identiteDepuisJeton } from './oauth.js';
 import { appliquerProfil } from './profil.js';
 import { repondreMcp, INFO } from './mcp.js';
+import { appliquerInvite } from './invite.js';
 
 /**
  * Carte du serveur (proposition SEP-2127 « MCP Server Cards », statut Final ; schéma détaillé encore expérimental).
@@ -105,7 +106,7 @@ export async function traiterRequete(request, env, extra = {}) {
       return json({ error: present ? 'invalid_token' : 'unauthorized', error_description: 'Authentication required' }, 401, { 'www-authenticate': h });
     }
     // client : nom court du client IA, envoyé à l'API dans X-Capycom-Client (statistiques du site).
-    return repondreMcp(request, { ...appliquerProfil(cfg, identite.cid), client: identite.client || '' }, cle);
+    return repondreMcp(request, { ...appliquerInvite(appliquerProfil(cfg, identite.cid), cle), client: identite.client || '' }, cle);
   }
   return json({ error: 'not_found' }, 404);
 }

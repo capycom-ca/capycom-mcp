@@ -33,7 +33,14 @@ const TEXTES = {
     autoriser: 'Autoriser',
     annuler: 'Annuler',
     autreLangue: 'English',
+    inviteTitre: 'Continuer sans compte',
+    inviteTexte: 'Sans clé ni inscription. L\'application pourra préparer jusqu\'à 3 lettres par 24 heures et ne verra que celles-là. Vous vérifiez et payez chaque lettre sur capycom.ca. Une lettre non payée est supprimée après 24 heures.',
+    inviteBouton: 'Continuer sans compte',
+    inviteSansScript: 'Ce choix demande JavaScript, pour le test anti-robot. Vous pouvez aussi vous connecter avec une clé, ci-dessous.',
+    inviteOu: 'Ou avec votre compte Capycom',
     erreurs: {
+      invite_robot: 'Le test anti-robot n\'a pas réussi. Attendez qu\'il soit terminé, puis réessayez.',
+      invite_ferme: 'L\'accès sans compte n\'est pas disponible pour le moment. Vous pouvez vous connecter avec une clé d\'API.',
       cle_invalide: 'Cette clé n\'est pas reconnue. Vérifiez qu\'elle est complète et qu\'elle n\'a pas été remplacée par une nouvelle.',
       cle_vide: 'Collez votre clé d\'API.',
       indisponible: 'Capycom ne répond pas pour le moment. Réessayez dans quelques minutes.',
@@ -68,7 +75,14 @@ const TEXTES = {
     autoriser: 'Authorize',
     annuler: 'Cancel',
     autreLangue: 'Français',
+    inviteTitre: 'Continue without an account',
+    inviteTexte: 'No key, no sign-up. The application can prepare up to 3 letters per 24 hours and sees only those. You check and pay for each letter on capycom.ca. An unpaid letter is deleted after 24 hours.',
+    inviteBouton: 'Continue without an account',
+    inviteSansScript: 'This option needs JavaScript for the anti-robot check. You can also connect with a key, below.',
+    inviteOu: 'Or with your Capycom account',
     erreurs: {
+      invite_robot: 'The anti-robot check did not succeed. Wait until it is finished, then try again.',
+      invite_ferme: 'Access without an account is not available right now. You can connect with an API key.',
       cle_invalide: 'This key is not recognized. Check that it is complete and has not been replaced by a newer one.',
       cle_vide: 'Paste your API key.',
       indisponible: 'Capycom is not answering right now. Try again in a few minutes.',
@@ -150,10 +164,30 @@ function tete(lang, titre) {
 <meta name="robots" content="noindex"><title>${esc(titre)} | Capycom</title><style>${CSS}</style></head>`;
 }
 
-export function pageConsentement({ lang, nomClient, hoteRetour, req, lienAide, action, erreur }) {
+/** Bloc « Continuer sans compte ». Vide (page inchangée) tant que la clé de site Turnstile n'est pas configurée. */
+function blocInvite({ T, lang, req, action, turnstile, msg }) {
+  if (!turnstile) return '';
+  return `<style>.invite{border:1px solid var(--bord);border-radius:16px;padding:20px 22px;margin:20px 0}.invite h2,.ou{font:600 19px/1.3 var(--titre);margin-bottom:10px}.invite .btn{width:100%}.cf-turnstile{min-height:65px;margin:14px 0}@media (max-width:520px){.invite{border:0;padding:0}}@media (max-width:379px){.cf-turnstile{margin:14px -20px}}</style>
+<section class="invite" aria-labelledby="invite-titre">
+<h2 id="invite-titre">${esc(T.inviteTitre)}</h2>
+<p class="texte2">${esc(T.inviteTexte)}</p>
+${msg ? `<p class="erreur" role="alert">${esc(msg)}</p>` : ''}
+<form method="post" action="${esc(action)}">
+<input type="hidden" name="req" value="${esc(req)}"><input type="hidden" name="lang" value="${lang}">
+<div class="cf-turnstile" data-sitekey="${esc(turnstile)}" data-action="invite" data-language="${lang}" data-theme="light" data-size="flexible"></div>
+<noscript><p class="aide">${esc(T.inviteSansScript)}</p></noscript>
+<button class="btn btn-plein" type="submit" name="decision" value="invite">${esc(T.inviteBouton)}</button>
+</form></section>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<h2 class="ou">${esc(T.inviteOu)}</h2>
+`;
+}
+
+export function pageConsentement({ lang, nomClient, hoteRetour, req, lienAide, action, erreur, turnstile }) {
   const T = TEXTES[lang];
   const autre = lang === 'fr' ? 'en' : 'fr';
-  const msg = erreur ? T.erreurs[erreur] || T.erreurs.cle_invalide : '';
+  const erreurInvite = String(erreur || '').startsWith('invite_');
+  const msg = erreur && !erreurInvite ? T.erreurs[erreur] || T.erreurs.cle_invalide : '';
   return `${tete(lang, T.titre)}
 <body>${entete(lang, `${esc(action)}?req=${encodeURIComponent(req)}&amp;lang=${autre}`)}
 <main><div class="carte">
@@ -163,7 +197,7 @@ export function pageConsentement({ lang, nomClient, hoteRetour, req, lienAide, a
 <p>${esc(T.permet)}</p>
 <ul>${T.liste.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 <p class="texte2">${esc(T.nePeutPas)}</p>
-<section class="etapes" aria-labelledby="etapes-titre">
+${blocInvite({ T, lang, req, action, turnstile, msg: erreurInvite ? T.erreurs[erreur] : '' })}<section class="etapes" aria-labelledby="etapes-titre">
 <h2 id="etapes-titre">${esc(T.etapesTitre)}</h2>
 <ol>${T.etapes.map((x) => `<li>${x}</li>`).join('')}</ol>
 <a class="btn btn-plein lien-cle" href="${esc(lienAide)}" target="_blank" rel="noopener noreferrer">${esc(T.lienCle)} <small>${esc(T.nouvelOnglet)}</small></a>

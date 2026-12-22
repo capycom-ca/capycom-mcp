@@ -102,6 +102,11 @@ export function annulerLot(cfg, cle, id_lot) {
   return appeler(cfg, 'api_annuler_lot', { cle, id_lot });
 }
 
+/** Accès sans compte : capycom.ca vérifie le test anti-robot et renvoie une clé d'invité (« capyi_ »). */
+export function creerInvite(cfg, turnstile, langue) {
+  return appeler(cfg, 'api_creer_invite', { turnstile, langue });
+}
+
 export async function creerCourrier(cfg, cle, champs) {
   const rep = await appeler(cfg, 'api_creer_courrier', { cle, ...champs });
   return choisirLien(cfg, rep);

@@ -39,6 +39,9 @@ export function lireConfig(env, request, extra = {}) {
     defiMuse: String(env.MUSE_CHALLENGE || '').trim(),
     // Jeton de revendication de la fiche Glama (public, lié au compte Glama).
     revendicationGlama: String(env.GLAMA_CLAIM || '').trim(),
+    // Clé de site Cloudflare Turnstile (publique) du bouton « Continuer sans compte ». Vide = pas de bouton, page inchangée.
+    // La clé secrète est seulement sur capycom.ca, qui vérifie le test et crée l'accès invité.
+    turnstileSite: String(env.TURNSTILE_SITE_KEY || '').trim(),
     redirections: listeRedirections.length ? listeRedirections : REDIRECTIONS_PAR_DEFAUT,
     fetch: extra.fetch || ((...a) => fetch(...a)),
     maintenant: extra.maintenant || (() => Math.floor(Date.now() / 1000))

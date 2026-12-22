@@ -4,6 +4,7 @@
 // Noms anglais préfixés capycom_ depuis 0.3.0 ; les anciens noms français restent acceptés par tools/call (ALIAS).
 
 import * as api from './capycom.js';
+import { etapeInvite } from './invite.js';
 import { composer, mettreEnPage, apercuTexte, aujourdhuiOttawa, champsApi, validerAdresse, LIMITES } from './lettre.js';
 import { versBase64, depuisBase64, compterPages } from './pdf.js';
 import { OUTILS_MODELES, CHAMPS_MODELE, appelerOutilModele, traiterModele } from './outils-modeles.js';
@@ -367,7 +368,7 @@ export async function appelerOutil(nom, args, cfg, cle) {
         ...r,
         ...infoVente(cfg),
         avertissements: c.avertissements,
-        etape_suivante: langue === 'en'
+        etape_suivante: cfg.invite ? etapeInvite(langue) : langue === 'en'
           ? 'The item is a draft. It is printed and mailed only after the account holder opens lien_paiement, signs in, checks the summary and pays.'
           : 'Le courrier est un brouillon. Il est imprimé et posté seulement après que le titulaire du compte a ouvert lien_paiement, s\'est connecté, a vérifié le récapitulatif et a payé.'
       });
@@ -455,7 +456,7 @@ async function creerDepuisModele(args, cfg, cle) {
     modele: id,
     pages_envoyees: moteur.pages_total,
     avertissements: avert,
-    etape_suivante: langue === 'en'
+    etape_suivante: cfg.invite ? etapeInvite(langue) : langue === 'en'
       ? 'The item is a draft. It is printed and mailed as shown only after the account holder opens lien_paiement, signs in, checks the summary and pays.'
       : 'Le courrier est un brouillon. Il est imprimé et posté tel quel seulement après que le titulaire du compte a ouvert lien_paiement, s\'est connecté, a vérifié le récapitulatif et a payé.'
   });

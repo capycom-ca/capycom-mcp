@@ -13,7 +13,11 @@ export function estClientRestreint(cid) {
 
 /** Renvoie une copie de cfg avec le profil restreint appliqué (modèles filtrés, drapeau restreint). */
 export function appliquerProfil(cfg, cid) {
-  if (!estClientRestreint(cid)) return cfg;
+  return estClientRestreint(cid) ? restreindre(cfg) : cfg;
+}
+
+/** Profil sans identifiant gouvernemental, quel que soit le client (ChatGPT et accès sans compte). */
+export function restreindre(cfg) {
   const restants = modelesActifs({ MODELES_ACTIFS: cfg.modelesActifs }).filter((m) => !MODELES_EXCLUS.includes(m));
   return { ...cfg, restreint: true, modelesActifs: (restants.length ? restants : ['resiliation']).join(',') };
 }

@@ -5,7 +5,8 @@
 import { sceller, ouvrir, sha256b64u } from './crypto.js';
 import { DUREE } from './config.js';
 import { pageConsentement, pageErreur, choisirLangue, TEXTES } from './consent.js';
-import { listerCourriers, nomClientCourt } from './capycom.js';
+import { listerCourriers, creerInvite, nomClientCourt } from './capycom.js';
+import { estCleInvite } from './invite.js';
 
 const JSON_HDR = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const HTML_HDR = {
@@ -21,7 +22,18 @@ const HTML_HDR = {
 export function json(corps, statut = 200, extra = {}) {
   return new Response(JSON.stringify(corps), { status: statut, headers: { ...JSON_HDR, ...extra } });
 }
-function html(corps, statut = 200) { return new Response(corps, { status: statut, headers: HTML_HDR }); }
+function html(corps, statut = 200, extra = {}) { return new Response(corps, { status: statut, headers: { ...HTML_HDR, ...extra } }); }
+
+/** En-têtes de la page de connexion : le test anti-robot de Cloudflare n'est autorisé que si le bouton invité est actif. */
+function entetesConsentement(cfg) {
+  if (!cfg.turnstileSite) return {};
+  const cf = 'https://challenges.cloudflare.com';
+  return {
+    'content-security-policy': `${HTML_HDR['content-security-policy']}; script-src ${cf}; frame-src ${cf}`,
+    // Turnstile vérifie le nom du site ; l'adresse complète n'est jamais transmise.
+    'referrer-policy': 'strict-origin'
+  };
+}
 
 /* ---------- découverte ---------- */
 
@@ -198,7 +210,7 @@ async function autoriserGet(request, cfg, url, lang) {
   if (p.get('req')) {
     const r = await ouvrir(cfg.secret, 'req', p.get('req'), cfg.maintenant());
     if (!r) return html(pageErreur(lang, TEXTES[lang].titre, TEXTES[lang].erreurs.expire), 400);
-    return html(pageConsentement({ lang, nomClient: r.nom, hoteRetour: new URL(r.ru).host, req: p.get('req'), lienAide: lienAide(cfg), action: `${cfg.base}/authorize` }));
+    return html(pageConsentement({ lang, nomClient: r.nom, hoteRetour: new URL(r.ru).host, req: p.get('req'), lienAide: lienAide(cfg), action: `${cfg.base}/authorize`, turnstile: cfg.turnstileSite }), 200, entetesConsentement(cfg));
   }
   const erreurPage = (d) => html(pageErreur(lang, lang === 'fr' ? 'Demande invalide' : 'Invalid request', d), 400);
   const ru = p.get('redirect_uri') || '';
@@ -212,7 +224,7 @@ async function autoriserGet(request, cfg, url, lang) {
     cid: p.get('client_id'), ru, cc: p.get('code_challenge'), st: (p.get('state') || '').slice(0, 1000),
     nom: client.nom, exp: cfg.maintenant() + DUREE.requete
   });
-  return html(pageConsentement({ lang, nomClient: client.nom, hoteRetour: new URL(ru).host, req, lienAide: lienAide(cfg), action: `${cfg.base}/authorize` }));
+  return html(pageConsentement({ lang, nomClient: client.nom, hoteRetour: new URL(ru).host, req, lienAide: lienAide(cfg), action: `${cfg.base}/authorize`, turnstile: cfg.turnstileSite }), 200, entetesConsentement(cfg));
 }
 
 async function autoriserPost(request, cfg, langDefaut) {
@@ -227,11 +239,16 @@ async function autoriserPost(request, cfg, langDefaut) {
   if (form.get('decision') === 'non') {
     return Response.redirect(urlRetour(r.ru, { error: 'access_denied', state: r.st, iss: cfg.base }), 302);
   }
-  const rendre = (erreur, statut = 200) => html(pageConsentement({ lang, nomClient: r.nom, hoteRetour: new URL(r.ru).host, req, lienAide: lienAide(cfg), action: `${cfg.base}/authorize`, erreur }), statut);
+  const rendre = (erreur, statut = 200) => html(pageConsentement({ lang, nomClient: r.nom, hoteRetour: new URL(r.ru).host, req, lienAide: lienAide(cfg), action: `${cfg.base}/authorize`, erreur, turnstile: cfg.turnstileSite }), statut, entetesConsentement(cfg));
+
+  if (form.get('decision') === 'invite') return autoriserInvite(cfg, form, r, lang, rendre);
 
   const cle = String(form.get('cle') || '').trim();
   if (!cle) return rendre('cle_vide', 400);
   if (cle.length < 16 || cle.length > 300 || !/^[A-Za-z0-9._~+/=-]+$/.test(cle)) return rendre('cle_invalide', 400);
+
+  // Une clé d'invité ne se colle pas : elle vient seulement du bouton.
+  if (estCleInvite(cle)) return rendre('cle_invalide', 400);
 
   // La clé est vérifiée auprès de Capycom, puis seulement transportée (chiffrée) dans le code.
   // En-têtes de statistiques : outil « oauth_connexion », client tel que déclaré (ou domaine de retour).
@@ -242,6 +259,19 @@ async function autoriserPost(request, cfg, langDefaut) {
 
   // cn : nom court du client, transporté chiffré jusqu'aux jetons (rien n'est stocké).
   const code = await sceller(cfg.secret, 'code', { k: cle, cid: r.cid, cn: client, ru: r.ru, cc: r.cc, exp: cfg.maintenant() + DUREE.code });
+  return Response.redirect(urlRetour(r.ru, { code, state: r.st, iss: cfg.base }), 302);
+}
+
+/** « Continuer sans compte » : accès anonyme, limité par capycom.ca, transporté chiffré comme une clé. */
+async function autoriserInvite(cfg, form, r, lang, rendre) {
+  if (!cfg.turnstileSite) return rendre('invite_ferme', 400);
+  const test = String(form.get('cf-turnstile-response') || '');
+  if (!test || test.length > 2048) return rendre('invite_robot', 400);
+  const client = nomClientStats(r.nom, r.ru);
+  const rep = await creerInvite({ ...cfg, outil: 'oauth_connexion', client }, test, lang);
+  if (rep.erreur === 'test_robot') return rendre('invite_robot', 400);
+  if (rep.statut !== 'ok' || !estCleInvite(rep.cle)) return rendre('invite_ferme', 502);
+  const code = await sceller(cfg.secret, 'code', { k: rep.cle, cid: r.cid, cn: client, ru: r.ru, cc: r.cc, exp: cfg.maintenant() + DUREE.code });
   return Response.redirect(urlRetour(r.ru, { code, state: r.st, iss: cfg.base }), 302);
 }
 

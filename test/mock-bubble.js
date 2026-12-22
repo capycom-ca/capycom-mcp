@@ -1,6 +1,7 @@
 // Faux serveur Capycom (Bubble) pour les tests : ne contacte aucun vrai service.
 
 export const CLE_VALIDE = 'cle-test-0123456789abcdefghijklmnop';
+export const CLE_INVITE = 'capyi_' + 'a1b2c3d4e5'.repeat(4);
 export const API = 'https://capycom.test/version-test/api/1.1/wf';
 
 export function creerMock() {
@@ -29,7 +30,12 @@ export function creerMock() {
       const prix = corps.couleur ? n * 1.2 : n * 0.5;
       return rep({ statut: 'ok', nombre_feuilles: n, couleur: !!corps.couleur, enveloppe: 'petite', montant_enveloppe: 0.3, montant_feuilles: prix, nombre_timbres: 1, montant_timbres: 2.5600000000000005, total_avant_taxes: 3.3600000000000003 + (n - 1) * 0.5, devise: 'CAD' });
     }
-    if (corps.cle !== CLE_VALIDE) return refuse();
+    if (nom === 'api_creer_invite') {
+      if (etat.invitesFermes) return rep({ statut: 'erreur', erreur: 'invites_fermes', message: 'Closed', message_fr: 'Fermé' });
+      if (corps.turnstile !== 'test-reussi') return rep({ statut: 'erreur', erreur: 'test_robot', message: 'Robot', message_fr: 'Robot' });
+      return rep({ statut: 'ok', cle: CLE_INVITE });
+    }
+    if (corps.cle !== CLE_VALIDE && corps.cle !== CLE_INVITE) return refuse();
 
     if (nom === 'api_creer_courrier') {
       if (corps.manuscrit && corps.texte && !corps.pdf) {
