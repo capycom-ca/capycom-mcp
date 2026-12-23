@@ -35,10 +35,10 @@ const naissance = () => ({ piece: 'naissance', base64: JPEG_B64, nom: 'naissance
 
 /* ---------- catalogue et description ---------- */
 
-test('capycom_list_templates : les trois modèles du pilote, FR et EN, rien n\'est créé', async () => {
+test('capycom_list_templates : les modèles proposés (pilote et formulaires de l\'ARC), FR et EN, rien n\'est créé', async () => {
   const { s, jeton, fermer } = await session();
   const fr = await appelOutil(s, jeton, 'capycom_list_templates', {});
-  assert.deepEqual(sj(fr).modeles.map((m) => m.id), ['rc66', 'credit', 'resiliation']);
+  assert.deepEqual(sj(fr).modeles.map((m) => m.id), ['rc66', 'credit', 'resiliation', 'rc325-changement-adresse', 't1-adj', 'rc592', 'rc65', 'rc4288', 'aut-01']);
   assert.equal(sj(fr).modeles[0].type, 'official_form');
   assert.equal(sj(fr).modeles[0].signature, 'required');
   assert.match(sj(fr).modeles[0].titre, /Allocation canadienne/);
@@ -344,7 +344,7 @@ test('prompts/list et prompts/get : un scénario par modèle, avec les consignes
   const init = await rpc(s, jeton, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } });
   assert.ok(init.corps.result.capabilities.prompts);
   const l = (await rpc(s, jeton, 'prompts/list')).corps.result.prompts;
-  assert.deepEqual(l.map((p) => p.name), ['rc66', 'credit', 'resiliation']);
+  assert.deepEqual(l.map((p) => p.name), ['rc66', 'credit', 'resiliation', 'rc325-changement-adresse', 't1-adj', 'rc592', 'rc65', 'rc4288', 'aut-01']);
   assert.match(l[0].title, /RC66/);
   assert.equal(l[0].arguments[0].name, 'langue');
   const g = (await rpc(s, jeton, 'prompts/get', { name: 'rc66', arguments: { langue: 'fr' } })).corps.result;
@@ -405,4 +405,35 @@ test('manques : pas de doublons, date mal formatée signalée ; le serveur moteu
     assert.equal(j.statut, 'ok');
     assert.ok(Array.isArray(j.apercu) && j.apercu.length > 3);
   } finally { srv.close(); }
+});
+
+/* ---------- formulaires de l'ARC remplis comme une lettre (T1-ADJ, RC592, RC65, RC4288, AUT-01, RC325) ---------- */
+
+const T1ADJ = {
+  exp_nom: 'Julie Gagnon', exp_ligne: '12 rue des Érables', exp_ville: 'Gatineau', exp_prov: 'QC', exp_cp: 'J8X 1A1',
+  nas: '046 454 286', annee: '2025', adresse: 'meme', nb: '1',
+  l1_no: '21900', l1_nom: 'Frais de déménagement', l1_avant: '0', l1_apres: '1250', centre: 'sudbury'
+};
+
+test('formulaires de l\'ARC : décrits, signature exigée, destinataire tiré du centre fiscal, rien créé', async () => {
+  const { s, jeton, fermer } = await session();
+  for (const id of ['rc325-changement-adresse', 't1-adj', 'rc592', 'rc65', 'rc4288', 'aut-01']) {
+    const d = sj(await appelOutil(s, jeton, 'capycom_describe_template', { modele: id }));
+    assert.equal(d.type, 'official_form', id);
+    assert.equal(d.signature.requise, true, id);
+    assert.ok(d.questions[0].champs.some((c) => c.id === 'centre' && c.valeurs.length >= 1), id + ' : choix du centre');
+  }
+  const sansSig = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 't1-adj', reponses: T1ADJ, langue: 'fr' }));
+  assert.equal(sansSig.statut, 'incomplet');
+  assert.ok(sansSig.manquants.some((m) => m.etape === 'signature'));
+  assert.ok(!sansSig.manquants.some((m) => m.champs.some((c) => /^dest_/.test(c.id))), 'le destinataire vient du centre : ' + JSON.stringify(sansSig.manquants));
+  const r = await appelOutil(s, jeton, 'capycom_check_template', { modele: 't1-adj', reponses: T1ADJ, langue: 'fr', ...SIG });
+  const o = sj(r);
+  assert.equal(r.isError, undefined, JSON.stringify(o));
+  assert.equal(o.statut, 'ok', JSON.stringify(o));
+  assert.equal(o.documents[0].pages, 1);
+  assert.match(o.destinataire.join(' '), /Sudbury/);
+  assert.match(o.expediteur[0], /Gagnon/);
+  assert.equal(s.mock.appels.filter((a) => a.nom === 'api_creer_courrier').length, 0);
+  await fermer();
 });

@@ -1,11 +1,12 @@
 // Profil « sans identifiant gouvernemental » : appliqué aux connexions OAuth de ChatGPT (décision d'Adel, 2026-12-10).
 // Les règles des plugins ChatGPT interdisent de demander un identifiant gouvernemental (NAS, SSN...).
-// Pour ce client : pas de modèle RC66, pas de champ de type « nas » (contestation de crédit), et aucune mention du NAS.
+// Pour ce client : pas de RC66 ni de formulaire de l'ARC, pas de champ de type « nas » (contestation de crédit), et aucune mention du NAS.
 // Claude, les clés d'API et les autres clients gardent tout.
 
-import { DEFS, modelesActifs } from './modeles-commun.js';
+import { DEFS, modelesActifs, FORMULAIRES_ARC } from './modeles-commun.js';
 
-export const MODELES_EXCLUS = ['rc66'];
+// RC66 et les formulaires de l'ARC demandent tous le NAS : ils ne sont pas proposés à ce client.
+export const MODELES_EXCLUS = ['rc66', ...FORMULAIRES_ARC];
 
 export function estClientRestreint(cid) {
   return typeof cid === 'string' && /^https:\/\/chatgpt\.com\//.test(cid);
