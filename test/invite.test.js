@@ -73,12 +73,33 @@ test('invité : pas d\'envoi groupé, pas de RC66 ni de NAS, brouillon avec lien
   const lot = await rpc(s, j.access_token, 'tools/call', { name: 'capycom_create_bulk_mailing', arguments: {} });
   assert.equal(lot.corps.error.code, -32602);
   assert.ok(!s.mock.appels.some((a) => a.nom === 'api_creer_lot'));
-  const r = await appelOutil(s, j.access_token, 'capycom_create_draft', { expediteur: EXP, destinataire: { ...DEST, province: 'ON' }, texte: 'Bonjour, ceci est une lettre.', langue: 'fr', adresses_confirmees: true });
+  const r = await appelOutil(s, j.access_token, 'capycom_create_draft', { expediteur: EXP, destinataire: { ...DEST, province: 'ON' }, texte: 'Bonjour, ceci est une lettre.', langue: 'fr', adresses_confirmees: true, courriel: ' marie@exemple.ca ' });
   assert.ok(!r.isError, JSON.stringify(r));
   assert.match(JSON.stringify(r), /Aucun compte n'est nécessaire/);
   assert.equal(s.mock.etat.derniers.api_creer_courrier.cle, CLE_INVITE);
+  assert.equal(s.mock.etat.derniers.api_creer_courrier.courriel, 'marie@exemple.ca');
   const rt = await s.appeler('/token', formulaire({ grant_type: 'refresh_token', refresh_token: j.refresh_token }));
   assert.equal(rt.status, 200);
+});
+
+test('courriel : demandé à l\'invité seulement, refusé s\'il manque ou est invalide', async () => {
+  const s = creerServeur({ TURNSTILE_SITE_KEY: SITE });
+  const lettre = { expediteur: EXP, destinataire: { ...DEST, province: 'ON' }, texte: 'Bonjour.', langue: 'fr', adresses_confirmees: true };
+  const invite = (await jetonInvite(s)).access_token;
+  const outil = async (jeton) => (await rpc(s, jeton, 'tools/list', {})).corps.result.tools.find((o) => o.name === 'capycom_create_draft').inputSchema;
+  const si = await outil(invite);
+  assert.ok(si.required.includes('courriel') && /never guess/.test(si.properties.courriel.description));
+  for (const extra of [{}, { courriel: '' }, { courriel: 'marie' }, { courriel: 'a b@c.ca' }, { courriel: 'a@b' }]) {
+    const r = await appelOutil(s, invite, 'capycom_create_draft', { ...lettre, ...extra });
+    assert.ok(r.isError && /courriel/.test(JSON.stringify(r)), JSON.stringify(extra));
+  }
+  assert.ok(!s.mock.appels.some((a) => a.nom === 'api_creer_courrier'));
+  // Compte (Claude, Muse, clé d'API) : ni champ dans l'outil, ni champ accepté, ni champ transmis.
+  const compte = (await obtenirJetons(s)).access_token;
+  assert.ok(!('courriel' in (await outil(compte)).properties));
+  assert.ok((await appelOutil(s, compte, 'capycom_create_draft', { ...lettre, courriel: 'marie@exemple.ca' })).isError);
+  assert.ok(!(await appelOutil(s, compte, 'capycom_create_draft', lettre)).isError);
+  assert.ok(!('courriel' in s.mock.etat.derniers.api_creer_courrier));
 });
 
 test('une clé d\'invité ne se colle pas et ne sert pas de jeton direct', async () => {

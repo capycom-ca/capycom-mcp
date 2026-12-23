@@ -4,7 +4,7 @@
 // Noms anglais préfixés capycom_ depuis 0.3.0 ; les anciens noms français restent acceptés par tools/call (ALIAS).
 
 import * as api from './capycom.js';
-import { etapeInvite } from './invite.js';
+import { etapeInvite, schemaOutil, champCourriel } from './invite.js';
 import { composer, mettreEnPage, apercuTexte, aujourdhuiOttawa, champsApi, validerAdresse, LIMITES } from './lettre.js';
 import { versBase64, depuisBase64, compterPages } from './pdf.js';
 import { OUTILS_MODELES, CHAMPS_MODELE, appelerOutilModele, traiterModele } from './outils-modeles.js';
@@ -304,7 +304,7 @@ export async function appelerOutil(nom, args, cfg, cle) {
   // Nom de l'outil (nom actuel, même si l'ancien alias a été appelé) : en-tête X-Capycom-Outil des appels à l'API.
   cfg = { ...cfg, outil: nom };
   args = args || {};
-  const err = valider(outil.inputSchema, args);
+  const err = valider(schemaOutil(outil, cfg), args);
   if (err.length) return erreurChamps(err);
 
   if (nom === 'capycom_list_templates' || nom === 'capycom_describe_template' || nom === 'capycom_check_template') return appelerOutilModele(nom, args, cfg);
@@ -340,6 +340,8 @@ export async function appelerOutil(nom, args, cfg, cle) {
       if (args.adresses_confirmees !== true) {
         return erreurChamps(['adresses_confirmees : must be true once the user has confirmed the recipient address and the content / doit être vrai après confirmation par l\'utilisateur']);
       }
+      const courriel = champCourriel(args, cfg);
+      if (courriel.erreurs) return erreurChamps(courriel.erreurs);
       if (args.modele && args.manuscrit) return erreurChamps(['manuscrit : not available with a template, only with texte / pas avec un modèle, seulement avec texte']);
       if (args.modele) return creerDepuisModele(args, cfg, cle);
       if (args.manuscrit && !args.texte) return erreurChamps(['manuscrit : requires texte, a PDF is always printed / demande texte, un PDF est toujours imprimé']);
@@ -356,6 +358,7 @@ export async function appelerOutil(nom, args, cfg, cle) {
         ...contenu,
         ...champsApi('dest', c.adresses.dest),
         ...champsApi('exp', c.adresses.exp),
+        ...courriel.champs,
         couleur: !!args.couleur,
         recommande: !!args.recommande,
         langue: langue === 'en' ? 'English' : 'Français',

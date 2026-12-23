@@ -10,6 +10,7 @@ import {
   modelesActifs, catalogue, decrire, normaliserReponses, manques, piecesAttendues, adressesDe, estFormulaire, signatureRequise, langueDe,
   titrePrompt, descriptionPrompt, CONF
 } from './modeles-commun.js';
+import { champCourriel } from './invite.js';
 import { descriptionRestreinte, estChampNas, texteRestreint } from './profil.js';
 
 const tr = (langue, fr, en) => (langue === 'en' ? en : fr);
@@ -199,7 +200,7 @@ export async function traiterModele(args, cfg, sortie, cle) {
   let creation;
   if (sortie === 'creer') {
     const champs = {
-      ...champsApi('dest', dest.adresse), ...champsApi('exp', exp.adresse),
+      ...champsApi('dest', dest.adresse), ...champsApi('exp', exp.adresse), ...champCourriel(args, cfg).champs,
       couleur: !!args.couleur, recommande: !!args.recommande, langue: langue === 'en' ? 'English' : 'Français', canal: 'mcp'
     };
     if (args.cle_idempotence) champs.cle_idempotence = String(args.cle_idempotence).slice(0, 120);
