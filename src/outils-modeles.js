@@ -7,7 +7,7 @@ import * as api from './capycom.js';
 import { aujourdhuiOttawa, validerAdresse, champsApi } from './lettre.js';
 import { ok, echec, erreurChamps } from './resultats.js';
 import {
-  modelesActifs, catalogue, decrire, normaliserReponses, manques, piecesAttendues, adressesDe, estFormulaire, langueDe,
+  modelesActifs, catalogue, decrire, normaliserReponses, manques, piecesAttendues, adressesDe, estFormulaire, signatureRequise, langueDe,
   titrePrompt, descriptionPrompt, CONF
 } from './modeles-commun.js';
 import { descriptionRestreinte, estChampNas, texteRestreint } from './profil.js';
@@ -143,6 +143,7 @@ export async function traiterModele(args, cfg, sortie, cle) {
   }
   const langue = langueDe(args.langue);
   const formulaire = estFormulaire(id);
+  const signer = signatureRequise(id);
   let brutes = args.reponses;
   if (cfg.restreint && brutes && typeof brutes === 'object' && !Array.isArray(brutes)) {
     // Profil restreint : les champs d'identifiant gouvernemental (NAS) ne sont ni acceptés ni transmis.
@@ -162,13 +163,13 @@ export async function traiterModele(args, cfg, sortie, cle) {
   }
   const manquants = manques(id, reponses, opts);
   const signaturePresente = !!(args.signature_url || args.signature_base64);
-  if (formulaire && !signaturePresente) {
+  if (signer && !signaturePresente) {
     manquants.push({ etape: 'signature', champs: [{ id: 'signature_url', libelle: tr(langue, 'Image de la propre signature manuscrite de l’utilisateur (signature_url ou signature_base64). L’assistant ne doit pas en inventer une.', 'Image of the user\'s own handwritten signature (signature_url or signature_base64). The assistant must not invent one.') }] });
   }
   if (args.signature_url && args.signature_base64) return { sortie: erreurChamps(['signature_url, signature_base64 : use only one of them / une seule des deux']) };
   const attendues = piecesAttendues(id, reponses, opts);
   const fournies = Array.isArray(args.pieces_jointes) ? args.pieces_jointes : [];
-  if (fournies.length && !formulaire) return { sortie: erreurChamps(['pieces_jointes : this template does not take attachments / ce modèle n\'accepte pas de pièces jointes']) };
+  if (fournies.length && !attendues.length) return { sortie: erreurChamps(['pieces_jointes : this template does not take attachments / ce modèle n\'accepte pas de pièces jointes']) };
   const ePieces = erreurPieces(fournies, attendues);
   if (ePieces.length) return { sortie: erreurChamps(ePieces) };
   const requisManquants = attendues.filter((p) => p.requis && !fournies.some((f) => f.piece === p.id));
@@ -251,12 +252,12 @@ export async function appelerOutilModele(nom, args, cfg) {
         statut: 'ok', modele: id, titre: titrePrompt(id, langue), langue, pret_a_creer: true,
         expediteur: lignes(exp), destinataire: lignes(dest),
         documents: [
-          { contenu: estFormulaire(id) ? tr(langue, 'formulaire officiel rempli à partir des réponses', 'official form filled in from the answers') : tr(langue, 'lettre', 'letter'), pages: moteur.pages_formulaire },
+          { contenu: signatureRequise(id) ? tr(langue, 'formulaire officiel rempli à partir des réponses', 'official form filled in from the answers') : tr(langue, 'lettre', 'letter'), pages: moteur.pages_formulaire },
           ...moteur.pieces.map((p) => ({ contenu: tr(langue, `pièce jointe : ${p.piece}`, `attachment: ${p.piece}`), nom: p.nom, pages: p.pages }))
         ],
         pages_total: moteur.pages_total,
         avertissements,
-        etape_suivante: estFormulaire(id)
+        etape_suivante: signatureRequise(id)
           ? tr(langue, 'Montrez à l’utilisateur le destinataire, le nombre de pages, le prix et la liste des pièces jointes. Après sa confirmation, appelez capycom_create_draft avec les mêmes arguments et adresses_confirmees à true. L’utilisateur paie ensuite sur capycom.ca; le formulaire est imprimé et posté tel quel.', 'Show the user the recipient, the number of pages and the price, and the list of attachments. After the user confirms, call capycom_create_draft with the same arguments and adresses_confirmees true. The user then pays on capycom.ca; the form is printed and mailed as is.')
           : tr(langue, 'Montrez à l’utilisateur le texte de la lettre (apercu_texte), le destinataire, le nombre de pages et le prix. Après sa confirmation, appelez capycom_create_draft avec les mêmes arguments et adresses_confirmees à true. L’utilisateur paie ensuite sur capycom.ca; la lettre est imprimée et postée telle quelle.', 'Show the user the text of the letter (apercu_texte), the recipient, the number of pages and the price. After the user confirms, call capycom_create_draft with the same arguments and adresses_confirmees true. The user then pays on capycom.ca; the letter is printed and mailed as is.')
       };
@@ -287,6 +288,7 @@ export function lirePrompt(nom, args, cfg) {
   const langue = langueDe(args?.langue);
   const titre = titrePrompt(nom, langue);
   const formulaire = estFormulaire(nom);
+  const arc = !formulaire && signatureRequise(nom);
   const pays = langue === 'en' ? 'English' : 'French';
   const etapes = [
     `1. Call capycom_describe_template with modele="${nom}" and langue="${langue}". Read the whole result.`,
@@ -299,6 +301,12 @@ export function lirePrompt(nom, args, cfg) {
       '5. Ask me for an image of my own handwritten signature (signature_url or signature_base64). Never draw, type or invent a signature.',
       '6. Call capycom_check_template with all the answers. If the result is incomplet, ask me for what is missing and call it again.'
     );
+  } else if (arc) {
+    etapes.push(
+      '4. Ask for my own address (Canada only, exp_* fields) and which CRA tax centre to mail it to (field centre): the recipient address comes from that choice, as printed on the official form.',
+      '5. Ask me for an image of my own handwritten signature (signature_url or signature_base64). Never draw, type or invent a signature.',
+      '6. Call capycom_check_template with all the answers. If the result is incomplet, ask me for what is missing and call it again.'
+    );
   } else {
     etapes.push(
       '4. Ask for my address and the recipient\'s address (Canada only) and the details of the letter.',
@@ -308,7 +316,7 @@ export function lirePrompt(nom, args, cfg) {
   etapes.push(
     '7. Show me the recipient\'s address, the documents with their page counts and the price before tax. Wait for my explicit confirmation.',
     '8. Call capycom_create_draft with the same arguments and adresses_confirmees true, then give me the payment link. I pay on capycom.ca; you never pay.',
-    formulaire ? '9. Remind me that the form is mailed exactly as shown, that Capycom is not a government office, and that I should keep a copy.' : '9. Remind me that the letter is mailed exactly as shown.'
+    formulaire || arc ? '9. Remind me that the form is mailed exactly as shown, that Capycom is not a government office, and that I should keep a copy.' : '9. Remind me that the letter is mailed exactly as shown.'
   );
   const texte = `I want to use the Capycom template "${titre}". Please write to me in ${pays}.\n\n${cfg.restreint ? texteRestreint(CONFIDENTIEL) : CONFIDENTIEL}\n\nFollow these steps:\n${etapes.join('\n')}`;
   return {

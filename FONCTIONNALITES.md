@@ -41,7 +41,7 @@ Page : `https://capycom.ca/modeles-lettres`. Chaque modèle se remplit avec quel
 | `rc4288` | Allègement pour les contribuables (RC4288) | Demander l'annulation de pénalités ou d'intérêts, pas de l'impôt. Ne jamais garantir le résultat |
 | `aut-01` | Autoriser un représentant auprès de l'ARC (AUT-01) | Permettre à un proche ou à un comptable de parler du dossier avec l'ARC, par téléphone ou par la poste |
 
-Les formulaires T1-ADJ, RC592, RC65, RC4288 et AUT-01 existent en français et en anglais. Sur un formulaire officiel, la signature se dessine ou s'ajoute en photo. Ils se remplissent sur le site, pas encore depuis une IA. Capycom n'est pas l'ARC.
+Les formulaires T1-ADJ, RC592, RC65, RC4288 et AUT-01 existent en français et en anglais. Sur un formulaire officiel, la signature se dessine ou s'ajoute en photo. Ils se remplissent sur le site et aussi depuis une IA (Claude et clés d'API), comme le formulaire de changement d'adresse RC325 : l'IA pose les questions, l'adresse du centre fiscal vient du choix fait, et l'utilisateur fournit l'image de sa propre signature. Dans ChatGPT, ils ne sont pas proposés, car ils demandent le NAS. Capycom n'est pas l'ARC.
 
 Idées d'articles : un article par modèle (à quoi sert la lettre, quand l'envoyer, ce qu'il faut préparer, les erreurs courantes, comment Capycom la remplit et la poste), puis des articles par situation (déménager, arriver au Canada, quitter un opérateur, litige avec un commerçant, erreur sur son dossier de crédit).
 
@@ -63,7 +63,7 @@ Idées d'articles : un article par modèle (à quoi sert la lettre, quand l'envo
 
 ## Modèles remplis par l'IA (En ligne)
 
-- L'assistant remplit une résiliation, un RC66 ou une contestation de dossier de crédit en posant les questions, puis crée le courrier. Dans ChatGPT, le RC66 n'est pas proposé.
+- L'assistant remplit une résiliation, un RC66, une contestation de dossier de crédit ou un formulaire de l'ARC (T1-ADJ, RC592, RC65, RC4288, AUT-01, RC325) en posant les questions, puis crée le courrier. Dans ChatGPT, le RC66 et les formulaires de l'ARC ne sont pas proposés (ils demandent le NAS).
 
 ## Lettre écrite à la main (En ligne)
 

@@ -12,14 +12,27 @@ import contestation from '../modeles/definitions/contestation.json' with { type:
 import demeure from '../modeles/definitions/demeure.json' with { type: 'json' };
 import rc66 from '../modeles/definitions/rc66.json' with { type: 'json' };
 import credit from '../modeles/definitions/credit.json' with { type: 'json' };
+import rc325 from '../modeles/definitions/rc325-changement-adresse.json' with { type: 'json' };
+import t1adj from '../modeles/definitions/t1-adj.json' with { type: 'json' };
+import rc592 from '../modeles/definitions/rc592.json' with { type: 'json' };
+import rc65 from '../modeles/definitions/rc65.json' with { type: 'json' };
+import rc4288 from '../modeles/definitions/rc4288.json' with { type: 'json' };
+import aut01 from '../modeles/definitions/aut-01.json' with { type: 'json' };
 
 export const MOTEUR = M;
 export const COMMUN = commun;
-export const DEFS = { resiliation, adresse, remboursement, contestation, demeure, rc66, credit };
+export const DEFS = {
+  resiliation, adresse, remboursement, contestation, demeure, rc66, credit,
+  'rc325-changement-adresse': rc325, 't1-adj': t1adj, rc592, rc65, rc4288, 'aut-01': aut01
+};
 export const TOUS = Object.keys(DEFS);
-/** Modèles proposés aux IA tant qu'Adel n'a pas validé les autres (pilote : RC66, résiliation, contestation de crédit). */
-export const ACTIFS_PAR_DEFAUT = ['rc66', 'credit', 'resiliation'];
+/** Formulaires de l'ARC remplis comme une lettre (adresses exp_* et dest_*), sur le fond du formulaire officiel. */
+export const FORMULAIRES_ARC = ['rc325-changement-adresse', 't1-adj', 'rc592', 'rc65', 'rc4288', 'aut-01'];
+/** Modèles proposés aux IA tant qu'Adel n'a pas validé les autres. */
+export const ACTIFS_PAR_DEFAUT = ['rc66', 'credit', 'resiliation', ...FORMULAIRES_ARC];
 export const FORMULAIRES = ['rc66', 'credit'];
+// Le moteur ne connaît d'office que les lettres de base, RC66 et le crédit : il apprend les formulaires de l'ARC par leur définition.
+M.enregistrer(FORMULAIRES_ARC.map((id) => DEFS[id]));
 
 export function modelesActifs(env) {
   const l = String(env?.MODELES_ACTIFS || '').split(',').map((s) => s.trim()).filter((s) => TOUS.includes(s));
@@ -27,6 +40,8 @@ export function modelesActifs(env) {
 }
 
 export const estFormulaire = (id) => FORMULAIRES.includes(id);
+/** Formulaire officiel (RC66, crédit, ou formulaire de l'ARC sur fond officiel) : la signature est obligatoire. */
+export const signatureRequise = (id) => estFormulaire(id) || !!DEFS[id]?.formulaire;
 export const langueDe = (l) => (String(l || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr');
 const T = (o, l) => (o && typeof o === 'object' ? (o[l] ?? o.fr ?? '') : (o ?? ''));
 
@@ -190,6 +205,14 @@ export function adressesDe(id, v0, opts) {
       dest: { nom: d.nom, adresse: d.ligne, ville: d.ville, province: d.prov, code_postal: d.cp }
     };
   }
+  // Formulaire de l'ARC : le destinataire vient du centre choisi (destinataireDepuis), sauf s'il est donné.
+  const dep = DEFS[id].destinataireDepuis;
+  if (dep) {
+    const c = champ(id, dep);
+    const opt = (c?.options || c?.valeurs || []).find((x) => x.valeur === (lire(v, dep) || String(c?.defaut ?? '')));
+    if (opt?.dest) for (const [k, val] of Object.entries(opt.dest)) if (!lire(v, 'dest_' + k)) v['dest_' + k] = String(val ?? '');
+    if (!lire(v, 'dest_nom')) return { erreurs: [`${dep} : choose a value / choisissez une valeur`] };
+  }
   return {
     exp: { nom: lire(v, 'exp_nom'), adresse: lire(v, 'exp_ligne'), ville: lire(v, 'exp_ville'), province: lire(v, 'exp_prov'), code_postal: lire(v, 'exp_cp') },
     dest: { nom: lire(v, 'dest_nom') + (lire(v, 'dest_service') ? ', ' + lire(v, 'dest_service') : ''), adresse: lire(v, 'dest_ligne'), ville: lire(v, 'dest_ville'), province: lire(v, 'dest_prov'), code_postal: lire(v, 'dest_cp') }
@@ -208,10 +231,10 @@ export function catalogue(actifs, langue) {
       titre: T(d.titre, langue),
       description: T(d.description, langue),
       section: s ? T(s.titre, langue) : undefined,
-      type: estFormulaire(id) ? 'official_form' : 'letter',
+      type: signatureRequise(id) ? 'official_form' : 'letter',
       organisme: d.formulaire ? T(d.formulaire.organisme, langue) : undefined,
-      pieces_jointes: estFormulaire(id),
-      signature: estFormulaire(id) ? 'required' : 'optional',
+      pieces_jointes: estFormulaire(id) || (DEFS[id].piecesJointes || []).length > 0,
+      signature: signatureRequise(id) ? 'required' : 'optional',
       ...(id === 'credit' ? { remarque: langue === 'fr' ? 'Un courrier par bureau de crédit (eq ou tu).' : 'One mail item per credit bureau (eq or tu).' } : {})
     };
   });
@@ -228,12 +251,23 @@ function champDecrit(c, langue) {
   const o = { id: c.id, type: c.type, libelle: T(c.libelle, langue) };
   o.requis = !!c.requis;
   if (c.groupe) o.groupe = T(c.groupe, langue);
-  if (c.type === 'choix') o.valeurs = (c.valeurs || []).map((x) => ({ valeur: x.valeur, libelle: T(x, langue) }));
+  if (c.type === 'choix') o.valeurs = (c.valeurs || c.options || []).map((x) => ({ valeur: x.valeur, libelle: T(x, langue) }));
+  else if (c.type === 'cases') {
+    o.valeurs = (c.options || []).map((x) => ({ valeur: x.valeur, libelle: T(x, langue) }));
+    o.format = en ? 'ticked values separated by commas, e.g. "a,b"; empty if none' : 'valeurs cochées séparées par des virgules, par ex. "a,b" ; vide si aucune';
+  } else if (c.type === 'solde') o.valeurs = en ? 'amount in dollars, e.g. 28600 or 1234.56; negative with a minus sign' : 'montant en dollars, par ex. 28600 ou 1234,56 ; négatif avec un signe moins';
+  else if (c.type === 'cp') o.valeurs = en ? 'Canadian postal code, e.g. K1A 0B1' : 'code postal canadien, par ex. K1A 0B1';
+  else if (c.type === 'tel') o.valeurs = en ? 'phone number, 10 digits' : 'numéro de téléphone, 10 chiffres';
   else if (c.type === 'province-rc' || c.type === 'province' || c.type === 'province-ou-pays') o.valeurs = c.type === 'province-ou-pays' ? (en ? 'province or territory name, or another country' : 'nom d’une province ou d’un territoire, ou un autre pays') : VAL_PROVINCES();
   else if (c.type === 'case') o.valeurs = en ? "'1' when ticked, empty otherwise" : "'1' si cochée, vide sinon";
   else if (c.type === 'date') o.valeurs = 'YYYY-MM-DD';
   else if (c.type === 'nas') o.valeurs = en ? '9 digits, spaces allowed' : '9 chiffres, espaces permis';
-  if (c.exemple) o.exemple = T(c.exemple, langue);
+  if (c.exemple && T(c.exemple, langue)) o.exemple = T(c.exemple, langue);
+  if (c.defaut != null) o.defaut = String(c.defaut);
+  if (c.motif) o.motif = c.motif;
+  const cond = (x) => (x && x.champ ? `${x.champ} ${x.dans ? (en ? 'in ' : 'dans ') + x.dans.join(', ') : x.contient ? (en ? 'contains ' : 'contient ') + x.contient : '= ' + x.egal}` : undefined);
+  if (c.visibleSi) o.afficher_si = cond(c.visibleSi);
+  if (c.requisSi) o.requis_si = cond(c.requisSi);
   if (c.max && c.type !== 'date') o.longueur_max = c.max;
   if (c.aide) o.aide = T(c.aide, langue);
   if (c.membres) o.membres = c.membres;
@@ -267,7 +301,7 @@ function notesMcp(d, langue) {
 export function decrire(id, langue) {
   const d = DEFS[id], s = sectionDe(id), formulaire = estFormulaire(id);
   const sortie = {
-    id, titre: T(d.titre, langue), type: formulaire ? 'official_form' : 'letter',
+    id, titre: T(d.titre, langue), type: signatureRequise(id) ? 'official_form' : 'letter',
     section: s ? T(s.titre, langue) : undefined,
     usage: T(d.usage, langue),
     organisme: d.formulaire ? T(d.formulaire.organisme, langue) : undefined,
@@ -292,8 +326,8 @@ export function decrire(id, langue) {
   };
   if (d.production?.aideRedaction) sortie.format_des_reponses += ' ' + T(d.production.aideRedaction, langue);
   sortie.confidentialite = langue === 'en' ? CONF.en : CONF.fr;
-  if (formulaire) {
-    sortie.pieces_a_joindre = piecesDecrites(d, langue);
+  if (formulaire || signatureRequise(id)) {
+    sortie.pieces_a_joindre = (d.piecesJointes && (!Array.isArray(d.piecesJointes) || d.piecesJointes.length)) ? piecesDecrites(d, langue) : [];
     sortie.signature = {
       requise: true,
       aide: langue === 'en'
