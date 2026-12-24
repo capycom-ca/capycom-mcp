@@ -31,9 +31,8 @@ TURNSTILE_SITE_KEY = "0x4AAAAAAG8nmQbkxkHQ0SQI"
 # Adresse publique du moteur, sans barre finale. Vide = les outils de modèles répondent « moteur_non_configure ».
 # Le secret partagé se donne avec : npx wrangler secret put MOTEUR_SECRET   (même valeur que dans Coolify)
 MOTEUR_URL = "https://moteur-capycom.mekkakia.com"
-# Modèles proposés, séparés par des virgules. Vide = tous, formulaires de l'ARC compris (rc325-changement-adresse, t1-adj, rc592, rc65, rc4288, aut-01).
-# Bloqué sur les trois premiers le 2026-12-23 (accord d'Adel) : vérifier d'abord que le moteur de production remplit les nouveaux.
-MODELES_ACTIFS = "rc66,credit,resiliation"
+# Modèles proposés, séparés par des virgules. Vide = tous, formulaires de l'ARC compris (rc325-changement-adresse, t1-adj, rc592, rc65, rc4288, aut-01), en ligne depuis le 2026-12-23.
+MODELES_ACTIFS = ""
 
 # Ni journaux ni traces : le contenu des lettres ne doit jamais être conservé.
 [observability]
