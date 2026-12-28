@@ -150,7 +150,11 @@
   function minus(s) { s = String(s || '').trim(); return s.charAt(0).toLowerCase() + s.slice(1); }
   function sansPoint(s) { return String(s || '').trim().replace(/[.\s]+$/, ''); }
   function chiffres(s) { return String(s || '').replace(/\D/g, ''); }
-  function dateIso(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || ''); }
+  function dateIso(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return false;
+    var a = +m[1], mo = +m[2], bis = (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0;
+    return mo >= 1 && mo <= 12 && +m[3] >= 1 && +m[3] <= [31, bis ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
+  }
   function mots(s) { return (String(s || '').trim().match(/\S+/g) || []).length; }
   // Lecteur de réponses : v[id] nettoyé des espaces (comme rv() de l'assistant)
   function lecteur(v) { return function (k) { return String(v[k] || '').trim(); }; }
@@ -279,12 +283,12 @@
         c.push('Par la présente, je vous informe de ma décision de résilier le contrat suivant : ' + sansPoint(val('service')) + (ref ? ' (numéro de client ou de contrat : ' + ref + ')' : '') + '.');
         c.push(val('date_effet') ? 'Je vous demande de mettre fin à ce contrat à compter du ' + dateTexte(val('date_effet'), 'fr') + '.' : 'Je vous demande de mettre fin à ce contrat dans les meilleurs délais, en tenant compte du préavis prévu au contrat s’il y en a un.');
         if (val('motif')) c.push(phrase(val('motif')));
-        c.push('Merci de cesser toute facturation et tout prélèvement à partir de cette date, de me confirmer la résiliation par écrit et, s’il y a lieu, de m’indiquer comment retourner l’équipement qui m’a été fourni.');
+        c.push('Merci de cesser toute facturation et tout prélèvement ' + (val('date_effet') ? 'à partir de cette date' : 'dès la fin du contrat') + ', de me confirmer la résiliation par écrit et, s’il y a lieu, de m’indiquer comment retourner l’équipement qui m’a été fourni.');
       } else {
         c.push('Please accept this letter as notice that I wish to cancel the following contract: ' + sansPoint(val('service')) + (ref ? ' (customer or contract number: ' + ref + ')' : '') + '.');
         c.push(val('date_effet') ? 'I ask that the contract end on ' + dateTexte(val('date_effet'), 'en') + '.' : 'I ask that the contract end as soon as possible, subject to any notice period set out in the contract.');
         if (val('motif')) c.push(phrase(val('motif')));
-        c.push('Please stop all billing and pre-authorized payments from that date, confirm the cancellation in writing and, if applicable, tell me how to return any equipment provided to me.');
+        c.push('Please stop all billing and pre-authorized payments ' + (val('date_effet') ? 'from that date' : 'once the contract ends') + ', confirm the cancellation in writing and, if applicable, tell me how to return any equipment provided to me.');
       }
     } else if (m === 'adresse') {
       L.objet = fr ? 'Changement d’adresse' + (val('num_client') ? ', dossier n° ' + val('num_client') : '') : 'Change of address' + (val('num_client') ? ', account no. ' + val('num_client') : '');
@@ -942,6 +946,7 @@
     ['exp_cp', 'dest_cp'].forEach(function (id) { if (rv(id) && !cpValide(rv(id)) && manque.indexOf(id) === -1) manque.push(id); });
     (champs || []).forEach(function (c) {
       var x = rv(c.id); if (!x || manque.indexOf(c.id) !== -1 || !visible(c)) return;
+      if (c.type === 'date' && !dateIso(x)) manque.push(c.id);
       if (c.type === 'tel' && !telValide(x)) manque.push(c.id);
       if (c.type === 'nas' && !nasValide(x)) manque.push(c.id);
       if (c.type === 'cp' && !cpValide(x)) manque.push(c.id);
