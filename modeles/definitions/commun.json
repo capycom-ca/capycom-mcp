@@ -281,7 +281,7 @@
     },
     "fcac": {
       "fr": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/dossier-pointage-credit/verifier-erreurs.html",
-      "en": "https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-scores/check-errors.html",
+      "en": "https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-score/check-errors.html",
       "but": {
         "fr": "Repérer les erreurs dans un dossier de crédit (Agence de la consommation en matière financière du Canada)",
         "en": "Spot errors in a credit report (Financial Consumer Agency of Canada)"
@@ -289,7 +289,7 @@
     },
     "eq": {
       "fr": "https://www.equifax.ca/fr/personnel/contester-dossier-de-credit/options",
-      "en": "https://www.equifax.ca/personal/dispute-credit-report-form",
+      "en": "https://www.equifax.ca/personal/dispute-credit-report/options/",
       "but": {
         "fr": "Contester un dossier chez Equifax",
         "en": "Dispute a credit report with Equifax"
@@ -368,11 +368,11 @@
       }
     },
     "depot_nb": {
-      "fr": "https://www.gnb.ca/en/topic/family-home-community/housing-property/deposits.html",
-      "en": "https://www.gnb.ca/en/topic/family-home-community/housing-property/deposits.html",
+      "fr": "https://lois.gnb.ca/fr/document/lc/R-10.2",
+      "en": "https://laws.gnb.ca/en/document/cs/r-10.2",
       "but": {
-        "fr": "Nouveau-Brunswick : dépôts",
-        "en": "New Brunswick: deposits"
+        "fr": "Nouveau-Brunswick : Loi sur la location de locaux d’habitation (dépôts)",
+        "en": "New Brunswick: Residential Tenancies Act (deposits)"
       }
     },
     "depot_ns": {
@@ -394,27 +394,27 @@
     "n9-ontario_page": {
       "fr": "https://tribunalsontario.ca/ltb/forms/",
       "en": "https://tribunalsontario.ca/ltb/forms/",
-      "but": "Formulaires de la Commission de la location immobilière (N9)"
+      "but": { "fr": "Formulaires de la Commission de la location immobilière (N9)", "en": "Landlord and Tenant Board forms (N9)" }
     },
     "form-c-nouvelle-ecosse_page": {
       "fr": "https://www.novascotia.ca/tenants-notice-quit-leave-end-lease-term-form-c",
       "en": "https://www.novascotia.ca/tenants-notice-quit-leave-end-lease-term-form-c",
-      "but": "Formulaire C (gouvernement de la Nouvelle-Écosse)"
+      "but": { "fr": "Formulaire C (gouvernement de la Nouvelle-Écosse)", "en": "Form C (Government of Nova Scotia)" }
     },
     "rt-00045-terre-neuve_page": {
       "fr": "https://www.gov.nl.ca/dgsnl/files/5Tenants-Notice-to-Terminate-Standard00045.pdf",
       "en": "https://www.gov.nl.ca/dgsnl/files/5Tenants-Notice-to-Terminate-Standard00045.pdf",
-      "but": "Formulaire RT-2018-00045 (gouvernement de Terre-Neuve-et-Labrador)"
+      "but": { "fr": "Formulaire RT-2018-00045 (gouvernement de Terre-Neuve-et-Labrador)", "en": "Form RT-2018-00045 (Government of Newfoundland and Labrador)" }
     },
     "rc325-changement-adresse_page": {
       "fr": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/change-your-address.html",
       "en": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/change-your-address.html",
-      "but": "Changer votre adresse auprès de l’ARC (canada.ca)"
+      "but": { "fr": "Changer votre adresse auprès de l’ARC (canada.ca)", "en": "Change your address with the CRA (canada.ca)" }
     },
     "rc325-changement-adresse_bureaux": {
       "fr": "https://www.canada.ca/cra-offices",
       "en": "https://www.canada.ca/cra-offices",
-      "but": "Adresses de l’ARC (canada.ca/cra-offices)"
+      "but": { "fr": "Adresses de l’ARC (canada.ca/cra-offices)", "en": "CRA addresses (canada.ca/cra-offices)" }
     },
     "autorisation-voyage-enfant_gc_voyage_enfant": {
       "fr": "https://travel.gc.ca/travelling/children/consent-letter",

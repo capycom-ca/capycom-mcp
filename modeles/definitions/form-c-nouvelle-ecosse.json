@@ -265,7 +265,7 @@
       "cle": "form-c-nouvelle-ecosse_page",
       "fr": "https://www.novascotia.ca/tenants-notice-quit-leave-end-lease-term-form-c",
       "en": "https://www.novascotia.ca/tenants-notice-quit-leave-end-lease-term-form-c",
-      "but": "Formulaire C (gouvernement de la Nouvelle-Écosse)"
+      "but": { "fr": "Formulaire C (gouvernement de la Nouvelle-Écosse)", "en": "Form C (Government of Nova Scotia)" }
     }
   ],
   "avertissements": [

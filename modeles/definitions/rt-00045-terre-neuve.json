@@ -191,7 +191,7 @@
       "cle": "rt-00045-terre-neuve_page",
       "fr": "https://www.gov.nl.ca/dgsnl/files/5Tenants-Notice-to-Terminate-Standard00045.pdf",
       "en": "https://www.gov.nl.ca/dgsnl/files/5Tenants-Notice-to-Terminate-Standard00045.pdf",
-      "but": "Formulaire RT-2018-00045 (gouvernement de Terre-Neuve-et-Labrador)"
+      "but": { "fr": "Formulaire RT-2018-00045 (gouvernement de Terre-Neuve-et-Labrador)", "en": "Form RT-2018-00045 (Government of Newfoundland and Labrador)" }
     }
   ],
   "avertissements": [

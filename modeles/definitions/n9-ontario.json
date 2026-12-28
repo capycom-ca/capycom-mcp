@@ -135,7 +135,7 @@
       "cle": "n9-ontario_page",
       "fr": "https://tribunalsontario.ca/ltb/forms/",
       "en": "https://tribunalsontario.ca/ltb/forms/",
-      "but": "Formulaires de la Commission de la location immobilière (N9)"
+      "but": { "fr": "Formulaires de la Commission de la location immobilière (N9)", "en": "Landlord and Tenant Board forms (N9)" }
     }
   ],
   "avertissements": [

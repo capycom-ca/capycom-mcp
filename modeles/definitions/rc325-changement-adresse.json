@@ -710,13 +710,13 @@
       "cle": "rc325-changement-adresse_page",
       "fr": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/change-your-address.html",
       "en": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/change-your-address.html",
-      "but": "Changer votre adresse auprès de l’ARC (canada.ca)"
+      "but": { "fr": "Changer votre adresse auprès de l’ARC (canada.ca)", "en": "Change your address with the CRA (canada.ca)" }
     },
     {
       "cle": "rc325-changement-adresse_bureaux",
       "fr": "https://www.canada.ca/cra-offices",
       "en": "https://www.canada.ca/cra-offices",
-      "but": "Adresses de l’ARC (canada.ca/cra-offices)"
+      "but": { "fr": "Adresses de l’ARC (canada.ca/cra-offices)", "en": "CRA addresses (canada.ca/cra-offices)" }
     }
   ],
   "avertissements": [

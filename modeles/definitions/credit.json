@@ -1173,7 +1173,7 @@
         "en": "Spot errors in a credit report (Financial Consumer Agency of Canada)"
       },
       "fr": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/dossier-pointage-credit/verifier-erreurs.html",
-      "en": "https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-scores/check-errors.html"
+      "en": "https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-score/check-errors.html"
     },
     {
       "cle": "eq",
@@ -1182,7 +1182,7 @@
         "en": "Dispute a credit report with Equifax"
       },
       "fr": "https://www.equifax.ca/fr/personnel/contester-dossier-de-credit/options",
-      "en": "https://www.equifax.ca/personal/dispute-credit-report-form"
+      "en": "https://www.equifax.ca/personal/dispute-credit-report/options/"
     },
     {
       "cle": "eqacc",

@@ -355,11 +355,11 @@
     {
       "cle": "depot_nb",
       "but": {
-        "fr": "Nouveau-Brunswick : dépôts",
-        "en": "New Brunswick: deposits"
+        "fr": "Nouveau-Brunswick : Loi sur la location de locaux d’habitation (dépôts)",
+        "en": "New Brunswick: Residential Tenancies Act (deposits)"
       },
-      "fr": "https://www.gnb.ca/en/topic/family-home-community/housing-property/deposits.html",
-      "en": "https://www.gnb.ca/en/topic/family-home-community/housing-property/deposits.html"
+      "fr": "https://lois.gnb.ca/fr/document/lc/R-10.2",
+      "en": "https://laws.gnb.ca/en/document/cs/r-10.2"
     },
     {
       "cle": "depot_ns",
