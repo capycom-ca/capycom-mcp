@@ -87,7 +87,14 @@
   function langueLettre() { return etat.lettre || etat.ui; }
   function t(k) { return UI[etat.ui][k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function val(id) { var v = (etat.v[id] || '').trim(); return !v && etat.apercuMode ? etiquette(id) : v; }
+  // Aperçu : seul un champ obligatoire encore vide montre son étiquette. Un champ facultatif vide reste vide, comme dans le PDF.
+  function aCompleter(id) {
+    var M = modele(etat.modele), c = M.champs.filter(function (x) { return x.id === id; })[0];
+    if (!c) return true;
+    var vis = CM.visibles(M.champs, function (k) { return etat.v[k] || valeurDefaut(M, k); });
+    return !c.defaut && vis.voit(c) && !!(c.req || (c.requisSi && CM.condition(c.requisSi, vis.lu)));
+  }
+  function val(id) { var v = (etat.v[id] || '').trim(); return !v && etat.apercuMode && aCompleter(id) ? etiquette(id) : v; }
   function dateTexte(iso, l) { return CM.dateTexte(iso, l); }
 
 
