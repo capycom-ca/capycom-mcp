@@ -8,7 +8,7 @@ import { PDFDocument } from 'pdf-lib';
 import { creerServeur, avecMoteur, obtenirJetons, rpc, appelOutil, EXP, DEST } from './aide.js';
 import { JPEG_B64, SIGNATURE_PNG_B64, PDF_CHIFFRE, PDF_VRAI_CHIFFRE_B64, pdfDePages, enBase64 } from './fixtures.js';
 import { remplacerTelechargeur } from '../serveur-modeles/rendu.mjs';
-import { DEFS, TOUS, champ, normaliserReponses } from '../src/modeles-commun.js';
+import { DEFS, TOUS, adressesDe, champ, decrire, manques, normaliserReponses } from '../src/modeles-commun.js';
 
 const consoleOrig = { ...console };
 const sorties = [];
@@ -436,4 +436,55 @@ test('formulaires de l\'ARC : décrits, signature exigée, destinataire tiré du
   assert.match(o.expediteur[0], /Gagnon/);
   assert.equal(s.mock.appels.filter((a) => a.nom === 'api_creer_courrier').length, 0);
   await fermer();
+});
+
+test('formulaires de l\'ARC : sans centre on demande le centre et pas l\'adresse ; le centre par défaut du RC592 s\'applique', async () => {
+  const today = '2026-12-27';
+  const ids = (id, v) => manques(id, v, { langue: 'fr', today }).flatMap((m) => m.champs.map((c) => c.id));
+  const { centre, ...sansCentre } = T1ADJ;
+  assert.deepEqual(ids('t1-adj', sansCentre), ['centre']);
+  assert.deepEqual(ids('t1-adj', { ...T1ADJ, centre: 'toronto' }), ['centre']);
+  assert.deepEqual(ids('t1-adj', T1ADJ), []);
+  const rc592 = ids('rc592', {});
+  assert.ok(rc592.includes('exp_nom') && !rc592.some((c) => c === 'centre' || c.startsWith('dest_')), rc592.join());
+  assert.equal(adressesDe('rc592', {}, { langue: 'fr' }).dest.ville, 'Sudbury');
+  assert.equal(adressesDe('t1-adj', T1ADJ, { langue: 'fr' }).dest.ville, 'Sudbury');
+});
+
+test('dates impossibles refusées, dans une lettre, un formulaire de l\'ARC et le RC66', () => {
+  const o = { langue: 'en', today: '2026-12-27' };
+  const refusee = (id, cle, val) => manques(id, { [cle]: val }, o).some((m) => m.champs.some((c) => c.id === cle));
+  for (const val of ['2026-13-45', '2026-02-30', '2025-02-29', '2026-00-10', '2026-04-31', '27/12/2026']) {
+    assert.ok(refusee('resiliation', 'date_effet', val), val);
+    assert.ok(refusee('rc325-changement-adresse', 'date_effet', val), val);
+    assert.ok(refusee('rc66', 'rc_datesign', val), val);
+  }
+  for (const val of ['2024-02-29', '2000-02-29', '2026-12-31']) {
+    assert.ok(!refusee('resiliation', 'date_effet', val), val);
+    assert.ok(!refusee('rc66', 'rc_datesign', val), val);
+  }
+});
+
+test('longueur_max : annoncée pour les textes seulement, et contrôlée', async () => {
+  const { s, jeton, fermer } = await session();
+  const d = decrire('t1-adj', 'en').questions[0].champs;
+  assert.equal(d.find((c) => c.id === 'details').longueur_max, 380);
+  assert.equal(d.find((c) => c.id === 'centre').longueur_max, undefined);
+  const r = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 't1-adj', reponses: { ...T1ADJ, details: 'a'.repeat(381) }, langue: 'en', ...SIG }));
+  assert.equal(r.statut, 'incomplet');
+  const c = r.manquants.flatMap((m) => m.champs).find((x) => x.id === 'details');
+  assert.equal(c.longueur_max, 380);
+  assert.match(c.probleme, /381 characters, maximum 380/);
+  const ok = sj(await appelOutil(s, jeton, 'capycom_check_template', { modele: 't1-adj', reponses: { ...T1ADJ, details: 'a'.repeat(380) }, langue: 'en', ...SIG }));
+  assert.equal(ok.statut, 'ok', JSON.stringify(ok));
+  await fermer();
+});
+
+test('anglais : organisme et titres des pages officielles', () => {
+  for (const id of ['rc66', 'rc325-changement-adresse', 't1-adj', 'rc592', 'rc65', 'rc4288', 'aut-01']) {
+    assert.match(decrire(id, 'en').organisme, /^Canada Revenue Agency/, id);
+    assert.match(decrire(id, 'fr').organisme, /^Agence du revenu/, id);
+  }
+  for (const m of TOUS) for (const l of decrire(m, 'en').avant_de_commencer.pages_officielles_a_lire) assert.doesNotMatch(l.but, /[éèàê]|\b(de|votre|auprès)\b/, m);
+  assert.equal(decrire('resiliation', 'en').organisme, undefined);
 });

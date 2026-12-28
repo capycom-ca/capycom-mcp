@@ -179,7 +179,7 @@ export async function traiterModele(args, cfg, sortie, cle) {
   }
   if (manquants.length) {
     const invalide = tr(langue, 'une valeur a été fournie mais elle n’est pas valide (format ou valeur)', 'a value was provided but it is not valid (format or value)');
-    for (const m of manquants) m.champs = (m.champs || []).map((c) => (reponses[c.id] ? { ...c, probleme: invalide } : c));
+    for (const m of manquants) m.champs = (m.champs || []).map((c) => (reponses[c.id] && !c.probleme ? { ...c, probleme: invalide } : c));
     return {
       sortie: ok({
         statut: 'incomplet', modele: id, manquants,

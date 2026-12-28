@@ -122,8 +122,22 @@ export function optionsMoteur(id, v, { langue = 'fr', bureau, today, lienPied = 
 }
 
 function reponsesVerifiees(id, v0, opts) {
-  return id === 'credit' ? appliquerBureau(v0, opts.bureau) : { ...v0 };
+  return id === 'credit' ? appliquerBureau(v0, opts.bureau) : avecCentre(id, { ...v0 });
 }
+
+/** Formulaire de l'ARC : applique le centre par défaut (rc592) et complète l'adresse du destinataire selon le centre choisi. */
+function avecCentre(id, v) {
+  const dep = DEFS[id].destinataireDepuis;
+  if (!dep) return v;
+  const c = champ(id, dep);
+  if (!lire(v, dep) && c?.defaut != null) v[dep] = String(c.defaut);
+  const opt = (c?.options || c?.valeurs || []).find((x) => x.valeur === lire(v, dep));
+  for (const [k, val] of Object.entries(opt?.dest || {})) if (!lire(v, 'dest_' + k)) v['dest_' + k] = String(val ?? '');
+  return v;
+}
+
+/** Les textes libres seulement : les dates, choix, codes postaux, téléphones… ont leur propre contrôle. */
+const longueurMax = (c) => (['texte', 'texte-long'].includes(c?.type) && c.max ? c.max : undefined);
 
 /** Réponses manquantes ou invalides : [{ etape, titre, champs:[{id, libelle}] }]. Pour une lettre, la date du jour est proposée par défaut. */
 export function manques(id, v0, opts) {
@@ -133,6 +147,9 @@ export function manques(id, v0, opts) {
   const o = optionsMoteur(id, v, { ...opts, langue });
   if (!estFormulaire(id)) o.champs = champsDe(id);
   const res = M.verifier(id, v, o);
+  // L'adresse du destinataire vient du centre : tant qu'il n'est pas choisi (ou mal choisi), on demande le centre, pas l'adresse.
+  const dep = DEFS[id].destinataireDepuis;
+  if (dep) for (const r of res) if (r.manques.includes(dep)) r.manques = r.manques.filter((cle) => !cle.startsWith('dest_'));
   const out = [];
   for (const r of res) {
     if (!r.manques.length) continue;
@@ -142,14 +159,26 @@ export function manques(id, v0, opts) {
       champs: [...new Set(r.manques)].map((cle) => descriptionChamp(id, cle, langue))
     });
   }
-  // Dates fournies dans un autre format que AAAA-MM-JJ : le moteur les laisserait passer telles quelles.
+  // Dates fournies dans un autre format que AAAA-MM-JJ, ou impossibles (30 février) : le moteur ne contrôle pas toutes les dates facultatives.
   const vues = new Set(out.flatMap((e) => e.champs.map((c) => c.id)));
   const mauvaises = Object.keys(v0 || {}).filter((cle) => {
     const c = champ(id, cle);
     const val = String((v0 || {})[cle] ?? '').trim();
-    return c && c.type === 'date' && val && !/^\d{4}-\d{2}-\d{2}$/.test(val) && !vues.has(cle);
+    return c && c.type === 'date' && val && !M.dateIso(val) && !vues.has(cle);
   });
   if (mauvaises.length) out.push({ etape: 'dates', champs: mauvaises.map((cle) => descriptionChamp(id, cle, langue)) });
+  // Textes plus longs que la longueur_max annoncée : ils déborderaient de la zone du formulaire ou de la lettre.
+  const longs = Object.keys(v0 || {}).filter((cle) => {
+    const max = longueurMax(champ(id, cle));
+    return max && String(v0[cle] ?? '').trim().length > max && !vues.has(cle);
+  });
+  if (longs.length) out.push({
+    etape: 'longueur',
+    champs: longs.map((cle) => {
+      const max = longueurMax(champ(id, cle)), n = String(v0[cle]).trim().length;
+      return { ...descriptionChamp(id, cle, langue), longueur_max: max, probleme: langue === 'en' ? `too long: ${n} characters, maximum ${max}` : `trop long : ${n} caractères, maximum ${max}` };
+    })
+  });
   if (id === 'credit' && !opts.bureau) out.unshift({ etape: 'bureau', champs: [{ id: 'bureau', libelle: langue === 'fr' ? 'Bureau de crédit (eq = Equifax, tu = TransUnion)' : 'Credit bureau (eq = Equifax, tu = TransUnion)' }] });
   return out;
 }
@@ -207,12 +236,7 @@ export function adressesDe(id, v0, opts) {
   }
   // Formulaire de l'ARC : le destinataire vient du centre choisi (destinataireDepuis), sauf s'il est donné.
   const dep = DEFS[id].destinataireDepuis;
-  if (dep) {
-    const c = champ(id, dep);
-    const opt = (c?.options || c?.valeurs || []).find((x) => x.valeur === (lire(v, dep) || String(c?.defaut ?? '')));
-    if (opt?.dest) for (const [k, val] of Object.entries(opt.dest)) if (!lire(v, 'dest_' + k)) v['dest_' + k] = String(val ?? '');
-    if (!lire(v, 'dest_nom')) return { erreurs: [`${dep} : choose a value / choisissez une valeur`] };
-  }
+  if (dep && !lire(v, 'dest_nom')) return { erreurs: [`${dep} : choose a value / choisissez une valeur`] };
   return {
     exp: { nom: lire(v, 'exp_nom'), adresse: lire(v, 'exp_ligne'), ville: lire(v, 'exp_ville'), province: lire(v, 'exp_prov'), code_postal: lire(v, 'exp_cp') },
     dest: { nom: lire(v, 'dest_nom') + (lire(v, 'dest_service') ? ', ' + lire(v, 'dest_service') : ''), adresse: lire(v, 'dest_ligne'), ville: lire(v, 'dest_ville'), province: lire(v, 'dest_prov'), code_postal: lire(v, 'dest_cp') }
@@ -221,6 +245,8 @@ export function adressesDe(id, v0, opts) {
 
 /* ---------- catalogue et description ---------- */
 
+// Les formulaires de l'ARC ne répètent pas leur organisme dans leur définition : c'est celui du RC66.
+const organismeDe = (id, langue) => (DEFS[id].formulaire ? T(DEFS[id].formulaire.organisme || (FORMULAIRES_ARC.includes(id) ? DEFS.rc66.formulaire.organisme : ''), langue) : undefined);
 function sectionDe(id) { return commun.sections.find((s) => s.modeles.includes(id)); }
 
 export function catalogue(actifs, langue) {
@@ -232,7 +258,7 @@ export function catalogue(actifs, langue) {
       description: T(d.description, langue),
       section: s ? T(s.titre, langue) : undefined,
       type: signatureRequise(id) ? 'official_form' : 'letter',
-      organisme: d.formulaire ? T(d.formulaire.organisme, langue) : undefined,
+      organisme: organismeDe(id, langue),
       pieces_jointes: estFormulaire(id) || (DEFS[id].piecesJointes || []).length > 0,
       signature: signatureRequise(id) ? 'required' : 'optional',
       ...(id === 'credit' ? { remarque: langue === 'fr' ? 'Un courrier par bureau de crédit (eq ou tu).' : 'One mail item per credit bureau (eq or tu).' } : {})
@@ -268,7 +294,7 @@ function champDecrit(c, langue) {
   const cond = (x) => (x && x.champ ? `${x.champ} ${x.dans ? (en ? 'in ' : 'dans ') + x.dans.join(', ') : x.contient ? (en ? 'contains ' : 'contient ') + x.contient : '= ' + x.egal}` : undefined);
   if (c.visibleSi) o.afficher_si = cond(c.visibleSi);
   if (c.requisSi) o.requis_si = cond(c.requisSi);
-  if (c.max && c.type !== 'date') o.longueur_max = c.max;
+  if (longueurMax(c)) o.longueur_max = c.max;
   if (c.aide) o.aide = T(c.aide, langue);
   if (c.membres) o.membres = c.membres;
   else if (c.type === 'groupe' && /_stat$/.test(c.id)) o.membres = ['cit', 'rp', 'pp', 'rt', 'ind'].map((x) => c.id.replace(/_stat$/, '_' + x));
@@ -304,7 +330,7 @@ export function decrire(id, langue) {
     id, titre: T(d.titre, langue), type: signatureRequise(id) ? 'official_form' : 'letter',
     section: s ? T(s.titre, langue) : undefined,
     usage: T(d.usage, langue),
-    organisme: d.formulaire ? T(d.formulaire.organisme, langue) : undefined,
+    organisme: organismeDe(id, langue),
     avant_de_commencer: {
       pages_officielles_a_lire: (d.liensOfficiels || []).map((l) => lienOfficiel(l, langue)),
       mises_en_garde: (d.avertissements || []).map((a) => T(a, langue)),
